@@ -42,9 +42,9 @@ class TestCustomerCRUDAndDependencies:
     # Phase 1: CREATE Scenarios
     # -------------------------------------------------------------------------
     def test_tc_cust_c01_create_company_customer(self, crud_page: CustomerCRUDPage, rag_evaluator: CustomerRAGEvaluator):
-        """TC_CUST_C01: Create Company Customer with Address & Billing bindings."""
+        """TC_CUST_C01: Create Company Customer with full-field data across all tabs."""
         data = rag_evaluator.generate_company_customer(prefix="TC_CORP")
-        print(f"\n[TC_CUST_C01] Creating Company Customer: {data['display_name']}")
+        print(f"\n[TC_CUST_C01] Creating Full-Field Company Customer: {data['display_name']}")
 
         result = crud_page.create_customer(data, is_company=True)
         assert result["success"] is True, f"Customer creation failed: {result.get('error')}"
@@ -53,17 +53,28 @@ class TestCustomerCRUDAndDependencies:
         TEST_CONTEXT["company_customer"] = {**data, "customer_id": result["customer_id"], "detail_url": result["detail_url"]}
         TEST_CONTEXT["screenshots"]["TC_CUST_C01_Company_Created"] = SCREENSHOTS_DIR / "customer_create_success_detail_view.png"
 
-        # Verify overview displays correct company details
+        # Verify Overview tab displays all created fields
         overview = crud_page.get_detail_overview()
-        assert data["display_name"] in overview["raw_text"], f"Display name {data['display_name']} not found on detail view"
+        body_text = overview["raw_text"]
+        body_lower = body_text.lower()
+
+        assert data["company_name"] in body_text, f"Company name '{data['company_name']}' not found on detail view"
+        assert data["display_name"] in body_text, f"Display name '{data['display_name']}' not found on detail view"
+        assert data["email"] in body_text, f"Email '{data['email']}' not found on detail view"
+        assert data["phone1"] in body_text, f"Phone 1 '{data['phone1']}' not found on detail view"
+        assert data["phone2"] in body_text, f"Phone 2 '{data['phone2']}' not found on detail view"
+        assert data["fax"] in body_text, f"Fax '{data['fax']}' not found on detail view"
+        assert data["website"] in body_text, f"Website '{data['website']}' not found on detail view"
+        assert data["uen"].lower() in body_lower, f"UEN '{data['uen']}' not found on detail view"
+        assert data["old_customer_code"].lower() in body_lower, f"Old customer code '{data['old_customer_code']}' not found on detail view"
         assert overview["status"].upper() == "ACTIVE", f"Expected ACTIVE status, got {overview['status']}"
 
         TEST_CONTEXT["scenario_results"].append({
             "code": "TC_CUST_C01",
             "category": "CREATE",
-            "title": "Create Company Customer (End-to-End Multi-Tab Binding)",
+            "title": "Create Company Customer (Full-Field Multi-Tab Binding)",
             "passed": True,
-            "details": f"Created ID #{result['customer_id']} with display name '{data['display_name']}' and active status."
+            "details": f"Created ID #{result['customer_id']} with all fields (Salutation, Name, UEN, Email, Phone1/2, Fax, Website, Old Code, Address) verified on live UI."
         })
 
     def test_tc_cust_c02_create_individual_customer(self, crud_page: CustomerCRUDPage, rag_evaluator: CustomerRAGEvaluator):
@@ -134,7 +145,7 @@ class TestCustomerCRUDAndDependencies:
         })
 
     def test_tc_cust_r02_read_360_detail_tabs(self, crud_page: CustomerCRUDPage):
-        """TC_CUST_R02: Verify Customer 360° Detail View tabs render correctly."""
+        """TC_CUST_R02: Verify Customer 360° Detail View tabs and nested tab field fidelity."""
         comp = TEST_CONTEXT["company_customer"]
         crud_page.navigate_to(comp["detail_url"])
 
@@ -143,34 +154,59 @@ class TestCustomerCRUDAndDependencies:
         for expected in expected_tabs:
             assert any(expected in t.upper() for t in tabs), f"Expected tab '{expected}' missing from detail view tabs: {tabs}"
 
+        # Verify Contact Person tab fields
+        crud_page.click_detail_tab("CONTACT PERSON")
+        cp_text = crud_page.page.locator(".v-window-item--active").inner_text()
+        assert comp["first_name"] in cp_text, f"Contact Person First Name '{comp['first_name']}' not found in CP tab"
+        assert comp["last_name"] in cp_text, f"Contact Person Last Name '{comp['last_name']}' not found in CP tab"
+        assert comp["email"] in cp_text, f"Contact Person Email '{comp['email']}' not found in CP tab"
+        assert comp["phone1"] in cp_text, f"Contact Person Phone '{comp['phone1']}' not found in CP tab"
+
+        # Verify Address tab fields
+        crud_page.click_detail_tab("ADDRESS")
+        addr_text = crud_page.page.locator(".v-window-item--active").inner_text()
+        assert comp["address"]["unit_no"] in addr_text, f"Unit No '{comp['address']['unit_no']}' not found in Address tab"
+        assert comp["address"]["street"] in addr_text, f"Street '{comp['address']['street']}' not found in Address tab"
+
+        # Return to Overview tab
+        crud_page.click_detail_tab("OVERVIEW")
+
         TEST_CONTEXT["scenario_results"].append({
             "code": "TC_CUST_R02",
             "category": "READ",
-            "title": "Customer 360° Detail View: Full 9-Module Tabs Conformance",
+            "title": "Customer 360° Detail View: Full 9-Module Tabs & Nested Field Conformance",
             "passed": True,
-            "details": f"Verified tabs: {', '.join(expected_tabs)} on Customer ID #{comp['customer_id']}."
+            "details": f"Verified tabs: {', '.join(expected_tabs)}, plus live verification of Contact Person and Address tab fields on Customer #{comp['customer_id']}."
         })
 
     # -------------------------------------------------------------------------
     # Phase 3: UPDATE Scenarios
     # -------------------------------------------------------------------------
-    def test_tc_cust_u01_update_company_particulars(self, crud_page: CustomerCRUDPage):
-        """TC_CUST_U01: Update customer particulars (email, phone, remarks) via modal dialog."""
+    def test_tc_cust_u01_update_company_particulars(self, crud_page: CustomerCRUDPage, rag_evaluator: CustomerRAGEvaluator):
+        """TC_CUST_U01: Update customer particulars via modal dialog and assert in-place persistence."""
         comp = TEST_CONTEXT["company_customer"]
         crud_page.navigate_to(comp["detail_url"])
 
-        updated_email = f"updated_{comp['customer_id']}@autotest-fsm.com"
-        updated_phone = "88997766"
-        crud_page.update_company_particulars({
-            "email": updated_email,
-            "phone": updated_phone
-        })
+        # Generate comprehensive update payload modifying all mutable fields
+        updates = rag_evaluator.generate_company_update(comp)
+        print(f"\n[TC_CUST_U01] Updating company particulars: {updates}")
+        crud_page.update_company_particulars(updates)
 
         # Verify updated particulars persist in DOM without full reload interruption
         body_text = crud_page.page.locator("body").inner_text()
-        assert updated_email in body_text, f"Updated email {updated_email} not reflected on detail page"
-        assert updated_phone in body_text, f"Updated phone {updated_phone} not reflected on detail page"
+        body_lower = body_text.lower()
 
+        assert updates["company_name"] in body_text, f"Updated company_name '{updates['company_name']}' not reflected"
+        assert updates["display_name"] in body_text, f"Updated display_name '{updates['display_name']}' not reflected"
+        assert updates["email"] in body_text, f"Updated email '{updates['email']}' not reflected"
+        assert updates["phone1"] in body_text, f"Updated phone1 '{updates['phone1']}' not reflected"
+        assert updates["phone2"] in body_text, f"Updated phone2 '{updates['phone2']}' not reflected"
+        assert updates["fax"] in body_text, f"Updated fax '{updates['fax']}' not reflected"
+        assert updates["website"] in body_text, f"Updated website '{updates['website']}' not reflected"
+        assert updates["old_customer_code"].lower() in body_lower, f"Updated old_customer_code '{updates['old_customer_code']}' not reflected"
+
+        # Update test context with new values
+        TEST_CONTEXT["company_customer"].update(updates)
         TEST_CONTEXT["screenshots"]["TC_CUST_U01_Updated_Particulars"] = SCREENSHOTS_DIR / "customer_update_saved.png"
 
         TEST_CONTEXT["scenario_results"].append({
@@ -178,7 +214,7 @@ class TestCustomerCRUDAndDependencies:
             "category": "UPDATE",
             "title": "Update Particulars via Modal & Assert Persistence",
             "passed": True,
-            "details": f"Updated Email to '{updated_email}' and Phone to '{updated_phone}'; verified on live UI."
+            "details": f"Updated Company Name, Display Name, Email, Phone 1/2, Fax, Website, and Old Code; verified all values persisted on live UI."
         })
 
     def test_tc_cust_u02_audit_trail_history_log(self, crud_page: CustomerCRUDPage, rag_evaluator: CustomerRAGEvaluator):

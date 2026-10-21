@@ -60,32 +60,90 @@ class CustomerRAGEvaluator:
     # 1. Synthetic Test Data Generation
     # -------------------------------------------------------------------------
     def generate_company_customer(self, prefix: str = "AUTOTEST_CORP") -> Dict[str, Any]:
-        """Generates a non-colliding Company customer payload with valid Singapore data."""
+        """Generates a complete full-field Company customer payload adhering to Singapore formats."""
         uid = uuid.uuid4().hex[:6].upper()
-        phone_suffix = "".join([str(random.randint(0, 9)) for _ in range(7)])
-        postal_suffix = "".join([str(random.randint(0, 9)) for _ in range(3)])
+        phone_suffix1 = "".join([str(random.randint(0, 9)) for _ in range(6)])
+        phone_suffix2 = "".join([str(random.randint(0, 9)) for _ in range(6)])
+        fax_suffix = "".join([str(random.randint(0, 9)) for _ in range(6)])
+        postal_suffix = "".join([str(random.randint(100, 999))])
 
-        comp_name = f"{prefix}_{uid} Pte Ltd"
+        first = "Alexander"
+        last = f"Manager_{uid}"
         disp_name = f"{prefix}_{uid}"
+        comp_name = f"{prefix}_{uid} Pte Ltd"
+        uen_suffix = random.choice(["M", "G", "R", "W", "K"])
+        uen = f"2024{random.randint(10000, 99999)}{uen_suffix}"
 
         return {
             "customer_type": "Company",
+            "salutation": "Mr.",
             "company_name": comp_name,
             "display_name": disp_name,
-            "first_name": "Test",
-            "last_name": f"Manager_{uid}",
+            "first_name": first,
+            "last_name": last,
             "email": f"corp_{uid.lower()}@autotest-fsm.com",
-            "phone": f"8{phone_suffix}",
-            "uen": f"2024{random.randint(10000, 99999)}M",
+            "phone": f"81{phone_suffix1}",
+            "phone1": f"81{phone_suffix1}",
+            "phone2": f"89{phone_suffix2}",
+            "fax": f"61{fax_suffix}",
+            "uen": uen,
             "website": f"https://www.{disp_name.lower().replace('_', '-')}.sg",
-            "category": "Commercial",
-            "payment_terms": "Net 30 Days",
+            "category": "Customer",
+            "payment_terms": "COD",
+            "old_customer_code": f"OLD-{uid}",
             "address": {
                 "unit_no": f"#{random.randint(1, 15):02d}-{random.randint(1, 99):02d}",
                 "street": f"{random.randint(10, 999)} Jurong East Ave {random.randint(1, 5)}",
                 "postal_code": f"600{postal_suffix}",
-                "country": "Singapore"
+                "country": "Singapore",
+                "site_name": f"HQ Facility {uid}",
+                "address_line2": f"Tower B #{uid[:2]}",
+                "remark": f"Basement 1 loading bay for unit {uid}"
             }
+        }
+
+    def generate_company_update(self, current_data: Dict[str, Any]) -> Dict[str, Any]:
+        """Generates an exhaustive update payload modifying all mutable customer fields."""
+        uid = uuid.uuid4().hex[:6].upper()
+        p1 = f"87{''.join([str(random.randint(0, 9)) for _ in range(6)])}"
+        p2 = f"83{''.join([str(random.randint(0, 9)) for _ in range(6)])}"
+        fax = f"67{''.join([str(random.randint(0, 9)) for _ in range(6)])}"
+
+        return {
+            "company_name": f"{current_data['company_name']} Innovations",
+            "display_name": f"{current_data['display_name']}_UPD",
+            "email": f"updated_{uid.lower()}@autotest-fsm.com",
+            "phone1": p1,
+            "phone": p1,
+            "phone2": p2,
+            "fax": fax,
+            "website": f"https://www.updated-{uid.lower()}.sg",
+            "old_customer_code": f"UPD-{uid}"
+        }
+
+    def evaluate_field_persistence(self, expected_fields: Dict[str, Any], page_text: str) -> Dict[str, Any]:
+        """
+        RAG / Schema verification engine checking that all submitted field values
+        are faithfully rendered on the Customer Detail page.
+        """
+        results = {}
+        missing = []
+        page_text_lower = page_text.lower()
+
+        for key, val in expected_fields.items():
+            if not val or not isinstance(val, str):
+                continue
+            val_clean = val.strip().lower()
+            found = val_clean in page_text_lower
+            results[key] = {"expected": val, "found": found}
+            if not found:
+                missing.append(key)
+
+        return {
+            "all_passed": len(missing) == 0,
+            "checked_count": len(results),
+            "missing_fields": missing,
+            "field_results": results
         }
 
     def generate_individual_customer(self, prefix: str = "AUTOTEST_IND") -> Dict[str, Any]:

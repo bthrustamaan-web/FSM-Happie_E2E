@@ -75,6 +75,16 @@ class CustomerCRUDPage(BasePage):
 
         # Primary Contact names
         print("[CustomerCRUDPage] Entering contact names...")
+        if data.get("salutation"):
+            sal_inp = self.page.locator("#salutation")
+            if sal_inp.count() > 0:
+                sal_inp.click()
+                self.page.wait_for_selector(".menuable__content__active .v-list-item", timeout=3000)
+                sal_opt = self.page.locator(".menuable__content__active .v-list-item", has_text=data["salutation"]).first
+                if sal_opt.count() > 0:
+                    sal_opt.click()
+                self.wait_for_seconds(0.3)
+
         self.page.locator("#first_name").fill(data.get("first_name", "Test"))
         self.page.locator("#last_name").fill(data.get("last_name", "User"))
 
@@ -94,9 +104,32 @@ class CustomerCRUDPage(BasePage):
         # Email & Phone
         print(f"[CustomerCRUDPage] Entering email & phone: {data.get('email')} / {data.get('phone')}")
         self.page.locator("input[placeholder='Email']").first.fill(data.get("email", ""))
-        phone_inp = self.page.locator("input[placeholder='Phone Number'], input[placeholder='Mobile Number']").first
-        if phone_inp.count() > 0:
-            phone_inp.fill(data.get("phone", ""))
+        
+        # Website
+        if data.get("website"):
+            web_inp = self.page.locator("#website, input[placeholder='Website.']")
+            if web_inp.count() > 0:
+                web_inp.fill(data["website"])
+
+        # Phone 1 & Phone 2
+        p1 = data.get("phone1") or data.get("phone", "")
+        phone_inputs = self.page.locator("input[placeholder='Phone Number'], input[placeholder='Mobile Number']")
+        if phone_inputs.count() > 0:
+            phone_inputs.nth(0).fill(p1)
+        if data.get("phone2") and phone_inputs.count() > 1:
+            phone_inputs.nth(1).fill(data["phone2"])
+
+        # Fax
+        if data.get("fax"):
+            fax_inp = self.page.locator("input[placeholder='Company fax']")
+            if fax_inp.count() > 0:
+                fax_inp.fill(data["fax"])
+
+        # Old Customer Code
+        if data.get("old_customer_code"):
+            old_code_inp = self.page.locator("#cust_vend_ref_no, input[placeholder='Old Customer Code']")
+            if old_code_inp.count() > 0:
+                old_code_inp.fill(data["old_customer_code"])
 
         # Category dropdown
         cat_inp = self.page.locator("input[placeholder='Category']")
@@ -136,6 +169,11 @@ class CustomerCRUDPage(BasePage):
         # Step 3: Fill Property Address
         addr = data.get("address", {})
         print(f"[CustomerCRUDPage] Filling Property Address: {addr}")
+        if addr.get("site_name"):
+            site_inp = self.page.locator("input[placeholder*='Site Location' i]")
+            if site_inp.count() > 0:
+                site_inp.fill(addr["site_name"])
+
         unit_inp = self.page.locator("input[placeholder*='Unit' i]")
         if unit_inp.count() > 0:
             unit_inp.fill(addr.get("unit_no", "#01-01"))
@@ -147,6 +185,16 @@ class CustomerCRUDPage(BasePage):
         street_inp = self.page.locator("input[placeholder*='Address Line 1' i]")
         if street_inp.count() > 0:
             street_inp.fill(addr.get("street", "123 Automation Road"))
+
+        if addr.get("address_line2"):
+            addr2_inp = self.page.locator("input[placeholder*='Address Line 2' i]")
+            if addr2_inp.count() > 0:
+                addr2_inp.fill(addr["address_line2"])
+
+        if addr.get("remark"):
+            rem_inp = self.page.locator("textarea[placeholder*='Remark' i]")
+            if rem_inp.count() > 0:
+                rem_inp.fill(addr["remark"])
 
         # Select Contact Person on Address
         addr_cp = self.page.locator("#contact-persons")
@@ -178,8 +226,9 @@ class CustomerCRUDPage(BasePage):
         print("[CustomerCRUDPage] Clicking SAVE CUSTOMER...")
         save_btn.click()
 
-        # Wait for redirect to detail view
+        # Wait for redirect to detail view and full load
         self.page.wait_for_url(lambda u: "customer/detail/" in u, timeout=25000)
+        self.page.locator("button:has-text('UPDATE COMPANY DETAILS'), .v-tab:has-text('OVERVIEW')").first.wait_for(state="visible", timeout=20000)
         self.wait_for_seconds(1)
         self.take_screenshot("customer_create_success_detail_view")
 
@@ -273,17 +322,58 @@ class CustomerCRUDPage(BasePage):
         dialog.wait_for(state="visible", timeout=10000)
         self.take_screenshot("customer_update_modal_opened")
 
+        # Update Company Name if provided
+        if "company_name" in updates:
+            comp_inp = dialog.locator("#company-name")
+            if comp_inp.count() > 0:
+                comp_inp.fill(updates["company_name"])
+                print(f"[CustomerCRUDPage] Updated company_name to: {updates['company_name']}")
+
+        # Update Display Name if provided
+        if "display_name" in updates:
+            disp_inp = dialog.locator("#display-name").first
+            if disp_inp.count() > 0:
+                disp_inp.fill(updates["display_name"])
+                print(f"[CustomerCRUDPage] Updated display_name to: {updates['display_name']}")
+
         # Update Email if provided
         if "email" in updates:
             email_inp = dialog.locator("input[placeholder='Email']").first
             email_inp.fill(updates["email"])
             print(f"[CustomerCRUDPage] Updated email to: {updates['email']}")
 
-        # Update Phone if provided
-        if "phone" in updates:
-            phone_inp = dialog.locator("input[placeholder='Phone Number']").first
-            phone_inp.fill(updates["phone"])
-            print(f"[CustomerCRUDPage] Updated phone to: {updates['phone']}")
+        # Update Website if provided
+        if "website" in updates:
+            web_inp = dialog.locator("#website, input[placeholder='Website.']")
+            if web_inp.count() > 0:
+                web_inp.fill(updates["website"])
+                print(f"[CustomerCRUDPage] Updated website to: {updates['website']}")
+
+        # Update Phone 1 if provided
+        p1 = updates.get("phone1") or updates.get("phone")
+        phone_inputs = dialog.locator("input[placeholder='Phone Number']")
+        if p1 and phone_inputs.count() > 0:
+            phone_inputs.nth(0).fill(p1)
+            print(f"[CustomerCRUDPage] Updated phone1 to: {p1}")
+
+        # Update Phone 2 if provided
+        if "phone2" in updates and phone_inputs.count() > 1:
+            phone_inputs.nth(1).fill(updates["phone2"])
+            print(f"[CustomerCRUDPage] Updated phone2 to: {updates['phone2']}")
+
+        # Update Fax if provided
+        if "fax" in updates:
+            fax_inp = dialog.locator("input[placeholder='Company fax']")
+            if fax_inp.count() > 0:
+                fax_inp.fill(updates["fax"])
+                print(f"[CustomerCRUDPage] Updated fax to: {updates['fax']}")
+
+        # Update Old Customer Code if provided
+        if "old_customer_code" in updates:
+            old_inp = dialog.locator("#cust_vend_ref_no, input[placeholder='Old Customer Code']")
+            if old_inp.count() > 0:
+                old_inp.fill(updates["old_customer_code"])
+                print(f"[CustomerCRUDPage] Updated old_customer_code to: {updates['old_customer_code']}")
 
         # Update Remark if provided
         if "remark" in updates:
@@ -299,6 +389,11 @@ class CustomerCRUDPage(BasePage):
         save_btn.wait_for(state="visible", timeout=5000)
         save_btn.click()
         dialog.wait_for(state="hidden", timeout=15000)
+        
+        # Ensure return to Overview tab for clean DOM assertion
+        overview_tab = self.page.locator(".v-tab:has-text('OVERVIEW')").first
+        if overview_tab.count() > 0:
+            overview_tab.click()
         self.wait_for_seconds(1)
         self.take_screenshot("customer_update_saved")
         print("[CustomerCRUDPage] Submitted UPDATE modal and dialog closed successfully.")
