@@ -134,10 +134,23 @@ python run_invoice_validation.py   # Invoice
 python run_payment_validation.py   # Payment
 ```
 
+### Option D: Customer End-to-End CRUD & Relational Dependency Suite (100% Accuracy)
+Run the full 12-scenario Customer lifecycle test suite powered by RAG synthetic test generation and LLM audit validation:
+```powershell
+python run_customer_crud_validation.py
+```
+This validates:
+- **CREATE**: Company vs Individual profiles, Singapore UEN/Postal syntax, multi-tab validation progression (Details -> Address -> Billing Synchronization).
+- **READ**: Live table search, status filter tab navigation (`all`, `active`, `inactive`), and 360° detail view 9-module conformance.
+- **UPDATE**: In-place particulars modal modifications (Email, Phone, Remarks) and persistence.
+- **STATUS LIFECYCLE**: Soft deactivation (`MARK AS IN-ACTIVE`) and reactivation (`MARK AS ACTIVE`) via bulk table actions.
+- **RELATIONAL DEPENDENCIES**: Integrity assertions across Customer ↔ Quotations, Invoices, Property Address Cascading, and HISTORY audit log trail.
+
 ---
 
 ## 📊 Reports
-After each test execution, reports are generated in the `reports/` directory:
+After each test execution, visual reports are generated in the `reports/` directory:
+- `reports/customer_crud_report.html` (Full Customer CRUD & Relational Dependency visual audit report)
 - `reports/customer_export_report.html`
 - `reports/quotation_export_report.html`
 - `reports/invoice_export_report.html`
