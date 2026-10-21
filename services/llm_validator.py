@@ -16,6 +16,10 @@ class LLMValidator:
 
     def __init__(self):
         self.provider = settings.LLM_PROVIDER
+        self.azure_key = settings.AZURE_OPENAI_API_KEY
+        self.azure_endpoint = settings.AZURE_OPENAI_ENDPOINT
+        self.azure_deployment = settings.AZURE_OPENAI_DEPLOYMENT_NAME
+        self.azure_version = settings.AZURE_OPENAI_API_VERSION
         self.gemini_key = settings.GEMINI_API_KEY
         self.openai_key = settings.OPENAI_API_KEY
 
@@ -35,10 +39,14 @@ class LLMValidator:
         :param rag_context: Context dictionary containing ground truth UI rows and matched export rows.
         :return: Structured validation report dictionary.
         """
-        print(f"[LLM Validator] Initiating validation for '{module_name}' module...")
+        print(f"[LLM Validator] Initiating validation for '{module_name}' module (Provider: {self.provider})...")
+
+        # If Azure OpenAI is configured
+        if (self.provider in ("azure", "azure_openai")) and self.azure_key and self.azure_endpoint:
+            return self._validate_with_azure(module_name, ui_headers, export_headers, rag_context)
 
         # If Gemini API Key is available
-        if self.gemini_key and (self.provider == "gemini"):
+        elif self.gemini_key and (self.provider == "gemini"):
             return self._validate_with_gemini(module_name, ui_headers, export_headers, rag_context)
         
         # If OpenAI API Key is available
@@ -97,6 +105,40 @@ Provide your response strictly in the following JSON format:
     "identified_issues": []
 }}
 """
+
+    def _validate_with_azure(
+        self,
+        module_name: str,
+        ui_headers: List[str],
+        export_headers: List[str],
+        rag_context: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        """Calls Azure OpenAI API for validation."""
+        try:
+            from openai import AzureOpenAI
+            print(f"[LLM Validator] Invoking Azure OpenAI (Endpoint: {self.azure_endpoint}, Deployment: {self.azure_deployment})...")
+            client = AzureOpenAI(
+                api_key=self.azure_key,
+                api_version=self.azure_version,
+                azure_endpoint=self.azure_endpoint
+            )
+            prompt = self._generate_prompt(module_name, ui_headers, export_headers, rag_context)
+
+            response = client.chat.completions.create(
+                model=self.azure_deployment,
+                messages=[
+                    {"role": "system", "content": "You are an automated QA export data validator outputting strict JSON."},
+                    {"role": "user", "content": prompt}
+                ],
+                response_format={"type": "json_object"}
+            )
+            report = json.loads(response.choices[0].message.content)
+            report["evaluator"] = f"Azure OpenAI ({self.azure_deployment})"
+            print(f"[LLM Validator] Azure OpenAI validation complete. Confidence: {report.get('confidence_score')}%")
+            return report
+        except Exception as e:
+            print(f"[LLM Validator] Azure OpenAI API error: {e}. Falling back to rule-based verification.")
+            return self._deterministic_validation(module_name, ui_headers, export_headers, rag_context)
 
     def _validate_with_gemini(
         self,

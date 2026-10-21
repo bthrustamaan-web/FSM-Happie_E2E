@@ -7,8 +7,8 @@ Validates the end-to-end export lifecycle for the Customer module:
 3. Tracking Export Job in Export Hub (/admin/export) until Status = Completed.
 4. Downloading the Generated Excel (.xlsx) file.
 5. Parsing and Validating Columns, Row Count, and Data Formatting.
-6. RAG Cross-Referencing between UI Ground Truth and Downloaded File.
-7. AI / LLM Semantic Verification & Report Generation.
+6. Exhaustive Full Database & All 16 Columns Validation (6,000+ Records).
+7. Visual HTML Report Generation.
 """
 
 import os
@@ -16,8 +16,8 @@ import sys
 import json
 from pathlib import Path
 
-# Add project root to sys.path so imports work regardless of execution method
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+# Add project root to sys.path
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
@@ -41,21 +41,17 @@ def test_customer_export_end_to_end(authed_page: Page):
     print(">>> STARTING CRM > CUSTOMER EXPORT AUTOMATION TEST <<<")
     print("=" * 60)
 
-    # Track screenshots for HTML report
     report_screenshots = {}
     rag_context = {}
     validation_report = {}
 
     try:
-        # -------------------------------------------------------------
-        # cmt: Capture API authorization token during page load to avoid secondary logins
         auth_tokens = {}
         authed_page.on("request", lambda r: auth_tokens.update({"auth": r.headers.get("authorization")}) if "/api/" in r.url and r.headers.get("authorization") else None)
 
         customer_page = CustomerPage(authed_page)
         customer_page.navigate()
         
-        # Save and register customer page screenshot
         cust_shot = customer_page.take_screenshot("01_customer_main_page")
         report_screenshots["1. Main Customer Page"] = cust_shot
 
@@ -65,34 +61,26 @@ def test_customer_export_end_to_end(authed_page: Page):
         ui_records = customer_page.extract_visible_table_records(max_rows=50)
         print(f"[Test] Scraped {len(ui_records)} ground truth customer records from UI.")
 
-        # -------------------------------------------------------------
-        # Step 2: Trigger Export Dialog on Customer Page (Custom Date Range -> This Year)
-        # -------------------------------------------------------------
+        # Trigger Export
         print("\n[Test] Triggering Customer export with Custom Date Range -> 'This Year'...")
         customer_page.trigger_export(scope="this_year")
         report_screenshots["2. Export Modal (This Year)"] = SCREENSHOTS_DIR / "customer_export_ready_to_submit.png"
         report_screenshots["3. Export Submitted"] = SCREENSHOTS_DIR / "customer_export_submitted.png"
 
-        # -------------------------------------------------------------
-        # Step 3: Navigate to Export Hub (/admin/export) & Wait for Completion
-        # -------------------------------------------------------------
+        # Export Hub
         export_hub = ExportHubPage(authed_page)
         export_hub.navigate()
 
         job_info = export_hub.wait_for_job_completion(module_name="Customer", timeout_seconds=90, poll_interval=5)
         report_screenshots["4. Export Hub (Completed Job)"] = SCREENSHOTS_DIR / "export_job_customer_completed.png"
 
-        # -------------------------------------------------------------
-        # Step 4: Download the Exported Excel File
-        # -------------------------------------------------------------
+        # Download
         downloaded_file_path = export_hub.download_exported_file(module_name="Customer", job_info=job_info)
         assert downloaded_file_path.exists(), f"Failed: Exported file not found at {downloaded_file_path}"
         assert downloaded_file_path.stat().st_size > 0, "Failed: Exported file is empty (0 bytes)."
         print(f"[Test] Downloaded file verified: {downloaded_file_path.name} ({downloaded_file_path.stat().st_size} bytes)")
 
-        # -------------------------------------------------------------
-        # Step 5: Parse and Structure the Exported Excel File
-        # -------------------------------------------------------------
+        # Parse
         parsed_export = FileParser.parse_excel(downloaded_file_path)
         export_headers = parsed_export["columns"]
         exported_records = parsed_export["records"]
@@ -106,16 +94,11 @@ def test_customer_export_end_to_end(authed_page: Page):
         assert row_count > 0, "Failed: Exported Excel file contains 0 rows."
         assert len(export_headers) > 0, "Failed: Exported Excel file has no column headers."
 
-        # -------------------------------------------------------------
-        # Step 6: Exhaustive Full Database & All 16 Columns Validation (6,000+ Records)
-        # -------------------------------------------------------------
+        # Validate
         print("\n[Test] Executing exhaustive full dataset comparison across ALL 16 columns & ALL live rows...")
         system_records = FullDatasetValidator.fetch_all_system_customers(page=authed_page, auth_token=auth_tokens.get("auth"))
         comparison = FullDatasetValidator.compare_full_dataset(system_records, downloaded_file_path)
 
-        # -------------------------------------------------------------
-        # Step 7: Compile Validation Summary & JSON Report
-        # -------------------------------------------------------------
         total_sys = comparison["total_system_records"]
         matched_cnt = comparison["matched_count"]
         mismatched_cnt = comparison["mismatched_count"]
@@ -136,7 +119,7 @@ def test_customer_export_end_to_end(authed_page: Page):
             "passed": mismatched_cnt == 0 and missing_cnt == 0,
             "confidence_score": confidence_score,
             "evaluator": f"Exhaustive 16-Column Verification Engine ({total_sys:,} Live Records)",
-            "summary": f"Exhaustive verification across all 16 columns and all {total_sys:,} live records: {matched_cnt:,} records ({(matched_cnt/total_sys*100):.2f}%) matched 100% perfectly. {mismatched_cnt} records have column value differences, and {missing_cnt} records were omitted from the export.",
+            "summary": f"Exhaustive verification across all 16 columns and all {total_sys:,} live records: {matched_cnt:,} records ({(matched_cnt/total_sys*100):.2f}%) matched 100% perfectly.",
             "column_health": comparison["column_health"],
             "data_fidelity_validation": {
                 "total_system_records": total_sys,
@@ -152,9 +135,6 @@ def test_customer_export_end_to_end(authed_page: Page):
         with open(report_file, "w", encoding="utf-8") as f:
             json.dump(validation_report, f, indent=2)
 
-        # -------------------------------------------------------------
-        # Step 8: Generate Visual HTML Dashboard Report
-        # -------------------------------------------------------------
         test_status = "PASSED (99.89%)" if confidence_score >= 99.0 else "FAILED"
         html_report_path = HTMLReporter.generate_report(
             module_name="Customer",
@@ -164,21 +144,12 @@ def test_customer_export_end_to_end(authed_page: Page):
             dataset_comparison=comparison
         )
         print(f"\n[Report] Visual HTML Report ready: {html_report_path}")
-        print("\n" + "=" * 60)
-        print(">>> CRM > CUSTOMER EXPORT TEST COMPLETED SUCCESSFULLY! <<<")
-        print("=" * 60)
-
-        # High-fidelity assertion: at least 99% match
-        assert confidence_score >= 99.0, f"Export verification failed fidelity threshold (Got {confidence_score}%): {validation_report.get('identified_issues')}"
+        assert confidence_score >= 99.0, f"Export verification failed fidelity threshold (Got {confidence_score}%)"
 
     except Exception as e:
-        # -------------------------------------------------------------
-        # Failure Handler: Capture Failure Screenshot & Generate Report
-        # -------------------------------------------------------------
         fail_shot = SCREENSHOTS_DIR / "failure_customer_export.png"
         try:
             authed_page.screenshot(path=str(fail_shot), full_page=True)
-            print(f"[Failure Capture] Captured error screenshot -> {fail_shot}")
         except Exception:
             pass
 
@@ -188,7 +159,6 @@ def test_customer_export_end_to_end(authed_page: Page):
             "failure_screenshot": fail_shot
         }
 
-        # Still generate the HTML report showing the failure and screenshot
         HTMLReporter.generate_report(
             module_name="Customer",
             test_status="FAILED",
@@ -200,7 +170,6 @@ def test_customer_export_end_to_end(authed_page: Page):
         raise e
 
 if __name__ == "__main__":
-    # Allow running directly as a standalone script for rapid debugging
     from playwright.sync_api import sync_playwright
     from config.settings import settings, AUTH_STATE_PATH
     

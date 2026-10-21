@@ -53,6 +53,10 @@ class CustomerRAGEvaluator:
 
     def __init__(self):
         self.provider = settings.LLM_PROVIDER
+        self.azure_key = settings.AZURE_OPENAI_API_KEY
+        self.azure_endpoint = settings.AZURE_OPENAI_ENDPOINT
+        self.azure_deployment = settings.AZURE_OPENAI_DEPLOYMENT_NAME
+        self.azure_version = settings.AZURE_OPENAI_API_VERSION
         self.gemini_key = settings.GEMINI_API_KEY
         self.openai_key = settings.OPENAI_API_KEY
 
@@ -263,7 +267,25 @@ Respond strictly in JSON format:
     "reasoning": "brief explanation"
 }}
 """
-        if self.gemini_key and (self.provider == "gemini"):
+        if (self.provider in ("azure", "azure_openai")) and self.azure_key and self.azure_endpoint:
+            from openai import AzureOpenAI
+            client = AzureOpenAI(
+                api_key=self.azure_key,
+                api_version=self.azure_version,
+                azure_endpoint=self.azure_endpoint
+            )
+            resp = client.chat.completions.create(
+                model=self.azure_deployment,
+                messages=[{"role": "user", "content": prompt}],
+                response_format={"type": "json_object"}
+            )
+            res = json.loads(resp.choices[0].message.content)
+            res["actual_message"] = actual_toast
+            res["expected_intent"] = expected_intent
+            res["evaluator"] = f"Azure OpenAI ({self.azure_deployment})"
+            return res
+
+        elif self.gemini_key and (self.provider == "gemini"):
             from google import genai
             client = genai.Client(api_key=self.gemini_key)
             resp = client.models.generate_content(

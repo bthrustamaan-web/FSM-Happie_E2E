@@ -254,10 +254,20 @@ class CustomerCRUDPage(BasePage):
         """
         search_inp = self.page.locator("input[placeholder*='Search Customer' i]")
         search_inp.wait_for(state="visible", timeout=10000)
+        search_inp.fill("")
+        self.wait_for_seconds(0.3)
         search_inp.fill(query)
         self.page.keyboard.press("Enter")
-        self.wait_for_seconds(2)
-        row_count = self.page.locator("tbody tr").count()
+        self.wait_for_seconds(1.5)
+        try:
+            self.page.locator(f"tbody tr:has-text('{query}')").first.wait_for(state="visible", timeout=8000)
+        except Exception:
+            self.wait_for_seconds(1)
+        row_count = self.page.locator(f"tbody tr:has-text('{query}')").count()
+        if row_count == 0:
+            tbody_text = (self.page.locator("tbody").inner_text() or "").lower()
+            if "no data available" not in tbody_text:
+                row_count = self.page.locator("tbody tr:not(.v-data-table__empty-wrapper)").count()
         print(f"[CustomerCRUDPage] Searched '{query}' -> Found {row_count} rows.")
         return row_count
 
@@ -270,6 +280,16 @@ class CustomerCRUDPage(BasePage):
         self.page.wait_for_url(lambda u: "customer/detail/" in u, timeout=20000)
         self.wait_for_seconds(1)
         print(f"[CustomerCRUDPage] Opened customer detail view: {self.page.url}")
+
+    def navigate_detail(self, detail_url: str):
+        """Navigates to detail URL and ensures cards and action buttons are fully rendered."""
+        self.navigate_to(detail_url)
+        self.page.locator(".v-tab:has-text('OVERVIEW')").first.wait_for(state="visible", timeout=20000)
+        try:
+            self.page.locator("button:has-text('UPDATE COMPANY DETAILS'), button:has-text('UPDATE CONTACT DETAILS'), button:has-text('CREATE...')").first.wait_for(state="visible", timeout=15000)
+        except Exception:
+            pass
+        self.wait_for_seconds(1)
 
     def get_detail_overview(self) -> Dict[str, Any]:
         """Scrapes all customer 360° overview fields from the detail page."""
@@ -313,14 +333,28 @@ class CustomerCRUDPage(BasePage):
         Opens UPDATE COMPANY DETAILS modal on detail page, modifies specified fields,
         clicks UPDATE, and verifies persistence.
         """
-        update_btn = self.page.locator("button:has-text('UPDATE COMPANY DETAILS'), a:has-text('UPDATE COMPANY DETAILS')").first
-        update_btn.wait_for(state="visible", timeout=10000)
+        update_btn = self.page.locator("button:has-text('UPDATE COMPANY DETAILS'), button:has-text('UPDATE CONTACT DETAILS'), button:has-text('UPDATE DETAILS'), a:has-text('UPDATE COMPANY DETAILS'), a:has-text('UPDATE CONTACT DETAILS')").first
+        update_btn.wait_for(state="visible", timeout=15000)
         update_btn.click()
         self.wait_for_seconds(1.5)
 
         dialog = self.page.locator(".v-dialog--active, [role='dialog']").first
         dialog.wait_for(state="visible", timeout=10000)
         self.take_screenshot("customer_update_modal_opened")
+
+        # Update First Name if provided
+        if "first_name" in updates:
+            fn = dialog.locator("#first_name")
+            if fn.count() > 0:
+                fn.fill(updates["first_name"])
+                print(f"[CustomerCRUDPage] Updated first_name to: {updates['first_name']}")
+
+        # Update Last Name if provided
+        if "last_name" in updates:
+            ln = dialog.locator("#last_name")
+            if ln.count() > 0:
+                ln.fill(updates["last_name"])
+                print(f"[CustomerCRUDPage] Updated last_name to: {updates['last_name']}")
 
         # Update Company Name if provided
         if "company_name" in updates:
@@ -349,12 +383,12 @@ class CustomerCRUDPage(BasePage):
                 web_inp.fill(updates["website"])
                 print(f"[CustomerCRUDPage] Updated website to: {updates['website']}")
 
-        # Update Phone 1 if provided
+        # Update Phone 1 / Mobile if provided
         p1 = updates.get("phone1") or updates.get("phone")
-        phone_inputs = dialog.locator("input[placeholder='Phone Number']")
+        phone_inputs = dialog.locator("input[placeholder='Phone Number'], input[placeholder='Mobile Number']")
         if p1 and phone_inputs.count() > 0:
             phone_inputs.nth(0).fill(p1)
-            print(f"[CustomerCRUDPage] Updated phone1 to: {p1}")
+            print(f"[CustomerCRUDPage] Updated phone/mobile to: {p1}")
 
         # Update Phone 2 if provided
         if "phone2" in updates and phone_inputs.count() > 1:

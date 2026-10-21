@@ -22,9 +22,13 @@ class CustomerPage(BasePage):
 
     def navigate(self):
         """Navigate directly to the Customer listing page."""
-        self.navigate_to(self.url)
-        # Wait until table is rendered
-        self.page.locator("table, .v-data-table").first.wait_for(state="visible", timeout=20000)
+        target_url = self.url if "status=" in self.url else f"{self.url.rstrip('/')}?status=all"
+        self.navigate_to(target_url)
+        # Wait until real customer data rows and table headers are rendered
+        try:
+            self.page.wait_for_selector("tbody tr td:not([colspan])", timeout=25000)
+        except Exception:
+            self.page.locator("table, .v-data-table").first.wait_for(state="visible", timeout=10000)
         self.wait_for_seconds(1)
         print("[CustomerPage] Customer listing page loaded.")
 
@@ -33,6 +37,10 @@ class CustomerPage(BasePage):
         Extract visible table column headers from the UI.
         :return: List of column header names.
         """
+        try:
+            self.page.wait_for_selector("thead th:not(:empty)", timeout=15000)
+        except Exception:
+            pass
         headers = []
         header_elements = self.page.locator("thead th, table th").all()
         for h in header_elements:
