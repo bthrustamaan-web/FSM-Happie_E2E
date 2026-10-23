@@ -32,7 +32,8 @@ class CustomerCRUDPage(BasePage):
         """Navigates to customer listing with specified status filter ('all', 'active', 'inactive')."""
         target_url = f"{self.list_url}?status={status}"
         self.navigate_to(target_url)
-        self.page.locator("table, .v-data-table").first.wait_for(state="visible", timeout=25000)
+        self.page.wait_for_url(lambda u: "customer/create" not in u and "customer" in u, timeout=20000)
+        self.page.locator("input[placeholder*='Start Typing' i], input[placeholder*='Search Customer' i], input[placeholder*='Search' i]").first.wait_for(state="visible", timeout=25000)
         self.wait_for_seconds(1)
         print(f"[CustomerCRUDPage] Navigated to list with status={status}")
 
@@ -135,36 +136,36 @@ class CustomerCRUDPage(BasePage):
         cat_inp = self.page.locator("input[placeholder='Category']")
         if cat_inp.count() > 0:
             cat_inp.click()
-            self.page.wait_for_selector(".menuable__content__active .v-list-item", timeout=5000)
-            cat_opts = self.page.locator(".menuable__content__active .v-list-item:not(:has-text('No Category'))")
+            self.page.wait_for_selector(".menuable__content__active .v-list-item, .v-menu__content--active .v-list-item", timeout=5000)
+            self.wait_for_seconds(0.5)
+            cat_opts = self.page.locator(".menuable__content__active .v-list-item, .v-menu__content--active .v-list-item")
             if cat_opts.count() > 0:
                 cust_opt = cat_opts.filter(has_text="Customer")
                 if cust_opt.count() > 0:
-                    cust_opt.first.click()
+                    cust_opt.first.click(force=True)
                 else:
-                    cat_opts.first.click()
-            else:
-                self.page.locator(".menuable__content__active .v-list-item").first.click()
-            self.wait_for_seconds(0.5)
+                    cat_opts.first.click(force=True)
+            self.wait_for_seconds(0.8)
 
         # Payment Terms dropdown
         terms_inp = self.page.locator("input[placeholder='Payment Terms']")
         if terms_inp.count() > 0:
             terms_inp.click()
-            self.page.wait_for_selector(".menuable__content__active .v-list-item", timeout=5000)
-            terms_opts = self.page.locator(".menuable__content__active .v-list-item:not(:has-text('No Payment'))")
-            if terms_opts.count() > 0:
-                terms_opts.first.click()
-            else:
-                self.page.locator(".menuable__content__active .v-list-item").first.click()
+            self.page.wait_for_selector(".menuable__content__active .v-list-item, .v-menu__content--active .v-list-item", timeout=5000)
             self.wait_for_seconds(0.5)
+            terms_opt = self.page.locator(".menuable__content__active .v-list-item, .v-menu__content--active .v-list-item").first
+            terms_opt.click(force=True)
+            self.wait_for_seconds(0.8)
 
         # Step 2: Navigate through tabs to enable Property Address
         print("[CustomerCRUDPage] Unlocking Address tab via tab progression...")
+        self.wait_for_seconds(1)
+        self.page.locator("a[href='#tab-contact-person']").scroll_into_view_if_needed()
         self.page.locator("a[href='#tab-contact-person']").click()
-        self.wait_for_seconds(0.5)
+        self.wait_for_seconds(0.8)
+        self.page.locator("a[href='#tab-property']").scroll_into_view_if_needed()
         self.page.locator("a[href='#tab-property']").click()
-        self.wait_for_seconds(0.5)
+        self.wait_for_seconds(0.8)
 
         # Step 3: Fill Property Address
         addr = data.get("address", {})
@@ -206,8 +207,10 @@ class CustomerCRUDPage(BasePage):
 
         # Step 4: Billing Address
         print("[CustomerCRUDPage] Navigating to Billing Address tab and checking 'Same as Address'...")
+        self.wait_for_seconds(0.8)
+        self.page.locator("a[href='#tab-billing']").scroll_into_view_if_needed()
         self.page.locator("a[href='#tab-billing']").click()
-        self.wait_for_seconds(0.5)
+        self.wait_for_seconds(0.8)
         same_checkbox = self.page.locator("label:has-text('Billing address is same as Address')")
         if same_checkbox.count() > 0:
             same_checkbox.click()
@@ -252,13 +255,12 @@ class CustomerCRUDPage(BasePage):
         Searches customer list by query (display name or code).
         :return: Count of visible matching rows in the table.
         """
-        search_inp = self.page.locator("input[placeholder*='Search Customer' i]")
-        search_inp.wait_for(state="visible", timeout=10000)
-        search_inp.fill("")
-        self.wait_for_seconds(0.3)
+        search_inp = self.page.locator("input[placeholder*='Start Typing' i], input[placeholder*='Search Customer' i], input[placeholder*='Search' i]").first
+        search_inp.wait_for(state="visible", timeout=15000)
+        search_inp.click()
         search_inp.fill(query)
         self.page.keyboard.press("Enter")
-        self.wait_for_seconds(1.5)
+        self.wait_for_seconds(2)
         try:
             self.page.locator(f"tbody tr:has-text('{query}')").first.wait_for(state="visible", timeout=8000)
         except Exception:
@@ -456,8 +458,8 @@ class CustomerCRUDPage(BasePage):
         self.take_screenshot("customer_bulk_row_selected")
 
         # Click BULK ACTION
-        bulk_btn = self.page.locator("button:has-text('BULK ACTION')")
-        bulk_btn.wait_for(state="visible", timeout=5000)
+        bulk_btn = self.page.locator("button:has-text('BULK ACTION')").first
+        bulk_btn.wait_for(state="visible", timeout=8000)
         bulk_btn.click()
         self.wait_for_seconds(0.8)
 

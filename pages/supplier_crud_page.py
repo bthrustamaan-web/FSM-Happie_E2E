@@ -373,3 +373,18 @@ class SupplierCRUDPage(BasePage):
         print(f"[SupplierCRUDPage] Successfully marked supplier as {mark_as}.")
         return True
 
+    # -------------------------------------------------------------------------
+    # 6. Audit Trail & Relational Integrity
+    # -------------------------------------------------------------------------
+    def get_history_logs(self) -> List[str]:
+        """Scrapes history log entries from the HISTORY tab on supplier detail view."""
+        self.click_detail_tab("HISTORY")
+        logs = []
+        entries = self.page.locator(".v-window-item--active tbody tr, .v-window-item--active .v-timeline-item, .v-window-item--active .history-item").all_inner_texts()
+        for e in entries:
+            clean = e.strip().replace("\n", " | ")
+            if clean:
+                logs.append(clean)
+        print(f"[SupplierCRUDPage] Extracted {len(logs)} history audit log entries.")
+        return logs
+
