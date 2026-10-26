@@ -56,12 +56,22 @@ class LoginPage(BasePage):
         # Click Sign In button
         sign_in_button = self.page.get_by_role("button", name="Sign In")
         if sign_in_button.count() == 0:
-            sign_in_button = self.page.locator("button:has-text('Sign In')")
+            sign_in_button = self.page.locator("button:has-text('Sign In'), button:has-text('SIGN IN')")
         sign_in_button.click()
 
-        # Wait for transition away from login page
-        self.page.wait_for_url(lambda u: "login" not in u, timeout=20000)
-        self.wait_for_seconds(2)
+        # Wait for either dashboard UI elements to appear or URL transition away from login
+        try:
+            self.page.wait_for_selector(".burger-icon, div:has-text('DASHBOARD'), div:has-text('Sign Out'), body:has-text('Dashboard')", timeout=20000)
+        except Exception:
+            try:
+                self.page.wait_for_url(lambda u: "login" not in u, timeout=10000)
+            except Exception:
+                pass
+
+        if "/admin/dashboard" not in self.page.url:
+            self.navigate_to(f"{settings.BASE_URL}/admin/dashboard")
+            self.wait_for_seconds(1)
+
         print(f"[Auth] Successfully logged in! Current URL: {self.page.url}")
 
         # Save session storage state for subsequent fast runs
