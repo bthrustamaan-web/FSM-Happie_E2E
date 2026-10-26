@@ -84,6 +84,12 @@ class PaymentCRUDPage(BasePage):
         target = self.page.locator(f"tbody tr:has-text('{payment_barcode}')").locator(".custom-barcode, a, .v-chip, span").first
         target.wait_for(state="visible", timeout=15000)
         target.click()
+
+        # Wait for detail view to load
+        try:
+            self.page.wait_for_selector("button:has-text('BACK'), a:has-text('BACK')", timeout=10000)
+        except Exception:
+            pass
         self.wait_for_seconds(2.5)
         self.take_screenshot(f"payment_detail_{payment_barcode}")
         return self.get_detail_data()
@@ -101,16 +107,16 @@ class PaymentCRUDPage(BasePage):
         """
         body_text = self.page.locator("body").inner_text()
 
-        # Payment Barcode
-        barcode_match = re.search(r"Payment\s*#\s+([A-Z0-9]+)|(PYMT\d+)", body_text)
-        payment_no = (barcode_match.group(1) or barcode_match.group(2)) if barcode_match else ""
+        # Payment Barcode (PYMT followed by digits)
+        barcode_match = re.search(r"\b(PYMT\d+)\b", body_text)
+        payment_no = barcode_match.group(1) if barcode_match else ""
 
         # Payment Mode
         mode_match = re.search(r"Payment due\s+([^\n\r]+)", body_text)
         payment_mode = mode_match.group(1).strip() if mode_match else ""
 
         # Invoice Barcode
-        inv_match = re.search(r"INVOICE\s*#\s+([A-Z0-9\-]+)|(IN\d{4}-\d+)", body_text)
+        inv_match = re.search(r"INVOICE\s*#\s+([A-Z0-9\-]+)|\b(IN\d{4}-\d+)\b", body_text)
         invoice_no = (inv_match.group(1) or inv_match.group(2)) if inv_match else ""
 
         # Invoice Total Amount
