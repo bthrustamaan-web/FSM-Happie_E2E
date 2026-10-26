@@ -728,3 +728,4 @@ class ProductReporter:
 
         print(f"[ProductReporter] Report generated successfully at: {report_path}")
         return report_path
+
