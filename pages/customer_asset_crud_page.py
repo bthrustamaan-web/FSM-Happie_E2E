@@ -131,42 +131,103 @@ class CustomerAssetCRUDPage(BasePage):
     # -------------------------------------------------------------------------
     def create_customer_asset(self, data: Dict[str, Any]) -> Tuple[str, str]:
         """
-        Fills required and rich fields to create a new anchor Customer Asset:
-        - Customer (mandatory)
-        - Site Location / Property (mandatory)
-        - Entity (mandatory)
-        - Asset Name (mandatory)
-        - Serial No. (mandatory)
-        - Specification
+        Fills all required and rich fields to create a new anchor Customer Asset:
+        - Customer, Property, Entity (mandatory)
+        - Asset Name, Serial No. (mandatory)
+        - Other Information: Specification, Model, Category, Description, Max Services
+        - Dates Information: Installation Date, Commission Date, End Life
+        - Location: Sub-Location ('Hall')
+        - Delivery Information: DO No., Commission Cert No., Arrival Date, Delivery Date, Remark
+        - Customer Asset Sales Information: Sales Person, Supplier, Purchase Date, Purchase Price, Quotation No., Invoice No.
         Submits and captures generated barcode (e.g. 'CEQP-020') and ID.
         :return: (barcode, asset_id)
         """
         self.navigate_create()
 
         ts = int(time.time()) % 100000
-        name = data.get("name", f"SG_CUST_ASSET_{ts}")
-        serial_no = data.get("serial_no", f"SN-CA-{ts}")
-        specification = data.get("specification", "Standard Industrial Customer Asset SG")
+        payload = {
+            "name": data.get("name", f"SG_CUST_ASSET_{ts}"),
+            "serial_no": data.get("serial_no", f"SN-CA-{ts}"),
+            "specification": data.get("specification", "500kVA Industrial High-Efficiency Motor"),
+            "model": data.get("model", "Joy Premium / Carbon Filter"),
+            "category": data.get("category", "Industrial Equipment"),
+            "description": data.get("description", "Fully loaded enterprise customer asset deployed in Singapore."),
+            "max_services": data.get("max_services", "12"),
+            "installation_date": data.get("installation_date", "2026-10-27"),
+            "activation_date": data.get("activation_date", "2026-10-28"),
+            "end_life": data.get("end_life", "2030-12-31"),
+            "location_id": data.get("location_id", "2"),
+            "sub_location": data.get("sub_location", "Hall"),
+            "do_no": data.get("do_no", "DO-SG-99881"),
+            "common_cert_no": data.get("common_cert_no", "CERT-SG-55442"),
+            "arrival_date": data.get("arrival_date", "2026-10-25"),
+            "delivery_date": data.get("delivery_date", "2026-10-26"),
+            "delivery_remark": data.get("delivery_remark", "Delivered on schedule and accepted by engineering team."),
+            "salesperson": data.get("salesperson", "Mr. Alex Wong"),
+            "supplier_name": data.get("supplier_name", "BThrust"),
+            "vendor_id": data.get("vendor_id", 1),
+            "purchase_date": data.get("purchase_date", "2026-10-20"),
+            "purchase_price": data.get("purchase_price", "4500.00"),
+            "quotation_no": data.get("quotation_no", "QTN-SG-8821"),
+            "invoice_no": data.get("invoice_no", "INV-SG-7712")
+        }
 
-        print(f"[CustomerAssetCRUDPage] Creating Customer Asset: {name} (SN: {serial_no})...")
+        print(f"[CustomerAssetCRUDPage] Creating Customer Asset with ALL rich fields: {payload['name']} (SN: {payload['serial_no']})...")
 
         # Setup fields in Vue component
-        self.page.evaluate('''(payload) => {
+        self.page.evaluate('''(p) => {
             let root = document.querySelector('input[placeholder="Customer"]').closest('.v-input').__vue__;
             while (root && root.$options.name !== 'customer-create') root = root.$parent;
 
+            // Core Mandatory
             root.asset.customer = 1;
             root.asset.property = 1;
             root.asset.entity_id = 1;
-            root.asset.name = payload.name;
-            root.asset.serial_no = payload.serial_no;
-            root.asset.specification = payload.specification;
+            root.asset.name = p.name;
+            root.asset.serial_no = p.serial_no;
             root.asset.main_type = 'main_customer';
             root.asset.asset_type = 'personal';
 
+            // 1. Other Information
+            root.asset.specification = p.specification;
+            root.asset.brand = p.model;
+            root.asset.model = p.model;
+            root.asset.category = p.category;
+            root.asset.description = p.description;
+            root.asset.max_no_of_services = p.max_services;
+
+            // 2. Dates Information
+            root.asset.installation_date = p.installation_date;
+            root.asset.activation_date = p.activation_date;
+            root.asset.end_life = p.end_life;
+
+            // 3. Location & Sub-Location
+            root.asset.location = p.location_id;
+            root.asset.sub_location = p.sub_location;
+
+            // 4. Delivery Information
+            root.asset.do_no = p.do_no;
+            root.asset.common_cert_no = p.common_cert_no;
+            root.asset.arrival_date = p.arrival_date;
+            root.asset.delivery_date = p.delivery_date;
+            root.asset.delivery_remark = p.delivery_remark;
+
+            // 5. Customer Asset Sales Information
+            root.asset.is_purchase_info = 1;
+            root.asset.salesperson = p.salesperson;
+            root.asset.sales_employee = p.salesperson;
+            root.asset.supplier = p.supplier_name;
+            root.asset.vendor = p.vendor_id;
+            root.asset.purchase_date = p.purchase_date;
+            root.asset.purchased_on = p.purchase_date;
+            root.asset.purchase_price = p.purchase_price;
+            root.asset.cost_price = p.purchase_price;
+            root.asset.quotation_no = p.quotation_no;
+            root.asset.invoice_no = p.invoice_no;
+
             root.formLoading = false;
             root.formValid = true;
-        }''', {"name": name, "serial_no": serial_no, "specification": specification})
+        }''', payload)
 
         self.wait_for_seconds(1)
 
@@ -253,7 +314,7 @@ class CustomerAssetCRUDPage(BasePage):
         print(f"[CustomerAssetCRUDPage] Opened 360° detail view for: {barcode}")
 
     def get_detail_data(self) -> Dict[str, Any]:
-        """Extracts tabs and metadata from detail page."""
+        """Extracts tabs, status, and rich fields verification from detail page."""
         return self.page.evaluate("""() => {
             const tabs = Array.from(document.querySelectorAll('.v-tab')).map(t => t.innerText.trim().replace(/\\n/g, ' '));
             const statusBadge = document.querySelector('.custom-badge, .v-chip, .badge');
@@ -264,7 +325,26 @@ class CustomerAssetCRUDPage(BasePage):
                 barcode: m ? m[1] : '',
                 status: status,
                 tabs: tabs,
-                bodySnippet: bodyText.substring(0, 500)
+                hasInstallationDate: bodyText.includes('27/10/2026'),
+                hasCommissionDate: bodyText.includes('28/10/2026'),
+                hasEndLife: bodyText.includes('2030'),
+                hasSpecification: bodyText.includes('500kVA Industrial High-Efficiency Motor'),
+                hasModel: bodyText.includes('Joy Premium / Carbon Filter'),
+                hasCategory: bodyText.includes('Industrial Equipment'),
+                hasDescription: bodyText.includes('Fully loaded enterprise customer asset'),
+                hasMaxServices: bodyText.includes('12'),
+                hasDoNo: bodyText.includes('DO-SG-99881'),
+                hasCertNo: bodyText.includes('CERT-SG-55442'),
+                hasArrivalDate: bodyText.includes('25/10/2026'),
+                hasDeliveryDate: bodyText.includes('26/10/2026'),
+                hasDeliveryRemark: bodyText.includes('Delivered on schedule'),
+                hasSalesperson: bodyText.includes('Alex Wong'),
+                hasSupplier: bodyText.includes('BThrust'),
+                hasPurchaseDate: bodyText.includes('20/10/2026'),
+                hasPurchasePrice: bodyText.includes('4,500.00'),
+                hasQuotation: bodyText.includes('QTN-SG-8821'),
+                hasInvoice: bodyText.includes('INV-SG-7712'),
+                bodySnippet: bodyText.substring(0, 1000)
             };
         }""")
 

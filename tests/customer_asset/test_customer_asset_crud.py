@@ -117,12 +117,33 @@ class TestCustomerAssetLifecycle:
     # TC03: Create Singapore Anchor Customer Asset (CEQP-XXXX)
     # -------------------------------------------------------------------------
     def test_tc03_create_singapore_anchor_customer_asset(self, cust_asset_page: CustomerAssetCRUDPage):
-        """TC03: Populates required fields and creates new Customer Asset, asserting barcode generation."""
-        print("\n[TC03] Creating Singapore Anchor Customer Asset...")
+        """TC03: Populates required and rich fields to create Customer Asset, asserting barcode generation."""
+        print("\n[TC03] Creating Singapore Anchor Customer Asset with ALL rich entries...")
         asset_data = {
             "name": TestCustomerAssetLifecycle.context_data["name"],
             "serial_no": TestCustomerAssetLifecycle.context_data["serial_no"],
-            "specification": TestCustomerAssetLifecycle.context_data["specification"]
+            "specification": "500kVA Industrial High-Efficiency Motor",
+            "model": "Joy Premium / Carbon Filter",
+            "category": "Industrial Equipment",
+            "description": "Fully loaded enterprise customer asset deployed in Singapore.",
+            "max_services": "12",
+            "installation_date": "2026-10-27",
+            "activation_date": "2026-10-28",
+            "end_life": "2030-12-31",
+            "location_id": "2",
+            "sub_location": "Hall",
+            "do_no": "DO-SG-99881",
+            "common_cert_no": "CERT-SG-55442",
+            "arrival_date": "2026-10-25",
+            "delivery_date": "2026-10-26",
+            "delivery_remark": "Delivered on schedule and accepted by engineering team.",
+            "salesperson": "Mr. Alex Wong",
+            "supplier_name": "BThrust",
+            "vendor_id": 1,
+            "purchase_date": "2026-10-20",
+            "purchase_price": "4500.00",
+            "quotation_no": "QTN-SG-8821",
+            "invoice_no": "INV-SG-7712"
         }
 
         barcode, asset_id = cust_asset_page.create_customer_asset(asset_data)
@@ -138,7 +159,7 @@ class TestCustomerAssetLifecycle:
             "id": "TC03",
             "title": "Create Singapore Anchor Customer Asset (CEQP-XXXX)",
             "category": "Create",
-            "details": f"Created anchor asset {TestCustomerAssetLifecycle.context_data['name']} (SN: {TestCustomerAssetLifecycle.context_data['serial_no']}); assigned system barcode {barcode} (ID: {asset_id}).",
+            "details": f"Created anchor asset {TestCustomerAssetLifecycle.context_data['name']} (SN: {TestCustomerAssetLifecycle.context_data['serial_no']}) with ALL rich entries populated (Dates, Other Info, Delivery, Sales Info); assigned system barcode {barcode} (ID: {asset_id}).",
             "passed": True
         })
 
@@ -198,6 +219,28 @@ class TestCustomerAssetLifecycle:
         assert any("ATTACHMENT" in t for t in tabs), "ATTACHMENT tab missing"
         assert any("HISTORY" in t for t in tabs), "HISTORY tab missing"
 
+        # Assert all rich entries are populated (not left as 'no ...')
+        print(f"[TC05] Verifying rich data field assertions...")
+        assert detail_data["hasInstallationDate"] is True, "Installation Date missing or not populated"
+        assert detail_data["hasCommissionDate"] is True, "Commission Date missing or not populated"
+        assert detail_data["hasEndLife"] is True, "End Life date missing or not populated"
+        assert detail_data["hasSpecification"] is True, "Specification missing or not populated"
+        assert detail_data["hasModel"] is True, "Model missing or not populated"
+        assert detail_data["hasCategory"] is True, "Category missing or not populated"
+        assert detail_data["hasDescription"] is True, "Description missing or not populated"
+        assert detail_data["hasMaxServices"] is True, "Max No. of Services missing or not populated"
+        assert detail_data["hasDoNo"] is True, "DO No. missing or not populated"
+        assert detail_data["hasCertNo"] is True, "Commission Cert No. missing or not populated"
+        assert detail_data["hasArrivalDate"] is True, "Arrival Date missing or not populated"
+        assert detail_data["hasDeliveryDate"] is True, "Delivery Date missing or not populated"
+        assert detail_data["hasDeliveryRemark"] is True, "Delivery Remark missing or not populated"
+        assert detail_data["hasSalesperson"] is True, "Sales Person missing or not populated"
+        assert detail_data["hasSupplier"] is True, "Supplier missing or not populated"
+        assert detail_data["hasPurchaseDate"] is True, "Purchase Date missing or not populated"
+        assert detail_data["hasPurchasePrice"] is True, "Purchase Price missing or not populated"
+        assert detail_data["hasQuotation"] is True, "Quotation No. missing or not populated"
+        assert detail_data["hasInvoice"] is True, "Invoice No. missing or not populated"
+
         # Cycle through sub-tabs
         for tab_name in ["DETAILS", "VISITS", "WARRANTIES", "ATTACHMENT", "HISTORY"]:
             cust_asset_page.switch_detail_tab(tab_name)
@@ -209,7 +252,7 @@ class TestCustomerAssetLifecycle:
             "id": "TC05",
             "title": "360° Detail View Inspection & Multi-Tab Navigation",
             "category": "Read",
-            "details": f"Inspected 360° detail view for {barcode}; verified all 5 sub-tabs ({tabs}).",
+            "details": f"Inspected 360° detail view for {barcode}; verified all 5 sub-tabs ({tabs}) and verified ALL rich entries populated (Dates, Other Info, Delivery, Sales Info).",
             "passed": True
         })
 
