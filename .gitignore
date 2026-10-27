@@ -35,6 +35,8 @@ explore_asset.py
 reports/*.html
 reports/*.json
 !reports/.gitkeep
+!reports/infotech_master_report_latest.html
+!reports/INFOTECH_INTEGRATION_QA_REPORT.md
 
 screenshots/*.png
 screenshots/*.jpg
