@@ -330,3 +330,4 @@ class TestServiceLifecycle:
         assert report_file.exists(), f"Report file not generated at: {report_file}"
         assert report_file.stat().st_size > 50000, f"Report file unexpectedly small: {report_file.stat().st_size} bytes"
         print(f"[TC10] Report successfully generated at: {report_file}")
+

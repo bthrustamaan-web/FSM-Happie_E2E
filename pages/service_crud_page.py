@@ -375,3 +375,4 @@ class ServiceCRUDPage(BasePage):
             return el ? el.innerText.trim() : document.body.innerText;
         }""")
         return history_text
+

@@ -548,3 +548,4 @@ class ServiceReporter:
 
         print(f"[ServiceReporter] Report generated successfully at: {report_path}")
         return report_path
+
