@@ -130,60 +130,57 @@ class ProductCRUDPage(BasePage):
 
         print(f"[ProductCRUDPage] Creating Product: {name} (Price: ${selling_price}, Qty: {initial_qty} {uom})...")
 
-        # 1. Product Name (using press_sequentially to reliably bind to Vue v-model)
-        name_input = self.page.locator("#product-name")
-        name_input.click()
-        name_input.press_sequentially(name, delay=20)
-        self.wait_for_seconds(0.3)
+        # 1. Fill input fields via reliable event dispatch
+        self.page.evaluate('''({ name, desc, price, cost, qty, reorder }) => {
+            function setVal(selector, val) {
+                let el = document.querySelector(selector);
+                if (!el) return false;
+                el.focus();
+                el.value = val;
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+                el.dispatchEvent(new Event('change', { bubbles: true }));
+                el.blur();
+                return true;
+            }
+            setVal('#product-name', name);
+            if (desc) setVal("textarea[placeholder='Description']", desc);
+            setVal("input[placeholder*='Selling Price']", price);
+            setVal('#supplier-price', cost);
+            setVal("input[placeholder*='Initial Quantity']", qty);
+            setVal("input[placeholder*='Re-Order Level']", reorder);
+        }''', {
+            "name": name,
+            "desc": description,
+            "price": selling_price,
+            "cost": purchasing_price,
+            "qty": initial_qty,
+            "reorder": reorder_level
+        })
+        self.wait_for_seconds(0.5)
 
-        # 2. Description (optional but realistic)
-        desc_input = self.page.locator("textarea[placeholder='Description']")
-        if desc_input.is_visible():
-            desc_input.fill(description)
-            self.wait_for_seconds(0.2)
-
-        # 3. Selling Price
-        price_input = self.page.locator("input[placeholder*='Selling Price' i]")
-        price_input.fill(selling_price)
-        self.wait_for_seconds(0.2)
-
-        # 4. Supplier Selection
-        sup_input = self.page.locator("input[placeholder*='Supplier' i]").first
+        # 2. Supplier Selection
+        sup_input = self.page.locator("#supplier")
         sup_input.click()
-        self.wait_for_seconds(0.5)
+        self.wait_for_seconds(0.8)
+        sup_item = self.page.locator(".v-menu__content--active .v-list-item, .menuable__content__active .v-list-item").first
         if supplier_name:
-            sup_item = self.page.locator(".v-menu__content.menuable__content__active .v-list-item").filter(has_text=supplier_name).first
-            if not sup_item.is_visible():
-                sup_item = self.page.locator(".v-menu__content.menuable__content__active .v-list-item").first
-        else:
-            sup_item = self.page.locator(".v-menu__content.menuable__content__active .v-list-item").first
+            named_item = self.page.locator(".v-menu__content--active .v-list-item, .menuable__content__active .v-list-item").filter(has_text=supplier_name).first
+            if named_item.count() > 0:
+                sup_item = named_item
         sup_item.click()
-        self.wait_for_seconds(0.3)
+        self.wait_for_seconds(0.4)
 
-        # 5. Purchasing Price
-        pur_input = self.page.locator("input[placeholder*='Purchasing Price' i]")
-        pur_input.fill(purchasing_price)
-        self.wait_for_seconds(0.2)
-
-        # 6. UOM Selection
-        uom_input = self.page.locator("input[placeholder*='UOM' i]")
+        # 3. UOM Selection
+        uom_input = self.page.locator("input[placeholder*='UOM']")
         uom_input.click()
-        self.wait_for_seconds(0.5)
-        uom_item = self.page.locator(".v-menu__content.menuable__content__active .v-list-item").filter(has_text=uom).first
-        if not uom_item.is_visible():
-            uom_item = self.page.locator(".v-menu__content.menuable__content__active .v-list-item").first
+        self.wait_for_seconds(0.8)
+        uom_item = self.page.locator(".v-menu__content--active .v-list-item, .menuable__content__active .v-list-item").first
+        if uom:
+            named_uom = self.page.locator(".v-menu__content--active .v-list-item, .menuable__content__active .v-list-item").filter(has_text=uom).first
+            if named_uom.count() > 0:
+                uom_item = named_uom
         uom_item.click()
-        self.wait_for_seconds(0.3)
-
-        # 7. Initial Quantity
-        qty_input = self.page.locator("input[placeholder*='Initial Quantity' i]")
-        qty_input.fill(initial_qty)
-        self.wait_for_seconds(0.2)
-
-        # 8. Re-Order Level
-        reorder_input = self.page.locator("input[placeholder*='Re-Order Level' i]")
-        reorder_input.fill(reorder_level)
-        self.wait_for_seconds(0.5)
+        self.wait_for_seconds(0.4)
 
         # Save Product
         save_btn = self.page.locator("button:has-text('Save Product')")

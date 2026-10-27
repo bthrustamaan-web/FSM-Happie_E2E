@@ -1,0 +1,219 @@
+=== PAGE 1 ===
+Info-Tech Accounting Integration — QA Guide 
+Page 1 of 9 
+Info-Tech Accounting Integration 
+QA Testing & Workflow Guide 
+NOTE: This document is intended for QA engineers and testers. It helps them verify all modules, 
+background queue workflows, visual indicators and test scenarios of the Info-Tech Accounting 
+integration. 
+ 
+1. Integration Architecture & Flow Overview 
+Whenever an action is performed on a Customer, Product, Invoice or Payment in the FSM system, it is 
+synchronized with the Info-Tech Accounting API. The flow is described below: 
+Step Stage Description 
+1 FSM Action A create, update, status change or payment action is performed on a 
+Customer, Product, Invoice or Payment Credit notes. 
+2 Queue Job The PushToInfoTech background queue job is triggered. 
+3 Immediate UI Update infotech_sync_status is set to 3 (Under Sync) right away. 
+4 Prerequisites Check If the customer is unsynced, it is synced to Info-Tech automatically. If any 
+items are unsynced, the products/services are synced automatically. 
+5 Filter & Calculate Header, Other and Customer Asset items are excluded, and the invoice 
+payload is calculated. 
+6 Post to API The payload is posted to the Info-Tech Accounting API. 
+7 Result Success (HTTP 200): Status = 1 (Synced) and the Info-Tech ID is saved. Failed 
+/ API error: Status = 2 (Sync Failed) and the error is logged. 
+8 Log Entry An entry is written to the Info-Tech Sync Logs for every attempt. 
+ 
+
+=== PAGE 2 ===
+Info-Tech Accounting Integration — QA Guide 
+Page 2 of 9 
+Flowchart 1: Detailed Sync Process 
+The flowchart below shows the complete sync process, from the FSM action to writing the log entry. 
+ 
+ 
+
+
+=== PAGE 3 ===
+Info-Tech Accounting Integration — QA Guide 
+Page 3 of 9 
+Flowchart 2: Simplified Sync Flow 
+This flowchart shows the sync flow at a glance: prerequisite sync, payload filtering, API post and result. 
+ 
+ 
+
+
+=== PAGE 4 ===
+Info-Tech Accounting Integration — QA Guide 
+Page 4 of 9 
+2. Sync Statuses & UI Indicators 
+Every module (Invoice, Customer, Product, Service and Payment) has 4 sync statuses: 
+Code Status Name Visual Badge / 
+Color 
+Icon Description 
+0 Not Synced Grey (lighten-4) mdi-cloud-off-outline The record has not been pushed to 
+Info-Tech yet (draft or pending). 
+3 Under Sync Orange (lighten-
+5) 
+mdi-sync (spinning 
+animation) 
+The record is being processed in the 
+sync queue or pushed in the 
+background. 
+1 Synced Green (lighten-5) mdi-check-circle The record was pushed to Info-Tech 
+successfully (Remote ID assigned). 
+2 Sync Failed Red (lighten-5) mdi-alert-circle The sync failed because of a validation 
+or API error. Hovering over the badge 
+shows the error message. 
+ 
+3. Invoice Special Business Rules 
+A. Excluded Items (Header, Other, Customer Asset) 
+Info-Tech Accounting accepts only Product and Service items. Therefore, when an invoice is pushed 
+from FSM: 
+• Header / Group Item: Ignored / Excluded 
+• Other Item (custom charges/text): Ignored / Excluded 
+• Customer Asset / Equipment: Ignored / Excluded 
+• Calculations: The quantity, rate, tax and subtotal of these three item types are excluded from 
+the Info-Tech payload and calculation. 
+B. Exclusion UI Indicator 
+• Listing & Detail Page Tag: When an invoice has been synced to Info-Tech and one or more items 
+were excluded, an amber badge is shown. 
+– Label: [X] Item(s) Excluded 
+– Tooltip: Hovering over the badge lists the items that were ignored (Title, Type, Qty, 
+Rate). 
+ 
+Validation Rule: An invoice must contain at least one valid Product or Service item. If all items are 
+Header, Other or Asset items, the invoice is marked as "Sync Failed (Skipped)" with a clear reason. 
+ 
+
+=== PAGE 5 ===
+Info-Tech Accounting Integration — QA Guide 
+Page 5 of 9 
+4. Trigger Events (When a Sync Happens) 
+On the Logs page (/admin/infotech/logs), an event badge is shown below the MODULE NAME 
+column: 
+Event Identifier Display Badge Trigger Action in FSM 
+invoice_created   Invoice Created A new invoice is created and saved. 
+invoice_updated   Invoice Updated An existing invoice is edited or updated. 
+status_updated   Status: <Status Name> The invoice status changes (e.g. Marked as Sent, 
+Paid, Cancelled, Closed). 
+manual_sync   Manual Sync The "Sync to Info-Tech" or "Re-sync" button at the 
+top right of the Invoice Detail page is clicked. 
+bulk_sync   Bulk Sync Several invoices are selected in the Invoice Listing 
+table and Actions → Info-Tech Sync is run. 
+payment_received   Payment Received A new payment is added to an invoice. 
+payment_updated   Payment Updated An existing payment is edited. 
+payment_deleted   Payment Deleted A payment on an invoice is deleted. 
+credit_note_applied   Credit Note Applied A credit note is created against an invoice. 
+ 
+5. Info-Tech Sync Logs Page 
+URL: /admin/infotech/logs 
+Testers should verify the following on the Logs page: 
+Table Columns 
+Column Expected Content 
+MODULE NAME The module chip (INVOICE, CUSTOMER, PRODUCT, etc.), with the trigger event 
+badge directly below it (  Invoice Created,   Status: Sent, etc.). 
+REFERENCE / BARCODE The FSM barcode (e.g. INV-000123). If items were excluded, an [X] Ignored tag 
+with a detailed tooltip appears next to it. 
+REMOTE ID The Transaction ID or Contact ID generated by Info-Tech (e.g. #10245). 
+STATUS Green (Success), Red (Failed), Orange (Pending) or Amber (Skipped). 
+REASON / MESSAGE A success message or a readable, user-friendly error reason. 
+CREATED TIME The exact timestamp (DD/MM/YYYY HH:mm). 
+ 
+
+=== PAGE 6 ===
+Info-Tech Accounting Integration — QA Guide 
+Page 6 of 9 
+Filters 
+• Status Tabs: All, Success, Failed, Skipped, In Progress. 
+• Search Box: Search by barcode, Remote ID or error reason. 
+• Date Range Picker: Filter by start date and end date. 
+Row Detail 
+Clicking any row opens the raw JSON request and response payloads for inspection. 
+ 
+
+=== PAGE 7 ===
+Info-Tech Accounting Integration — QA Guide 
+Page 7 of 9 
+6. QA Step-by-Step Test Scenarios (Checklist) 
+Test Case 1: Create a New Invoice (Standard Flow) 
+Action 
+• In FSM, go to Invoices → Add New. 
+• Add a customer and 2 standard products. 
+• Save the invoice. 
+Expected Result 
+• As soon as the invoice is saved, the Detail page shows an "Under Sync" status badge (orange, 
+spinning icon). 
+• When the background queue finishes, the badge changes to "Info-Tech Synced" (green). 
+• A new entry appears on the Logs page (/admin/infotech/logs) with Module = invoice, Event 
+badge =   Invoice Created, Status = Success, and a generated Remote ID. 
+Test Case 2: Invoice with Excluded Items (Header, Other, Asset) 
+Action 
+• Create an invoice containing: 1 Header line item, 1 Product line item ($100), 1 Customer Asset 
+item and 1 Other charge ($20). 
+Expected Result 
+• Only the $100 Product line item is synced to Info-Tech. 
+• A "3 Item(s) Excluded" tag appears on both the FSM Invoice Detail page and the Invoice Listing. 
+• Hovering over the tag shows a tooltip listing the Header, Asset and Other items. 
+• On the Logs page, a "3 Ignored" tag with a tooltip appears next to the barcode. 
+Test Case 3: Status Transition (Draft → Sent → Cancelled) 
+Action 
+• On the Invoice Detail page, update the status (e.g. "Mark as Sent" or "Cancel Invoice"). 
+Expected Result 
+• The "Under Sync" icon spins on the invoice. 
+• When the sync completes, the status is updated in Info-Tech (Sent → Awaiting Payment, 
+Cancelled → Void). 
+• The Logs page shows the event tag   Status: Marked as Sent or   Status: Cancelled. 
+Test Case 4: Manual Sync / Re-sync from the Detail Page 
+Action 
+• Open the Detail page of an Unsynced or Failed invoice. 
+• Click the "Sync to Info-Tech" / "Re-sync to Info-Tech" button at the top right. 
+Expected Result 
+• The button switches to a spinning state. 
+
+=== PAGE 8 ===
+Info-Tech Accounting Integration — QA Guide 
+Page 8 of 9 
+• The "Under Sync" indicator appears in both the header and the sidebar. 
+• The Logs page records the event tag   Manual Sync. 
+Test Case 5: Bulk Sync from the Listing 
+Action 
+• Go to the Invoices listing page. 
+• Select 2–3 invoices using the checkboxes. 
+• Run "Info-Tech Sync" from the top action dropdown. 
+Expected Result 
+• The selected invoice rows immediately show a spinning "Under Sync" badge. 
+• When the queue finishes, all of them turn green ("Info-Tech Synced"). 
+• The Logs page shows the event tag   Bulk Sync for each of them. 
+Test Case 6: Payment Added to an Invoice 
+Action 
+• Click "Record Payment" on a synced invoice. 
+Expected Result 
+• The payment is pushed to Info-Tech and the invoice balance is updated. 
+• The Logs page shows the   Payment Received event tag for the invoice sync. 
+Test Case 7: Failure Handling & Error Tooltip 
+Action 
+• Run a sync in a scenario where the connection breaks or the data is invalid. 
+Expected Result 
+• The status badge shows "Sync Failed" (red). 
+• Hovering over the red badge displays the exact error message. 
+• The Logs page shows the status Failed along with a user-friendly reason. 
+• The Re-sync button stays enabled so the issue can be fixed and the sync retried. 
+ 
+
+=== PAGE 9 ===
+Info-Tech Accounting Integration — QA Guide 
+Page 9 of 9 
+7. QA Execution Summary 
+Record the results here during test execution. 
+ID Test Case Pass / Fail Tester Date 
+TC1 Create a New Invoice (Standard Flow)    
+TC2 Invoice with Excluded Items (Header, Other, 
+Asset) 
+   
+TC3 Status Transition (Draft → Sent → Cancelled)    
+TC4 Manual Sync / Re-sync from the Detail Page    
+TC5 Bulk Sync from the Listing    
+TC6 Payment Added to an Invoice    
+TC7 Failure Handling & Error Tooltip    
+ 

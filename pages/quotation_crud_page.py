@@ -177,17 +177,29 @@ class QuotationCRUDPage(BasePage):
         prod_type.click()
         self.wait_for_seconds(1.5)
 
-        # Select product from modal (nth(4) selects Miracle Filter Sets @ $240.00, skipping zero-price items and header)
+        # Select product from modal
         p_dialog = self.page.locator(".v-dialog--active").first
         p_dialog.wait_for(state="visible", timeout=10000)
+
+        # If a specific product query is provided, search for it
+        prod_query = data.get("product_search") or data.get("item_name") or data.get("barcode")
+        if prod_query:
+            print(f"[QuotationCRUDPage] Filtering product modal by: {prod_query}...")
+            search_input = p_dialog.locator("input[placeholder*='Search' i], input[type='text']").first
+            if search_input.count() > 0:
+                search_input.fill(prod_query)
+                search_btn = p_dialog.locator("button:has-text('SEARCH')").first
+                if search_btn.count() > 0:
+                    search_btn.click()
+                else:
+                    self.page.keyboard.press("Enter")
+                self.wait_for_seconds(2.0)
+
+        # Select the filtered product checkbox (nth(1) skips header select-all checkbox)
         cbs = p_dialog.locator("input[type='checkbox']")
         cbs.first.wait_for(state="attached", timeout=15000)
-        if cbs.count() > 4:
-            cbs.nth(4).click(force=True)
-        elif cbs.count() > 1:
-            cbs.nth(1).click(force=True)
-        else:
-            cbs.first.click(force=True)
+        target_cb = cbs.nth(1) if cbs.count() > 1 else cbs.first
+        target_cb.click(force=True)
         self.wait_for_seconds(1.0)
 
         # Ensure dialog SAVE is clicked and dialog closes

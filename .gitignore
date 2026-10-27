@@ -25,6 +25,11 @@ htmlcov/
 # Sensitive Environment & Session Credentials
 .env
 auth_state.json
+infotech_auth_state.json
+
+# Scratch & Temporary exploration files
+scratch/
+explore_asset.py
 
 # Reports & Screenshots (ignore generated outputs, keep directory structure)
 reports/*.html

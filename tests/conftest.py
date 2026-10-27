@@ -9,8 +9,9 @@ Defines session-level and test-level fixtures for:
 
 import pytest
 from playwright.sync_api import sync_playwright, Browser, BrowserContext, Page
-from config.settings import settings, AUTH_STATE_PATH
+from config.settings import settings, AUTH_STATE_PATH, INFOTECH_AUTH_STATE_PATH
 from pages.login_page import LoginPage
+from pages.infotech_accounting_page import InfoTechAccountingPage
 
 @pytest.fixture(scope="session")
 def browser_instance():
@@ -61,6 +62,33 @@ def authed_page(authenticated_context: BrowserContext, request) -> Page:
     request.node.page_instance = page
     yield page
     page.close()
+
+@pytest.fixture(scope="session")
+def infotech_authenticated_context(browser_instance: Browser) -> BrowserContext:
+    """Ensures an authenticated context for Info-Tech Accounting."""
+    if INFOTECH_AUTH_STATE_PATH.exists():
+        context = browser_instance.new_context(
+            storage_state=str(INFOTECH_AUTH_STATE_PATH),
+            viewport=settings.BROWSER_VIEWPORT
+        )
+    else:
+        context = browser_instance.new_context(
+            viewport=settings.BROWSER_VIEWPORT
+        )
+    yield context
+    context.close()
+
+
+@pytest.fixture(scope="function")
+def infotech_accounting_page(infotech_authenticated_context: BrowserContext, request) -> InfoTechAccountingPage:
+    """Provides a fresh Page for Info-Tech Accounting with active session."""
+    page = infotech_authenticated_context.new_page()
+    request.node.infotech_page_instance = page
+    acc_page = InfoTechAccountingPage(page)
+    acc_page.ensure_authenticated()
+    yield acc_page
+    page.close()
+
 
 @pytest.hookimpl(tryfirst=True, hookwrapper=True)
 def pytest_runtest_makereport(item, call):

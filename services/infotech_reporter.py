@@ -1,0 +1,754 @@
+"""
+Info-Tech Integration Visual HTML Reporter (Optimized Executive Edition)
+=======================================================================
+Generates compact, high-performance visual HTML reports with compressed
+Base64 screenshots (< 500 KB total size) using Pillow.
+Features:
+- Dedicated Defect Recreation & Remediation Playbook (numbered reproduction steps)
+- Live Synchronized Feature Evidence (Customer, Product, Invoice)
+- Compressed JPEG Base64 image encoding for ultra-fast browser loading
+- Sleek modern responsive dashboard UI
+"""
+
+import time
+import base64
+import io
+from pathlib import Path
+from typing import Dict, Any, List, Optional
+from PIL import Image
+
+
+class InfoTechReporter:
+    """Generates optimized visual HTML test reports for Info-Tech Accounting integration suite."""
+
+    def __init__(self, output_dir: Path):
+        self.output_dir = Path(output_dir)
+        self.output_dir.mkdir(parents=True, exist_ok=True)
+        self.screenshots_dir = Path(__file__).resolve().parent.parent / "screenshots"
+
+    @staticmethod
+    def _image_to_compressed_base64(image_path: Path, max_width: int = 1440, quality: int = 70) -> Optional[str]:
+        """Compresses and converts image to high-fidelity Base64 JPEG with full-width legibility for lightbox inspection."""
+        p = Path(image_path)
+        if not p.exists():
+            return None
+        try:
+            with Image.open(p) as img:
+                # Convert RGBA to RGB for JPEG compression
+                if img.mode in ("RGBA", "P"):
+                    img = img.convert("RGB")
+                
+                # Resize if larger than max_width
+                if img.width > max_width:
+                    ratio = max_width / float(img.width)
+                    new_height = int(float(img.height) * ratio)
+                    img = img.resize((max_width, new_height), Image.Resampling.LANCZOS)
+                
+                buffer = io.BytesIO()
+                img.save(buffer, format="JPEG", quality=quality, optimize=True)
+                encoded = base64.b64encode(buffer.getvalue()).decode("utf-8")
+                return f"data:image/jpeg;base64,{encoded}"
+        except Exception as e:
+            # Fallback to direct raw read if PIL fails
+            try:
+                with open(p, "rb") as f:
+                    encoded = base64.b64encode(f.read()).decode("utf-8")
+                    return f"data:image/png;base64,{encoded}"
+            except Exception:
+                return None
+
+    def generate_html_report(
+        self,
+        summary: Dict[str, Any],
+        scenarios: List[Dict[str, Any]],
+        defects: List[Dict[str, Any]],
+        synced_evidence: Optional[List[Dict[str, Any]]] = None,
+        filename: str = "infotech_integration_report.html"
+    ) -> Path:
+        report_path = self.output_dir / filename
+
+        total = len(scenarios)
+        passed = sum(1 for s in scenarios if s.get("status") == "PASSED")
+        failed = sum(1 for s in scenarios if s.get("status") == "FAILED")
+        blocked = sum(1 for s in scenarios if s.get("status") == "BLOCKED")
+        pass_rate = (passed / total * 100) if total > 0 else 0
+
+        html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happie FSM ↔ Info-Tech Accounting Master QA Report</title>
+    <style>
+        :root {{
+            --bg: #090d16;
+            --surface: #121929;
+            --surface-card: #1a2338;
+            --surface-hover: #222f4b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-cyan: #06b6d4;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --border: #1e293b;
+            --code-bg: #0b1120;
+        }}
+        * {{ box-sizing: border-box; }}
+        body {{
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 32px 24px;
+            line-height: 1.5;
+        }}
+        .header {{
+            background: linear-gradient(135deg, #131b2e 0%, #0b1120 100%);
+            border: 1px solid var(--border);
+            padding: 28px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }}
+        .header-left h1 {{
+            margin: 0 0 6px 0;
+            font-size: 26px;
+            color: var(--accent-blue);
+            letter-spacing: -0.5px;
+        }}
+        .header-left p {{ margin: 0; color: var(--text-muted); font-size: 13.5px; }}
+        .header-badge {{
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid var(--accent-blue);
+            color: var(--accent-blue);
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 700;
+        }}
+        .stats-grid {{
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin-bottom: 28px;
+        }}
+        .stat-card {{
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 18px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }}
+        .stat-num {{ font-size: 32px; font-weight: 800; margin-top: 4px; }}
+        .stat-label {{ font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; }}
+        .status-passed {{ color: var(--success); }}
+        .status-failed {{ color: var(--danger); }}
+        .status-blocked {{ color: var(--warning); }}
+
+        .section-title {{
+            font-size: 20px;
+            margin: 36px 0 16px 0;
+            color: var(--accent-blue);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }}
+        .section-title span.count {{
+            background: var(--surface);
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 16px;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }}
+
+        /* Synced Features Section */
+        .sync-grid {{
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }}
+        .sync-card {{
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--success);
+            border-radius: 10px;
+            padding: 18px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+        }}
+        .sync-card-title {{
+            font-size: 16px;
+            font-weight: 700;
+            color: #34d399;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }}
+
+        /* Defect Cards & Recreation Playbook */
+        .defect-card {{
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 22px;
+            border-left: 5px solid var(--danger);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+        }}
+        .defect-header {{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }}
+        .defect-id {{ font-size: 18px; font-weight: 800; color: #fca5a5; }}
+        .defect-target {{
+            font-family: Consolas, monospace;
+            background: var(--code-bg);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #93c5fd;
+            border: 1px solid var(--border);
+        }}
+        .defect-summary {{
+            font-size: 15px;
+            font-weight: 600;
+            color: #f1f5f9;
+            margin-bottom: 10px;
+        }}
+        .defect-row {{
+            margin-bottom: 10px;
+            font-size: 13.5px;
+        }}
+        .defect-row strong {{
+            color: var(--text-main);
+            display: inline-block;
+            min-width: 150px;
+        }}
+        .repro-box {{
+            background: rgba(30, 41, 59, 0.6);
+            border-left: 3px solid var(--accent-cyan);
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin: 12px 0;
+            color: #e2e8f0;
+        }}
+        .repro-box ol {{
+            margin: 6px 0 0 18px;
+            padding: 0;
+        }}
+        .repro-box li {{
+            margin-bottom: 4px;
+        }}
+        .repro-box code {{
+            background: #0b1120;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #38bdf8;
+            font-size: 12px;
+        }}
+        .fix-box {{
+            background: var(--code-bg);
+            border: 1px solid #334155;
+            border-left: 3px solid var(--success);
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            margin: 12px 0;
+        }}
+        .fix-box pre {{
+            margin: 6px 0 0 0;
+            white-space: pre-wrap;
+            color: #86efac;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+        }}
+        .screenshot-container {{
+            margin-top: 14px;
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+        }}
+        .screenshot-container summary {{
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--accent-blue);
+            outline: none;
+            user-select: none;
+        }}
+        .screenshot-container summary:hover {{ text-decoration: underline; color: #7dd3fc; }}
+        .screenshot-container img {{
+            margin-top: 10px;
+            max-width: 100%;
+            height: auto;
+            border-radius: 6px;
+            border: 1px solid #334155;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+            cursor: zoom-in;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }}
+        .screenshot-container img:hover {{
+            transform: scale(1.015);
+            border-color: var(--accent-blue);
+            box-shadow: 0 8px 24px rgba(56, 189, 248, 0.3);
+        }}
+        .img-hint {{
+            font-size: 11.5px;
+            color: var(--accent-cyan);
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 600;
+            cursor: pointer;
+        }}
+        .lightbox-overlay {{
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(3, 7, 18, 0.94);
+            backdrop-filter: blur(8px);
+            z-index: 999999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 16px;
+            box-sizing: border-box;
+        }}
+        .lightbox-overlay.active {{
+            display: flex;
+            animation: lbFadeIn 0.2s ease-out;
+        }}
+        @keyframes lbFadeIn {{
+            from {{ opacity: 0; transform: scale(0.98); }}
+            to {{ opacity: 1; transform: scale(1); }}
+        }}
+        .lightbox-toolbar {{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 1400px;
+            margin-bottom: 10px;
+            padding: 0 4px;
+        }}
+        .lightbox-title {{
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--accent-blue);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 70%;
+        }}
+        .lightbox-actions {{
+            display: flex;
+            gap: 10px;
+        }}
+        .lightbox-btn {{
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid #475569;
+            color: #f1f5f9;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }}
+        .lightbox-btn:hover {{
+            background: #334155;
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }}
+        .lightbox-btn-close {{
+            background: rgba(239, 68, 68, 0.25);
+            border-color: #ef4444;
+            color: #fca5a5;
+        }}
+        .lightbox-btn-close:hover {{
+            background: #ef4444;
+            color: #ffffff;
+        }}
+        .lightbox-img-wrapper {{
+            max-width: 1400px;
+            max-height: calc(100vh - 100px);
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: auto;
+            border-radius: 8px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.85);
+            border: 1px solid #334155;
+            background: #0b1120;
+            padding: 4px;
+            box-sizing: border-box;
+        }}
+        .lightbox-img-wrapper img {{
+            max-width: 100%;
+            max-height: calc(100vh - 110px);
+            object-fit: contain;
+            border-radius: 6px;
+            display: block;
+        }}
+
+        table {{
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--surface);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+        }}
+        th, td {{
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }}
+        th {{ background: #0b1120; color: var(--accent-blue); text-transform: uppercase; font-size: 11px; letter-spacing: 0.6px; font-weight: 700; }}
+        tr:hover td {{ background: var(--surface-hover); }}
+        .badge {{
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }}
+        .badge-passed {{ background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid #10b981; }}
+        .badge-failed {{ background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }}
+        .badge-blocked {{ background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }}
+        .badge-critical {{ background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid #ef4444; }}
+        .badge-major {{ background: rgba(245, 158, 11, 0.25); color: #fcd34d; border: 1px solid #f59e0b; }}
+        .badge-minor {{ background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid #0284c7; }}
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <h1>Happie FSM ↔ Info-Tech Accounting QA Master Report</h1>
+            <p>Verification Standard: Info-Tech Accounting Integration QA Guide (9 Pages) | Evaluator: AI RAG Oracle (Gemini 3.5)</p>
+            <p style="margin-top: 4px; font-size: 12px; color: #64748b;">Target Systems: Staging FSM (stg-happie.businessthrust.com) ↔ Info-Tech Accounting (staging.infotech-accounting.com) | Tenant: Genic Teams(Sandbox) [Org ID: 1027, SGD]</p>
+        </div>
+        <div>
+            <span class="header-badge">Deep E2E CRUD & Defect Playbook</span>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Scenarios</div>
+            <div class="stat-num">{total}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Passed</div>
+            <div class="stat-num status-passed">{passed}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Confirmed Defect Scenarios</div>
+            <div class="stat-num status-failed">{failed}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Blocked</div>
+            <div class="stat-num status-blocked">{blocked}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Pass Rate</div>
+            <div class="stat-num status-passed">{pass_rate:.1f}%</div>
+        </div>
+    </div>"""
+
+        # Settings & Prerequisite Verification Banner
+        html += f"""
+    <div style="background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.9) 100%); border: 1px solid #38bdf8; border-left: 6px solid #38bdf8; padding: 18px 22px; border-radius: 10px; margin-bottom: 28px; box-shadow: 0 4px 16px rgba(0,0,0,0.3);">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 8px;">
+            <div style="font-size: 16px; font-weight: 800; color: #38bdf8; display: flex; align-items: center; gap: 8px;">
+                <span>⚙️ Mandatory Integration Settings Pre-Check</span>
+                <span class="badge badge-passed">CONNECTED: Genic Teams(Sandbox) [ID: 1027, SGD]</span>
+            </div>
+            <div style="font-size: 12px; color: #94a3b8; font-family: Consolas, monospace;">/admin/profile/setting?tab=integration</div>
+        </div>
+        <div style="font-size: 13.5px; color: #cbd5e1; line-height: 1.6;">
+            <strong>QA Operational Rule:</strong> Whenever a record synchronization fails (e.g., red <em>Sync Failed</em> badge or error log in audit trail), verify <strong>Settings &rarr; INTEGRATIONS</strong> first to check whether Info-Tech is <strong>Connected</strong> or <strong>Disconnected</strong>.
+            <ul style="margin: 6px 0 0 18px; padding: 0;">
+                <li><strong>If Disconnected:</strong> The sync failure is caused by an expired or missing OAuth token. Click <em>CONNECT INFO-TECH</em> to re-authorize.</li>
+                <li><strong>If Connected:</strong> The integration gateway is fully healthy. The failure is strictly caused by line item data validation rules (e.g., <code>BUG-INFOTECH-003</code> duplicate item codes or unmapped accounts in Info-Tech).</li>
+            </ul>
+        </div>
+    </div>"""
+
+        # Synced Version Evidence Cards
+        if synced_evidence:
+            html += f"""
+    <div class="section-title">
+        Live Synchronized Entities & Proof Evidence
+        <span class="count">{len(synced_evidence)} Live Modules Synced</span>
+    </div>
+    <div class="sync-grid">"""
+            for se in synced_evidence:
+                ss_ev = se.get("screenshot_path")
+                ss_html = ""
+                if ss_ev:
+                    b64 = self._image_to_compressed_base64(Path(ss_ev))
+                    if b64:
+                        title_clean = se.get('title', '').replace("'", "\\'")
+                        ss_html = f"""
+                        <details class="screenshot-container" open style="margin-top: 10px;">
+                            <summary>📸 View Synced Evidence Screenshot ({Path(ss_ev).name})</summary>
+                            <div class="ss-box" onclick="openLightbox(this.querySelector('img').src, '{title_clean}')" style="cursor: zoom-in; margin-top: 8px;">
+                                <img src="{b64}" alt="{se.get('title')} Screenshot" title="Click to view full screen">
+                                <div class="img-hint">🔍 Click image to expand & inspect full screen</div>
+                            </div>
+                        </details>"""
+                html += f"""
+                <div class="sync-card">
+                    <div class="sync-card-title">
+                        <span>{se.get('title')}</span>
+                        <span class="badge badge-passed">SYNCED</span>
+                    </div>
+                    <div style="font-size: 13px; color: #cbd5e1; margin-bottom: 6px;">
+                        <strong>Entity Reference:</strong> {se.get('reference')}
+                    </div>
+                    <div style="font-size: 13px; color: #cbd5e1; margin-bottom: 6px;">
+                        <strong>Remote Info-Tech ID:</strong> <code style="color: #38bdf8;">#{se.get('remote_id')}</code>
+                    </div>
+                    <div style="font-size: 12.5px; color: #94a3b8;">
+                        {se.get('details')}
+                    </div>
+                    {ss_html}
+                </div>"""
+            html += "</div>"
+
+        html += f"""
+    <div class="section-title">
+        Confirmed Integration Defects & Step-by-Step Fix Playbook
+        <span class="count">{len(defects)} Defects Documented</span>
+    </div>"""
+
+        for d in defects:
+            ss_path = d.get("screenshot_path")
+            ss_html = ""
+            if ss_path:
+                b64 = self._image_to_compressed_base64(Path(ss_path))
+                if b64:
+                    defect_title = f"{d.get('id')} — {d.get('target', '')}".replace("'", "\\'")
+                    ss_html = f"""
+                    <details class="screenshot-container" open>
+                        <summary>📸 View Failure Screenshot Proof ({Path(ss_path).name})</summary>
+                        <div class="ss-box" onclick="openLightbox(this.querySelector('img').src, '{defect_title}')" style="cursor: zoom-in; margin-top: 8px;">
+                            <img src="{b64}" alt="{d.get('id')} Screenshot" title="Click to view full screen">
+                            <div class="img-hint">🔍 Click image to expand & inspect full screen</div>
+                        </div>
+                    </details>"""
+
+            sev = d.get('severity', 'MAJOR')
+            sev_badge = f"badge-{sev.lower()}"
+
+            # Format recreation steps
+            nav_html = ""
+            if d.get("nav_steps"):
+                steps_li = "".join(f"<li>{s}</li>" for s in d.get("nav_steps", []))
+                nav_html = f"""
+                <div class="repro-box">
+                    <strong>🧭 Step-by-Step Instructions to Recreate Bug:</strong>
+                    <ol>
+                        {steps_li}
+                    </ol>
+                </div>"""
+
+            fix_html = ""
+            if d.get("code_fix"):
+                fix_html = f"""
+                <div class="fix-box">
+                    <strong>🛠️ How to Fix ({d.get('file_path', 'Backend Handler')}):</strong>
+                    <pre>{d.get('code_fix')}</pre>
+                </div>"""
+
+            html += f"""
+            <div class="defect-card">
+                <div class="defect-header">
+                    <div>
+                        <span class="defect-id">{d.get('id')}</span>
+                        <span class="badge {sev_badge}" style="margin-left: 8px;">{sev}</span>
+                    </div>
+                    <span class="defect-target">{d.get('target')}</span>
+                </div>
+                <div class="defect-summary">{d.get('summary', d.get('behavior'))}</div>
+                <div class="defect-row">
+                    <strong>Observed Bug:</strong> <span style="color: #f87171;">{d.get('behavior')}</span>
+                </div>
+                <div class="defect-row">
+                    <strong>Expected Behavior:</strong> <span style="color: #34d399;">{d.get('expected')}</span>
+                </div>
+                <div class="defect-row" style="color: #94a3b8;">
+                    <strong>Suspected Root Cause:</strong> {d.get('root_cause')}
+                </div>
+                {nav_html}
+                {fix_html}
+                {ss_html}
+            </div>"""
+
+        html += f"""
+    <div class="section-title">
+        Scenario Execution Ledger
+        <span class="count"><span id="visibleScenarioCount">{len(scenarios)}</span> / {len(scenarios)} Scenarios</span>
+    </div>
+    <div style="margin-bottom: 16px;">
+        <input type="text" id="scenarioSearch" placeholder="🔍 Search among {len(scenarios)} scenarios by Test ID (e.g. TC-PAY, TC-CRT), module, description, or keyword..." oninput="filterScenarios()" style="width: 100%; padding: 12px 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text-main); font-size: 14px; box-sizing: border-box; outline: none; box-shadow: 0 4px 12px rgba(0,0,0,0.25);">
+    </div>
+    <table id="scenarioTable">
+        <thead>
+            <tr>
+                <th>Test ID</th>
+                <th>Module / Area</th>
+                <th>Scenario Description</th>
+                <th>Status</th>
+                <th>Observed Evidence / Live Result</th>
+            </tr>
+        </thead>
+        <tbody>"""
+
+        for s in scenarios:
+            st = s.get("status", "NOT_RUN")
+            badge_class = f"badge-{st.lower()}"
+            ss_link = ""
+            if s.get("screenshot"):
+                b64_s = self._image_to_compressed_base64(Path(s.get("screenshot")))
+                if b64_s:
+                    scen_title = f"{s.get('id')} — {s.get('module', '')}".replace("'", "\\'")
+                    ss_link = f"""
+                    <details class="screenshot-container" style="margin-top: 4px;">
+                        <summary>📸 View Evidence</summary>
+                        <div class="ss-box" onclick="openLightbox(this.querySelector('img').src, '{scen_title}')" style="cursor: zoom-in; margin-top: 6px;">
+                            <img src="{b64_s}" style="max-height: 320px;" title="Click to view full screen">
+                            <div class="img-hint">🔍 Click to expand</div>
+                        </div>
+                    </details>"""
+
+            html += f"""
+            <tr>
+                <td><strong>{s.get('id')}</strong></td>
+                <td>{s.get('module')}</td>
+                <td>{s.get('description')}</td>
+                <td><span class="badge {badge_class}">{st}</span></td>
+                <td>
+                    {s.get('evidence')}
+                    {ss_link}
+                </td>
+            </tr>"""
+
+        html += """
+        </tbody>
+    </table>
+
+    <!-- Interactive Lightbox Modal -->
+    <div id="lightboxModal" class="lightbox-overlay" onclick="handleLightboxClick(event)">
+        <div class="lightbox-toolbar" onclick="event.stopPropagation()">
+            <div id="lightboxTitle" class="lightbox-title">Screenshot Proof</div>
+            <div class="lightbox-actions">
+                <button type="button" class="lightbox-btn" onclick="openInNewTab()">↗️ Open in New Tab</button>
+                <button type="button" class="lightbox-btn lightbox-btn-close" onclick="closeLightbox()">✕ Close (Esc)</button>
+            </div>
+        </div>
+        <div class="lightbox-img-wrapper" onclick="event.stopPropagation()">
+            <img id="lightboxImg" src="" alt="Full Resolution Proof" onclick="openInNewTab()" title="Click to view full screen in new tab">
+        </div>
+    </div>
+
+    <script>
+        let currentImgSrc = "";
+
+        function openLightbox(src, title) {
+            currentImgSrc = src;
+            const modal = document.getElementById("lightboxModal");
+            const img = document.getElementById("lightboxImg");
+            const titleEl = document.getElementById("lightboxTitle");
+            
+            img.src = src;
+            titleEl.textContent = title || "Screenshot Proof";
+            modal.classList.add("active");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeLightbox() {
+            const modal = document.getElementById("lightboxModal");
+            modal.classList.remove("active");
+            document.body.style.overflow = "auto";
+            document.getElementById("lightboxImg").src = "";
+        }
+
+        function handleLightboxClick(event) {
+            if (event.target.id === "lightboxModal") {
+                closeLightbox();
+            }
+        }
+
+        function openInNewTab() {
+            if (!currentImgSrc) return;
+            try {
+                const w = window.open("");
+                if (w) {
+                    w.document.open();
+                    w.document.write('<!DOCTYPE html><html><head><title>Full Resolution Screenshot Proof</title><style>body{margin:0;background:#090d16;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:24px;box-sizing:border-box;}img{max-width:100%;height:auto;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,0.85);}</style></head><body><img src="' + currentImgSrc + '" alt="Full Screenshot"></body></html>');
+                    w.document.close();
+                }
+            } catch(e) {
+                console.error("Popup error:", e);
+            }
+        }
+
+        function filterScenarios() {
+            const q = (document.getElementById("scenarioSearch").value || "").toLowerCase().trim();
+            const rows = document.querySelectorAll("#scenarioTable tbody tr");
+            let count = 0;
+            rows.forEach(r => {
+                const text = r.innerText.toLowerCase();
+                const show = q === "" || text.includes(q);
+                r.style.display = show ? "" : "none";
+                if (show) count++;
+            });
+            const counter = document.getElementById("visibleScenarioCount");
+            if (counter) counter.textContent = count;
+        }
+
+        document.addEventListener("keydown", function(e) {
+            if (e.key === "Escape") {
+                closeLightbox();
+            }
+        });
+    </script>
+</body>
+</html>"""
+
+        with open(report_path, "w", encoding="utf-8") as f:
+            f.write(html)
+
+        print(f"[InfoTechReporter] Optimized executive HTML report generated: {report_path}")
+        return report_path

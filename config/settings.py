@@ -15,6 +15,7 @@ DOWNLOADS_DIR = PROJECT_ROOT / "downloads"
 SCREENSHOTS_DIR = PROJECT_ROOT / "screenshots"
 REPORTS_DIR = PROJECT_ROOT / "reports"
 AUTH_STATE_PATH = PROJECT_ROOT / "auth_state.json"
+INFOTECH_AUTH_STATE_PATH = PROJECT_ROOT / "infotech_auth_state.json"
 
 # Ensure essential runtime directories exist
 for directory in [DOWNLOADS_DIR, SCREENSHOTS_DIR, REPORTS_DIR]:
@@ -46,6 +47,11 @@ class Settings:
     BROWSER_VIEWPORT = {"width": 1440, "height": 900}
     DEFAULT_TIMEOUT_MS: int = int(os.getenv("DEFAULT_TIMEOUT_MS", "30000"))
     EXPORT_WAIT_TIMEOUT_SEC: int = int(os.getenv("EXPORT_WAIT_TIMEOUT_SEC", "120"))
+
+    # Info-Tech Accounting Remote Application Settings
+    INFOTECH_URL: str = os.getenv("INFOTECH_URL", "https://staging.infotech-accounting.com").rstrip("/")
+    INFOTECH_USER: str = os.getenv("INFOTECH_USER", "apiuser@genicteams.com")
+    INFOTECH_PASS: str = os.getenv("INFOTECH_PASS", "Genicteams@123")
 
     # LLM & AI Provider Settings (gemini | azure | openai)
     LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "gemini").lower()
