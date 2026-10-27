@@ -548,3 +548,4 @@ class PartReporter:
 
         print(f"[PartReporter] Report generated successfully at: {report_path}")
         return report_path
+
