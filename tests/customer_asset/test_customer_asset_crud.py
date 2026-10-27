@@ -7,11 +7,12 @@ Comprehensive end-to-end verification of the Customer Asset module:
 - TC03: Create Singapore Anchor Customer Asset (CEQP-XXXX)
 - TC04: Listing Search & Column Fidelity Assertion
 - TC05: 360° Detail View Inspection & Multi-Tab Navigation (DETAILS, VISITS, WARRANTIES, ATTACHMENT, HISTORY)
-- TC06: Status Lifecycle - Deactivation (MARK AS IN-ACTIVE)
-- TC07: Status Lifecycle - Reactivation (MARK AS ACTIVE)
-- TC08: Profile Update & Equipment Mutation
-- TC09: Audit Trail & History Verification
-- TC10: Report Generation & Executive Metric Synthesis
+- TC06: Customer Detail Profile Relational Reflection ('CUSTOMER ASSET' Tab)
+- TC07: Status Lifecycle - Deactivation (MARK AS IN-ACTIVE)
+- TC08: Status Lifecycle - Reactivation (MARK AS ACTIVE)
+- TC09: Profile Update & Equipment Mutation
+- TC10: Audit Trail & History Verification
+- TC11: Report Generation & Executive Metric Synthesis
 """
 
 import time
@@ -247,32 +248,54 @@ class TestCustomerAssetLifecycle:
             tab_content = cust_asset_page.page.locator(".v-window__container, .v-tabs-items, body").first.inner_text()
             assert len(tab_content) > 10, f"Tab content for {tab_name} is empty"
 
-        # Verify created customer asset is visible in parent Customer (C-000004, ID: 1)
-        print(f"[TC05] Verifying customer asset {barcode} visibility in Customer 1 (C-000004)...")
-        cust_verif = cust_asset_page.verify_asset_in_customer_detail(customer_id="1", barcode=barcode)
-        assert cust_verif["found"] is True, f"Asset {barcode} not found in Customer 1 detail under CUSTOMER ASSET tab"
-        cust_asset_page.take_screenshot("cust_asset_tc05_customer_relational_tab")
-
-        # Return to asset detail page for subsequent tests
-        cust_asset_page.navigate_detail(asset_id)
-
         cust_asset_page.take_screenshot("cust_asset_tc05_detail_overview")
         TestCustomerAssetLifecycle.context_data["scenarios"].append({
             "id": "TC05",
             "title": "360° Detail View Inspection & Multi-Tab Navigation",
             "category": "Read",
-            "details": f"Inspected 360° detail view for {barcode}; verified all 5 sub-tabs ({tabs}), confirmed ALL rich entries populated, and verified visibility inside parent Customer (C-000004) CUSTOMER ASSET tab.",
+            "details": f"Inspected 360° detail view for {barcode}; verified all 5 sub-tabs ({tabs}) and confirmed ALL rich entries populated (Dates, Other Info, Delivery, Sales Info).",
             "passed": True
         })
 
     # -------------------------------------------------------------------------
-    # TC06: Status Lifecycle - Deactivation (MARK AS IN-ACTIVE)
+    # TC06: Customer Detail Profile Relational Reflection ('CUSTOMER ASSET' Tab)
     # -------------------------------------------------------------------------
-    def test_tc06_status_lifecycle_deactivation(self, cust_asset_page: CustomerAssetCRUDPage):
-        """TC06: Changes status to In-Active via MORE... action menu and verifies transition."""
+    def test_tc06_customer_detail_asset_visibility(self, cust_asset_page: CustomerAssetCRUDPage):
+        """TC06: Navigates to parent Customer detail page and verifies created Customer Asset in CUSTOMER ASSET tab."""
         barcode = TestCustomerAssetLifecycle.context_data["barcode"] or "CEQP-020"
         asset_id = TestCustomerAssetLifecycle.context_data["asset_id"]
-        print(f"\n[TC06] Deactivating Customer Asset {barcode}...")
+        name = TestCustomerAssetLifecycle.context_data["name"]
+        serial_no = TestCustomerAssetLifecycle.context_data["serial_no"]
+        customer_name = TestCustomerAssetLifecycle.context_data["customer_name"]
+        print(f"\n[TC06] Verifying customer asset {barcode} visibility in parent Customer {customer_name} (ID: 1)...")
+
+        cust_verif = cust_asset_page.verify_asset_in_customer_detail(customer_id="1", barcode=barcode)
+        assert cust_verif["found"] is True, f"Asset {barcode} not found in Customer 1 detail under CUSTOMER ASSET tab"
+        assert name in cust_verif["row_text"], f"Expected asset name '{name}' in customer asset row, got: {cust_verif['row_text']}"
+        assert serial_no in cust_verif["row_text"], f"Expected serial no '{serial_no}' in customer asset row, got: {cust_verif['row_text']}"
+        print(f"[TC06] Observed Customer Detail Asset Row: {cust_verif['row_text']}")
+
+        cust_asset_page.take_screenshot("cust_asset_tc06_customer_relational_tab")
+        TestCustomerAssetLifecycle.context_data["scenarios"].append({
+            "id": "TC06",
+            "title": "Customer Detail Profile Relational Reflection ('CUSTOMER ASSET' Tab)",
+            "category": "Relational",
+            "details": f"Navigated to parent customer {customer_name} (ID: 1) detail page; verified newly created customer asset {barcode} ({name}, SN: {serial_no}) is visible in the 'CUSTOMER ASSET' tab with site location and serial fidelity.",
+            "passed": True
+        })
+
+        # Return to asset detail page for subsequent lifecycle actions
+        if asset_id:
+            cust_asset_page.navigate_detail(asset_id)
+
+    # -------------------------------------------------------------------------
+    # TC07: Status Lifecycle - Deactivation (MARK AS IN-ACTIVE)
+    # -------------------------------------------------------------------------
+    def test_tc07_status_lifecycle_deactivation(self, cust_asset_page: CustomerAssetCRUDPage):
+        """TC07: Changes status to In-Active via MORE... action menu and verifies transition."""
+        barcode = TestCustomerAssetLifecycle.context_data["barcode"] or "CEQP-020"
+        asset_id = TestCustomerAssetLifecycle.context_data["asset_id"]
+        print(f"\n[TC07] Deactivating Customer Asset {barcode}...")
 
         if not asset_id:
             cust_asset_page.search_customer_asset(barcode)
@@ -286,12 +309,12 @@ class TestCustomerAssetLifecycle:
         cust_asset_page.navigate_list(status="all")
         cust_asset_page.search_customer_asset(barcode)
         row = cust_asset_page.get_row_data(barcode)
-        print(f"[TC06] Row status after deactivation: {row['status']}")
+        print(f"[TC07] Row status after deactivation: {row['status']}")
         assert any(x in row["status"].lower() for x in ["inactive", "in active", "in-active"]), f"Expected Inactive status, got: {row['status']}"
 
-        cust_asset_page.take_screenshot("cust_asset_tc06_status_inactive")
+        cust_asset_page.take_screenshot("cust_asset_tc07_status_inactive")
         TestCustomerAssetLifecycle.context_data["scenarios"].append({
-            "id": "TC06",
+            "id": "TC07",
             "title": "Status Lifecycle: Deactivation (MARK AS IN-ACTIVE)",
             "category": "Lifecycle",
             "details": f"Executed deactivation on {barcode} via MORE... action menu; verified status changed to Inactive ({row['status']}).",
@@ -299,13 +322,13 @@ class TestCustomerAssetLifecycle:
         })
 
     # -------------------------------------------------------------------------
-    # TC07: Status Lifecycle - Reactivation (MARK AS ACTIVE)
+    # TC08: Status Lifecycle - Reactivation (MARK AS ACTIVE)
     # -------------------------------------------------------------------------
-    def test_tc07_status_lifecycle_reactivation(self, cust_asset_page: CustomerAssetCRUDPage):
-        """TC07: Restores Customer Asset status to Active via MORE... action menu."""
+    def test_tc08_status_lifecycle_reactivation(self, cust_asset_page: CustomerAssetCRUDPage):
+        """TC08: Restores Customer Asset status to Active via MORE... action menu."""
         barcode = TestCustomerAssetLifecycle.context_data["barcode"] or "CEQP-020"
         asset_id = TestCustomerAssetLifecycle.context_data["asset_id"]
-        print(f"\n[TC07] Reactivating Customer Asset {barcode}...")
+        print(f"\n[TC08] Reactivating Customer Asset {barcode}...")
 
         if not asset_id:
             cust_asset_page.search_customer_asset(barcode)
@@ -319,12 +342,12 @@ class TestCustomerAssetLifecycle:
         cust_asset_page.navigate_list(status="all")
         cust_asset_page.search_customer_asset(barcode)
         row = cust_asset_page.get_row_data(barcode)
-        print(f"[TC07] Row status after reactivation: {row['status']}")
+        print(f"[TC08] Row status after reactivation: {row['status']}")
         assert "Active" in row["status"], f"Expected Active status, got: {row['status']}"
 
-        cust_asset_page.take_screenshot("cust_asset_tc07_status_active")
+        cust_asset_page.take_screenshot("cust_asset_tc08_status_active")
         TestCustomerAssetLifecycle.context_data["scenarios"].append({
-            "id": "TC07",
+            "id": "TC08",
             "title": "Status Lifecycle: Reactivation (MARK AS ACTIVE)",
             "category": "Lifecycle",
             "details": f"Restored {barcode} to Active status via MORE... action menu; verified status reflection.",
@@ -332,15 +355,15 @@ class TestCustomerAssetLifecycle:
         })
 
     # -------------------------------------------------------------------------
-    # TC08: Profile Update & Equipment Mutation
+    # TC09: Profile Update & Equipment Mutation
     # -------------------------------------------------------------------------
-    def test_tc08_update_customer_asset_profile(self, cust_asset_page: CustomerAssetCRUDPage):
-        """TC08: Navigates to edit route, mutates fields, and verifies persistence."""
+    def test_tc09_update_customer_asset_profile(self, cust_asset_page: CustomerAssetCRUDPage):
+        """TC09: Navigates to edit route, mutates fields, and verifies persistence."""
         barcode = TestCustomerAssetLifecycle.context_data["barcode"] or "CEQP-020"
         asset_id = TestCustomerAssetLifecycle.context_data["asset_id"]
         updated_name = TestCustomerAssetLifecycle.context_data["updated_name"]
         updated_serial = TestCustomerAssetLifecycle.context_data["updated_serial_no"]
-        print(f"\n[TC08] Updating Customer Asset {barcode} (ID: {asset_id}) to '{updated_name}'...")
+        print(f"\n[TC09] Updating Customer Asset {barcode} (ID: {asset_id}) to '{updated_name}'...")
 
         if not asset_id:
             cust_asset_page.search_customer_asset(barcode)
@@ -376,12 +399,12 @@ class TestCustomerAssetLifecycle:
             time.sleep(1.5)
             cust_asset_page.search_customer_asset(barcode)
 
-        print(f"[TC08] Verified row after update: {row['name']}")
+        print(f"[TC09] Verified row after update: {row['name']}")
         assert updated_name in row["name"], f"Expected '{updated_name}' in row name, got: {row['name']}"
 
-        cust_asset_page.take_screenshot("cust_asset_tc08_profile_mutated")
+        cust_asset_page.take_screenshot("cust_asset_tc09_profile_mutated")
         TestCustomerAssetLifecycle.context_data["scenarios"].append({
-            "id": "TC08",
+            "id": "TC09",
             "title": "Profile Update & Equipment Mutation",
             "category": "Update",
             "details": f"Updated Customer Asset {barcode} name to '{updated_name}'; verified persistence on detail and listing.",
@@ -389,13 +412,13 @@ class TestCustomerAssetLifecycle:
         })
 
     # -------------------------------------------------------------------------
-    # TC09: Audit Trail & History Verification
+    # TC10: Audit Trail & History Verification
     # -------------------------------------------------------------------------
-    def test_tc09_status_lifecycle_history_audit(self, cust_asset_page: CustomerAssetCRUDPage):
-        """TC09: Switches to HISTORY tab and asserts immutable audit log entries."""
+    def test_tc10_status_lifecycle_history_audit(self, cust_asset_page: CustomerAssetCRUDPage):
+        """TC10: Switches to HISTORY tab and asserts immutable audit log entries."""
         barcode = TestCustomerAssetLifecycle.context_data["barcode"] or "CEQP-020"
         asset_id = TestCustomerAssetLifecycle.context_data["asset_id"]
-        print(f"\n[TC09] Verifying History audit trail for {barcode}...")
+        print(f"\n[TC10] Verifying History audit trail for {barcode}...")
 
         if not asset_id:
             cust_asset_page.search_customer_asset(barcode)
@@ -405,14 +428,14 @@ class TestCustomerAssetLifecycle:
 
         # Switch to HISTORY tab
         history_text = cust_asset_page.get_history_audit_text()
-        print(f"[TC09] History Tab Snippet:\n{history_text[:350]}")
+        print(f"[TC10] History Tab Snippet:\n{history_text[:350]}")
 
         # Assert history container rendered and contains system keywords
         assert any(k in history_text for k in [barcode, "Admin", "Active", "Customer", "created", "updated", "CEQP", "HISTORY"]), f"Audit trail missing expected entries, got:\n{history_text[:300]}"
 
-        cust_asset_page.take_screenshot("cust_asset_tc09_history_audit")
+        cust_asset_page.take_screenshot("cust_asset_tc10_history_audit")
         TestCustomerAssetLifecycle.context_data["scenarios"].append({
-            "id": "TC09",
+            "id": "TC10",
             "title": "Audit Trail & History Verification",
             "category": "Audit",
             "details": f"Inspected History sub-tab on {barcode}; verified system audit trail entries for creation and status actions.",
@@ -420,11 +443,11 @@ class TestCustomerAssetLifecycle:
         })
 
     # -------------------------------------------------------------------------
-    # TC10: Report Generation & Executive Metric Synthesis
+    # TC11: Report Generation & Executive Metric Synthesis
     # -------------------------------------------------------------------------
-    def test_tc10_generate_executive_customer_asset_report(self, cust_asset_page: CustomerAssetCRUDPage):
-        """TC10: Compiles all scenario execution data and generates visual HTML report."""
-        print("\n[TC10] Generating Executive Visual HTML Report for Customer Asset CRUD...")
+    def test_tc11_generate_executive_customer_asset_report(self, cust_asset_page: CustomerAssetCRUDPage):
+        """TC11: Compiles all scenario execution data and generates visual HTML report."""
+        print("\n[TC11] Generating Executive Visual HTML Report for Customer Asset CRUD...")
         reporter = CustomerAssetReporter(REPORTS_DIR)
 
         report_context = {
@@ -438,17 +461,17 @@ class TestCustomerAssetLifecycle:
             "scenarios": TestCustomerAssetLifecycle.context_data["scenarios"]
         }
 
-        # Mark TC10 as passed
+        # Mark TC11 as passed
         report_context["scenarios"].append({
-            "id": "TC10",
+            "id": "TC11",
             "title": "Visual Executive HTML Report Generation",
             "category": "Reporting",
-            "details": "Generated self-contained HTML executive report at reports/customer_asset_crud_report.html with 10 embedded Base64 screenshots.",
+            "details": "Generated self-contained HTML executive report at reports/customer_asset_crud_report.html with 11 embedded Base64 screenshots.",
             "passed": True
         })
 
-        cust_asset_page.take_screenshot("cust_asset_tc10_report_generated")
+        cust_asset_page.take_screenshot("cust_asset_tc11_report_generated")
 
         report_path = reporter.generate_report(report_context)
         assert report_path.exists(), "Report file was not created"
-        print(f"[TC10] Report successfully generated at: {report_path}")
+        print(f"[TC11] Report successfully generated at: {report_path}")

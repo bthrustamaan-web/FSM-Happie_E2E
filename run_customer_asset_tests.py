@@ -7,11 +7,12 @@ Executes full CRUD and Lifecycle test suite for Customer Asset module:
 - TC03: Create Singapore Anchor Customer Asset (CEQP-XXXX)
 - TC04: Listing Search & Column Fidelity Assertion
 - TC05: 360° Detail View Inspection & Multi-Tab Navigation (DETAILS, VISITS, WARRANTIES, ATTACHMENT, HISTORY)
-- TC06: Status Lifecycle - Deactivation (MARK AS IN-ACTIVE)
-- TC07: Status Lifecycle - Reactivation (MARK AS ACTIVE)
-- TC08: Profile Update & Equipment Mutation
-- TC09: Audit Trail & History Verification
-- TC10: Report Generation & Executive Metric Synthesis
+- TC06: Customer Detail Profile Relational Reflection ('CUSTOMER ASSET' Tab)
+- TC07: Status Lifecycle - Deactivation (MARK AS IN-ACTIVE)
+- TC08: Status Lifecycle - Reactivation (MARK AS ACTIVE)
+- TC09: Profile Update & Equipment Mutation
+- TC10: Audit Trail & History Verification
+- TC11: Report Generation & Executive Metric Synthesis
 
 Usage:
     python run_customer_asset_tests.py

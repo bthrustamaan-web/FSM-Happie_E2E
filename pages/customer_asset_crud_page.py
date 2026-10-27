@@ -32,10 +32,17 @@ class CustomerAssetCRUDPage(BasePage):
         self.page.wait_for_timeout(int(seconds * 1000))
 
     def navigate_to(self, url: str):
-        """Navigates to URL and waits for network stabilization."""
+        """Navigates to URL and waits for network stabilization with auto-reauth if session expired."""
         print(f"[Nav] Navigating to: {url}")
         self.page.goto(url, wait_until="domcontentloaded", timeout=35000)
         self.wait_for_seconds(1)
+        if "login" in self.page.url:
+            print("[Auth] Session expired during navigation. Re-authenticating...")
+            from pages.login_page import LoginPage
+            login_p = LoginPage(self.page)
+            login_p.perform_login(settings.ADMIN_EMAIL, settings.ADMIN_PASSWORD)
+            self.page.goto(url, wait_until="domcontentloaded", timeout=35000)
+            self.wait_for_seconds(1)
 
     def take_screenshot(self, name: str) -> Path:
         """Captures viewport screenshot and saves to central screenshots directory."""

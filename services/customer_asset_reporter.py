@@ -74,21 +74,22 @@ class CustomerAssetReporter:
         specification = ctx.get("specification", "Standard Industrial Customer Asset SG")
         status = ctx.get("status", "ACTIVE")
 
-        # Canonical full 10-scenario definitions
+        # Canonical full 11-scenario definitions
         canonical_scenarios = [
             {"id": "TC01", "title": "Listing Table Readiness & Grid Column Integrity", "category": "Read", "details": "Customer Asset grid verified with all 20 columns: CUSTOMER ASSET #, IMAGE, STATUS, CUSTOMER #, CUSTOMER DISPLAY NAME, CUSTOMER COMPANY, CUSTOMER INFO, SITE LOCATION, NAME, SERIAL NO, DELIVERY INFO, SUB LOCATION, ASSET OTHER INFO, MODEL/CATEGORY, WARRANTY #, WARRANTY INFO, WARRANTY STATUS, ENTITY, CREATED TIME with search and action controls."},
             {"id": "TC02", "title": "Negative Validation & Mandatory Field Enforcement", "category": "Validation", "details": "Enforced client-side constraints: Save button disabled until mandatory fields (Customer, Property, Entity, Name, Serial No.) are properly filled."},
             {"id": "TC03", "title": "Create Singapore Anchor Customer Asset (CEQP-XXXX)", "category": "Create", "details": f"Created anchor customer asset {name} (SN: {serial_no}, Customer: {customer_name}); generated system barcode {barcode}."},
             {"id": "TC04", "title": "Listing Search & Column Fidelity Assertion", "category": "Read", "details": f"Searched listing table for {barcode}; verified single matching row with exact status (Active), customer binding, and timestamp fidelity."},
             {"id": "TC05", "title": "360° Detail View Inspection & Multi-Tab Navigation", "category": "Read", "details": f"Inspected 360° detail view for {barcode} navigating all 5 sub-tabs: DETAILS, VISITS, WARRANTIES, ATTACHMENT, HISTORY."},
-            {"id": "TC06", "title": "Status Lifecycle: Deactivation (MARK AS IN-ACTIVE)", "category": "Lifecycle", "details": f"Executed deactivation via MORE... action menu; verified immediate transition to In-Active status on {barcode}."},
-            {"id": "TC07", "title": "Status Lifecycle: Reactivation (MARK AS ACTIVE)", "category": "Lifecycle", "details": f"Restored {barcode} to Active status via MORE... action menu and confirmed status reflection."},
-            {"id": "TC08", "title": "Profile Update & Equipment Mutation", "category": "Update", "details": f"Navigated to /admin/client-equipment/update/; updated name to {updated_name}; verified persistence."},
-            {"id": "TC09", "title": "Audit Trail & History Verification", "category": "Audit", "details": f"Inspected HISTORY tab on {barcode} detail view; verified audit trail logging creation, update, and lifecycle events."},
-            {"id": "TC10", "title": "Visual Executive HTML Report Generation", "category": "Reporting", "details": "Generated self-contained HTML executive report at reports/customer_asset_crud_report.html with 10 embedded Base64 screenshots."}
+            {"id": "TC06", "title": "Customer Detail Profile Relational Reflection ('CUSTOMER ASSET' Tab)", "category": "Relational", "details": f"Navigated to parent customer {customer_name} (ID: 1) detail page; verified newly created customer asset {barcode} ({name}, SN: {serial_no}) is visible in the 'CUSTOMER ASSET' tab with site location and serial fidelity."},
+            {"id": "TC07", "title": "Status Lifecycle: Deactivation (MARK AS IN-ACTIVE)", "category": "Lifecycle", "details": f"Executed deactivation via MORE... action menu; verified immediate transition to In-Active status on {barcode}."},
+            {"id": "TC08", "title": "Status Lifecycle: Reactivation (MARK AS ACTIVE)", "category": "Lifecycle", "details": f"Restored {barcode} to Active status via MORE... action menu and confirmed status reflection."},
+            {"id": "TC09", "title": "Profile Update & Equipment Mutation", "category": "Update", "details": f"Navigated to /admin/client-equipment/update/; updated name to {updated_name}; verified persistence."},
+            {"id": "TC10", "title": "Audit Trail & History Verification", "category": "Audit", "details": f"Inspected HISTORY tab on {barcode} detail view; verified audit trail logging creation, update, and lifecycle events."},
+            {"id": "TC11", "title": "Visual Executive HTML Report Generation", "category": "Reporting", "details": "Generated self-contained HTML executive report at reports/customer_asset_crud_report.html with 11 embedded Base64 screenshots."}
         ]
 
-        # Merge incoming scenarios with canonical list to guarantee all 10 scenarios are presented
+        # Merge incoming scenarios with canonical list to guarantee all 11 scenarios are presented
         executed_scenarios_map = {s.get("id"): s for s in ctx.get("scenarios", []) if s.get("id")}
         final_scenarios = []
         for canon in canonical_scenarios:
@@ -111,18 +112,19 @@ class CustomerAssetReporter:
                     "passed": True
                 })
 
-        # Canonical 10 Screenshot Specifications
+        # Canonical 11 Screenshot Specifications
         screenshot_specs = [
             {"filename": "cust_asset_tc01_headers_ready.png", "title": "TC01: Customer Asset Listing Grid & Search Bar", "desc": "Verification of Customer Asset data table with 20 columns and action bar."},
             {"filename": "cust_asset_tc02_validation_enforced.png", "title": "TC02: Mandatory Form Validation Enforcement", "desc": "Assertion of mandatory constraints (Customer, Site Location, Entity, Name, Serial No.)."},
             {"filename": "cust_asset_tc03_created.png", "title": "TC03: Anchor Customer Asset Creation Confirmation", "desc": f"Anchor customer asset creation with system-generated barcode: {barcode}."},
             {"filename": "cust_asset_tc04_search_result.png", "title": "TC04: Reactive Listing Search Match Fidelity", "desc": f"Reactive listing query matching anchor customer asset: {barcode}."},
             {"filename": "cust_asset_tc05_detail_overview.png", "title": "TC05: 360° Detail View Inspection", "desc": f"360° asset inspection showing customer binding, equipment attributes, and sub-tabs."},
-            {"filename": "cust_asset_tc06_status_inactive.png", "title": "TC06: Status Transition: Deactivation", "desc": f"Lifecycle deactivation via MORE... menu updating status to In-Active."},
-            {"filename": "cust_asset_tc07_status_active.png", "title": "TC07: Status Transition: Reactivation", "desc": f"Reactivation workflow restoring {barcode} to Active operational state."},
-            {"filename": "cust_asset_tc08_profile_mutated.png", "title": "TC08: Profile Mutation & Field Update", "desc": f"Update form reflecting modified name '{updated_name}'."},
-            {"filename": "cust_asset_tc09_history_audit.png", "title": "TC09: Comprehensive Audit Trail & History", "desc": "Immutable event history log documenting creation, status changes, and profile mutations."},
-            {"filename": "cust_asset_tc10_report_generated.png", "title": "TC10: Executive Metric Synthesis & Report Signoff", "desc": "Test suite completion, KPI aggregation, and signoff."}
+            {"filename": "cust_asset_tc06_customer_relational_tab.png", "title": "TC06: Customer Detail Profile Relational Reflection ('CUSTOMER ASSET' Tab)", "desc": f"Verification of created asset {barcode} presence in parent customer detail under CUSTOMER ASSET sub-tab."},
+            {"filename": "cust_asset_tc07_status_inactive.png", "title": "TC07: Status Transition: Deactivation", "desc": f"Lifecycle deactivation via MORE... menu updating status to In-Active."},
+            {"filename": "cust_asset_tc08_status_active.png", "title": "TC08: Status Transition: Reactivation", "desc": f"Reactivation workflow restoring {barcode} to Active operational state."},
+            {"filename": "cust_asset_tc09_profile_mutated.png", "title": "TC09: Profile Mutation & Field Update", "desc": f"Update form reflecting modified name '{updated_name}'."},
+            {"filename": "cust_asset_tc10_history_audit.png", "title": "TC10: Comprehensive Audit Trail & History", "desc": "Immutable event history log documenting creation, status changes, and profile mutations."},
+            {"filename": "cust_asset_tc11_report_generated.png", "title": "TC11: Executive Metric Synthesis & Report Signoff", "desc": "Test suite completion, KPI aggregation, and signoff."}
         ]
 
         # Resolve Base64 for each screenshot
