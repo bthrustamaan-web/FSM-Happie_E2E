@@ -268,12 +268,17 @@ class CustomerAssetCRUDPage(BasePage):
         Searches customer asset list by barcode or name via search input.
         :return: Count of matching rows in table.
         """
-        self.navigate_list(status="all")
+        if "client-equipment" not in self.page.url or any(x in self.page.url for x in ["create", "update", "detail"]):
+            self.navigate_list(status="all")
+
         search_inp = self.page.locator("input[placeholder*='Search Customer Asset' i], input[placeholder*='Search Assets' i], input[placeholder*='Start Typing' i]").first
         expect(search_inp).to_be_visible(timeout=15000)
+        search_inp.click()
+        search_inp.fill("")
+        self.wait_for_seconds(0.3)
         search_inp.fill(query)
         self.page.keyboard.press("Enter")
-        self.wait_for_seconds(2)
+        self.wait_for_seconds(1.5)
 
         try:
             self.page.wait_for_selector(f"table tbody tr:has-text('{query}')", timeout=8000)
@@ -434,18 +439,24 @@ class CustomerAssetCRUDPage(BasePage):
         expect(upd_btn).to_be_visible(timeout=10000)
 
         # Click update and await response
+        resp = None
         try:
-            with self.page.expect_response(lambda r: f'/api/equipment-new/{asset_id}' in r.url, timeout=20000):
+            with self.page.expect_response(lambda r: f'/api/equipment-new/{asset_id}' in r.url and r.request.method == 'POST', timeout=20000) as update_info:
                 upd_btn.click()
+            resp = update_info.value
         except Exception:
             # Fallback dispatch if button click didn't trigger request
-            with self.page.expect_response(lambda r: f'/api/equipment-new/{asset_id}' in r.url, timeout=20000):
+            with self.page.expect_response(lambda r: f'/api/equipment-new/{asset_id}' in r.url and r.request.method == 'POST', timeout=20000) as update_info:
                 self.page.evaluate('''() => {
                     let el = document.querySelector('input[placeholder="Customer"]') || document.querySelector('input[placeholder="Name"]');
                     let root = el?.closest('.v-input')?.__vue__;
                     while (root && root.$options.name !== 'customer-create') root = root.$parent;
                     if (root) root.updateOrCreate();
                 }''')
+            resp = update_info.value
+
+        if resp:
+            assert resp.status in [200, 201], f"Expected 200/201 on update, got: {resp.status}"
 
         self.page.wait_for_url(lambda u: "detail" in u, timeout=25000)
         self.wait_for_seconds(2)
@@ -456,8 +467,28 @@ class CustomerAssetCRUDPage(BasePage):
     # -------------------------------------------------------------------------
     def get_history_audit_text(self) -> str:
         """Extracts history audit log entries from the HISTORY sub-tab."""
-        self.switch_detail_tab("HISTORY")
-        self.wait_for_seconds(2)
+        try:
+            with self.page.expect_response(lambda r: '/api/history' in r.url and r.request.method == 'GET', timeout=15000):
+                self.switch_detail_tab("HISTORY")
+        except Exception:
+            self.switch_detail_tab("HISTORY")
+
+        # Explicitly wait for history rows to appear
+        try:
+            self.page.wait_for_selector("table tbody tr:has-text('Admin'), tr:has-text('Customer'), tr:has-text('Active')", timeout=12000)
+        except Exception:
+            self.wait_for_seconds(3)
+
+        # Retrieve text with retry
+        for _ in range(4):
+            text = self.page.evaluate("""() => {
+                const histEl = document.querySelector('#history, .v-window-item:nth-child(5), .history-container');
+                return histEl ? histEl.innerText.trim() : '';
+            }""")
+            if any(k in text for k in ["Admin", "created", "updated", "Customer", "CEQP", "Active"]):
+                return text
+            self.wait_for_seconds(1.5)
+
         return self.page.evaluate("""() => {
             const histEl = document.querySelector('#history, .v-window-item:nth-child(5), .history-container');
             return histEl ? histEl.innerText.trim() : document.body.innerText;

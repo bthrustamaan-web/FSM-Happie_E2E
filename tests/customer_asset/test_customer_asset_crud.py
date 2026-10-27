@@ -350,10 +350,23 @@ class TestCustomerAssetLifecycle:
         # Landed on detail page after save
         assert "detail" in cust_asset_page.page.url, f"Expected 'detail' in URL after update, got: {cust_asset_page.page.url}"
 
-        # Verify persistence on listing
+        # Assert detail page reflects the updated name immediately
+        detail_body = cust_asset_page.page.locator("body").inner_text()
+        assert updated_name in detail_body, f"Expected '{updated_name}' in detail view, got snippet: {detail_body[:300]}"
+
+        # Verify persistence on listing table
         cust_asset_page.navigate_list(status="all")
         cust_asset_page.search_customer_asset(barcode)
-        row = cust_asset_page.get_row_data(barcode)
+
+        # Poll with retry to allow backend write propagation and table reactive update
+        row = None
+        for attempt in range(5):
+            row = cust_asset_page.get_row_data(barcode)
+            if updated_name in row["name"]:
+                break
+            time.sleep(1.5)
+            cust_asset_page.search_customer_asset(barcode)
+
         print(f"[TC08] Verified row after update: {row['name']}")
         assert updated_name in row["name"], f"Expected '{updated_name}' in row name, got: {row['name']}"
 
@@ -383,10 +396,10 @@ class TestCustomerAssetLifecycle:
 
         # Switch to HISTORY tab
         history_text = cust_asset_page.get_history_audit_text()
-        print(f"[TC09] History Tab Snippet: {history_text[:250]}")
+        print(f"[TC09] History Tab Snippet:\n{history_text[:350]}")
 
         # Assert history container rendered and contains system keywords
-        assert any(k in history_text for k in [barcode, "Admin", "Active", "HISTORY", "DETAIL", "ASSET", "Customer"]), "Audit trail missing expected entries"
+        assert any(k in history_text for k in [barcode, "Admin", "Active", "Customer", "created", "updated", "CEQP", "HISTORY"]), f"Audit trail missing expected entries, got:\n{history_text[:300]}"
 
         cust_asset_page.take_screenshot("cust_asset_tc09_history_audit")
         TestCustomerAssetLifecycle.context_data["scenarios"].append({
