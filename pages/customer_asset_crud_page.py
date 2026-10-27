@@ -78,14 +78,18 @@ class CustomerAssetCRUDPage(BasePage):
         edit_url = f"{self.list_url}/update/{asset_id}"
         self.navigate_to(edit_url)
         self.page.wait_for_selector("input[placeholder='Name'], button:has-text('UPDATE')", timeout=25000)
-        self.wait_for_seconds(2)
-        # Ensure data is hydrated
+        self.wait_for_seconds(1)
+        # Ensure data is thoroughly hydrated from API before proceeding
         self.page.evaluate("""async () => {
             let root = document.querySelector('input[placeholder="Name"]')?.closest('.v-input')?.__vue__;
             while (root && root.$options.name !== 'customer-create') root = root.$parent;
-            if (root) {
-                if (root.equipmentId > 0 && (!root.asset || !root.asset.name)) {
-                    try { await root.get_Equipment(); } catch(e) {}
+            if (root && root.equipmentId > 0) {
+                if (!root.asset || !root.asset.name) {
+                    try { root.get_Equipment(); } catch(e) {}
+                }
+                for (let i = 0; i < 40; i++) {
+                    if (root.asset && root.asset.name && !root.formLoading) break;
+                    await new Promise(r => setTimeout(r, 250));
                 }
                 root.formLoading = false;
                 root.formValid = true;
@@ -274,14 +278,14 @@ class CustomerAssetCRUDPage(BasePage):
         search_inp = self.page.locator("input[placeholder*='Search Customer Asset' i], input[placeholder*='Search Assets' i], input[placeholder*='Start Typing' i]").first
         expect(search_inp).to_be_visible(timeout=15000)
         search_inp.click()
-        search_inp.fill("")
-        self.wait_for_seconds(0.3)
+        self.page.keyboard.press("Control+A")
+        self.page.keyboard.press("Backspace")
         search_inp.fill(query)
         self.page.keyboard.press("Enter")
-        self.wait_for_seconds(1.5)
+        self.wait_for_seconds(2)
 
         try:
-            self.page.wait_for_selector(f"table tbody tr:has-text('{query}')", timeout=8000)
+            self.page.wait_for_selector(f"table tbody tr:has-text('{query}')", timeout=12000)
         except Exception:
             pass
 
@@ -291,8 +295,22 @@ class CustomerAssetCRUDPage(BasePage):
 
     def get_row_data(self, barcode: str) -> Dict[str, str]:
         """Extracts column values for a specific customer asset row by barcode."""
+        try:
+            self.page.locator(".v-data-table__progress, .v-progress-linear").wait_for(state="hidden", timeout=10000)
+        except Exception:
+            pass
+
         row = self.page.locator(f"table tbody tr:has-text('{barcode}')").first
-        expect(row).to_be_visible(timeout=10000)
+        try:
+            expect(row).to_be_visible(timeout=12000)
+        except Exception:
+            search_inp = self.page.locator("input[placeholder*='Search Customer Asset' i], input[placeholder*='Start Typing' i]").first
+            if search_inp.is_visible():
+                search_inp.fill(barcode)
+                self.page.keyboard.press("Enter")
+                self.wait_for_seconds(2)
+            expect(row).to_be_visible(timeout=15000)
+
         cols = row.locator("td")
         return {
             "barcode": barcode,
@@ -410,7 +428,7 @@ class CustomerAssetCRUDPage(BasePage):
             name_el.click()
             self.page.keyboard.press("Control+A")
             self.page.keyboard.press("Backspace")
-            name_el.press_sequentially(new_name, delay=20)
+            name_el.fill(new_name)
             self.wait_for_seconds(0.3)
 
         if new_serial:
@@ -418,7 +436,7 @@ class CustomerAssetCRUDPage(BasePage):
             sn_el.click()
             self.page.keyboard.press("Control+A")
             self.page.keyboard.press("Backspace")
-            sn_el.press_sequentially(new_serial, delay=20)
+            sn_el.fill(new_serial)
             self.wait_for_seconds(0.3)
 
         # Ensure form is valid and loading is cleared
@@ -426,7 +444,7 @@ class CustomerAssetCRUDPage(BasePage):
             let el = document.querySelector('input[placeholder="Customer"]') || document.querySelector('input[placeholder="Name"]');
             let root = el?.closest('.v-input')?.__vue__;
             while (root && root.$options.name !== 'customer-create') root = root.$parent;
-            if (root) {
+            if (root && root.asset) {
                 if (data.name) root.asset.name = data.name;
                 if (data.serial_no) root.asset.serial_no = data.serial_no;
                 root.formLoading = false;
@@ -493,3 +511,33 @@ class CustomerAssetCRUDPage(BasePage):
             const histEl = document.querySelector('#history, .v-window-item:nth-child(5), .history-container');
             return histEl ? histEl.innerText.trim() : document.body.innerText;
         }""")
+
+    # -------------------------------------------------------------------------
+    # 9. Relational Customer Verification
+    # -------------------------------------------------------------------------
+    def verify_asset_in_customer_detail(self, customer_id: str, barcode: str) -> Dict[str, Any]:
+        """
+        Navigates to the parent Customer's detail page, switches to the 'CUSTOMER ASSET' tab,
+        and verifies that the created customer asset barcode is present and visible.
+        """
+        cust_url = f"https://stg-happie.businessthrust.com/admin/customer/detail/{customer_id}#customer-asset"
+        self.navigate_to(cust_url)
+        self.page.wait_for_selector(".v-tab", timeout=20000)
+        self.wait_for_seconds(1)
+
+        # Switch to CUSTOMER ASSET tab
+        tab_el = self.page.locator(".v-tab", has_text="CUSTOMER ASSET").first
+        expect(tab_el).to_be_visible(timeout=10000)
+        tab_el.click()
+        self.wait_for_seconds(2)
+
+        # Wait for matching row in customer assets table
+        row = self.page.locator(f"tr:has-text('{barcode}')").first
+        expect(row).to_be_visible(timeout=15000)
+        row_text = row.inner_text().replace("\n", " | ")
+        print(f"[CustomerAssetCRUDPage] Verified asset {barcode} in Customer {customer_id} detail: {row_text}")
+        return {
+            "found": True,
+            "barcode": barcode,
+            "row_text": row_text
+        }

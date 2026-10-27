@@ -247,12 +247,21 @@ class TestCustomerAssetLifecycle:
             tab_content = cust_asset_page.page.locator(".v-window__container, .v-tabs-items, body").first.inner_text()
             assert len(tab_content) > 10, f"Tab content for {tab_name} is empty"
 
+        # Verify created customer asset is visible in parent Customer (C-000004, ID: 1)
+        print(f"[TC05] Verifying customer asset {barcode} visibility in Customer 1 (C-000004)...")
+        cust_verif = cust_asset_page.verify_asset_in_customer_detail(customer_id="1", barcode=barcode)
+        assert cust_verif["found"] is True, f"Asset {barcode} not found in Customer 1 detail under CUSTOMER ASSET tab"
+        cust_asset_page.take_screenshot("cust_asset_tc05_customer_relational_tab")
+
+        # Return to asset detail page for subsequent tests
+        cust_asset_page.navigate_detail(asset_id)
+
         cust_asset_page.take_screenshot("cust_asset_tc05_detail_overview")
         TestCustomerAssetLifecycle.context_data["scenarios"].append({
             "id": "TC05",
             "title": "360° Detail View Inspection & Multi-Tab Navigation",
             "category": "Read",
-            "details": f"Inspected 360° detail view for {barcode}; verified all 5 sub-tabs ({tabs}) and verified ALL rich entries populated (Dates, Other Info, Delivery, Sales Info).",
+            "details": f"Inspected 360° detail view for {barcode}; verified all 5 sub-tabs ({tabs}), confirmed ALL rich entries populated, and verified visibility inside parent Customer (C-000004) CUSTOMER ASSET tab.",
             "passed": True
         })
 
