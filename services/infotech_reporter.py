@@ -1,18 +1,26 @@
 """
-Info-Tech Integration Visual HTML Reporter (Optimized Executive Edition)
-=======================================================================
-Generates compact, high-performance visual HTML reports with compressed
-Base64 screenshots (< 500 KB total size) using Pillow.
+Info-Tech Integration Visual HTML Reporter (Interactive Tabbed Edition)
+========================================================================
+Generates executive visual HTML reports with interactive module tabs:
+- 📋 All Scenarios (Master 425-test ledger)
+- 💳 Payments & Reconciliation (Partial, Overpayment, Badges, Deletions)
+- 🧾 Invoices & Create Lifecycle (Multi-line, Calculations, $30 Adj, Mutations)
+- 🛡️ Security & API Contracts (SQLi, XSS, BOLA/IDOR, Tokens, Audit Log)
+- 👥 Customers & Catalog Sync (Customer sync, items mapping, cascade)
+- 🐛 Defect Playbook & Reproduction (BUG-INFOTECH-001 to 007 playbooks)
+- 🤖 QA Guide & Integration Workflows (8-stage sync, status badges, RAG Oracle)
+
 Features:
-- Dedicated Defect Recreation & Remediation Playbook (numbered reproduction steps)
-- Live Synchronized Feature Evidence (Customer, Product, Invoice)
-- Compressed JPEG Base64 image encoding for ultra-fast browser loading
-- Sleek modern responsive dashboard UI
+- Instant client-side tab switching with glowing badges and dynamic counts
+- In-tab instant keyword search & status filters (All, Passed, Defect, Blocked)
+- Full-screen interactive lightbox modal with high-res zoom & open in new tab
+- Compressed JPEG Base64 image encoding (< 500 KB total size)
 """
 
 import time
 import base64
 import io
+import json
 from html import escape as html_escape
 from pathlib import Path
 from typing import Dict, Any, List, Optional
@@ -20,7 +28,7 @@ from PIL import Image
 
 
 class InfoTechReporter:
-    """Generates optimized visual HTML test reports for Info-Tech Accounting integration suite."""
+    """Generates optimized interactive tabbed visual HTML test reports for Info-Tech Accounting suite."""
 
     def __init__(self, output_dir: Path):
         self.output_dir = Path(output_dir)
@@ -35,11 +43,9 @@ class InfoTechReporter:
             return None
         try:
             with Image.open(p) as img:
-                # Convert RGBA to RGB for JPEG compression
                 if img.mode in ("RGBA", "P"):
                     img = img.convert("RGB")
                 
-                # Resize if larger than max_width
                 if img.width > max_width:
                     ratio = max_width / float(img.width)
                     new_height = int(float(img.height) * ratio)
@@ -49,14 +55,34 @@ class InfoTechReporter:
                 img.save(buffer, format="JPEG", quality=quality, optimize=True)
                 encoded = base64.b64encode(buffer.getvalue()).decode("utf-8")
                 return f"data:image/jpeg;base64,{encoded}"
-        except Exception as e:
-            # Fallback to direct raw read if PIL fails
+        except Exception:
             try:
                 with open(p, "rb") as f:
                     encoded = base64.b64encode(f.read()).decode("utf-8")
                     return f"data:image/png;base64,{encoded}"
             except Exception:
                 return None
+
+    @staticmethod
+    def _categorize_scenario(s: Dict[str, Any]) -> str:
+        """Classifies scenario into its primary domain tab."""
+        mod = (s.get("module") or "").lower()
+        desc = (s.get("description") or "").lower()
+        sid = (s.get("id") or "").lower()
+
+        if any(k in mod for k in ["payment", "banking", "credit note", "cn"]) or any(k in sid for k in ["pay"]):
+            return "payments"
+        if any(k in mod for k in ["security", "sanitization", "contract"]) or any(k in sid for k in ["sec"]):
+            return "security"
+        if any(k in mod for k in ["defect", "bug"]) or any(k in sid for k in ["bug"]):
+            return "defects"
+        if any(k in mod for k in ["customer", "item exclusion", "item mapping"]) or any(k in sid for k in ["cus", "itm"]):
+            return "customers"
+        if any(k in mod for k in ["invoice", "calculation", "status taxonomy", "idempotency", "badges"]) or any(k in sid for k in ["inv", "cal", "sta"]):
+            return "invoices"
+        if any(k in mod for k in ["guide", "rag", "gateway", "settings", "oauth", "audit", "ui options"]) or any(k in sid for k in ["gw", "log", "rag"]):
+            return "workflows"
+        return "invoices"
 
     def generate_html_report(
         self,
@@ -73,6 +99,71 @@ class InfoTechReporter:
         failed = sum(1 for s in scenarios if s.get("status") == "FAILED")
         blocked = sum(1 for s in scenarios if s.get("status") == "BLOCKED")
         pass_rate = (passed / total * 100) if total > 0 else 0
+
+        # Categorize scenarios & prepare metadata per tab
+        tab_defs = [
+            {
+                "id": "all",
+                "label": "All Scenarios",
+                "icon": "📋",
+                "desc": "Master ledger containing all formulated integration tests, status verifications, and compliance assertions across all modules."
+            },
+            {
+                "id": "payments",
+                "label": "Payments & Settlement",
+                "icon": "💳",
+                "desc": "Validates multi-phase payment settlement, partial payments ($500.00), overpayment amber [Op] badges, credit note amber [Cr] tags, refund workflows, transaction ID fidelity, and payment deletion reversals with balance restoration."
+            },
+            {
+                "id": "invoices",
+                "label": "Create & Invoice Lifecycle",
+                "icon": "🧾",
+                "desc": "Validates multi-line invoice generation, line-item pricing fidelity, subtotal/tax/GST computations, synthetic $30 0% tax Adjustment line items, DRAFT → SENT → PAID status transitions, and void/cancellation mechanics."
+            },
+            {
+                "id": "security",
+                "label": "Security & API Contracts",
+                "icon": "🛡️",
+                "desc": "Validates SQL Injection defenses, Cross-Site Scripting (XSS) neutralization, IDOR/BOLA authorization checks, OAuth token TTL & expiration window, multi-tenant organization scoping, and financial audit log immutability."
+            },
+            {
+                "id": "customers",
+                "label": "Customers & Catalog Items",
+                "icon": "👥",
+                "desc": "Validates customer synchronization, remote ContactID retention, prerequisite cascade sync before invoice push, item mapping, and exclusion of header/asset/other lines."
+            },
+            {
+                "id": "defects",
+                "label": "Defect Playbook",
+                "icon": "🐛",
+                "desc": "Step-by-step reproduction instructions, root cause analyses, failure screenshot evidence, and verified code remediation patches for BUG-INFOTECH-001 through BUG-INFOTECH-007."
+            },
+            {
+                "id": "workflows",
+                "label": "Workflows & QA Guide",
+                "icon": "🤖",
+                "desc": "Validates 8-stage sync lifecycle architecture, synchronization status badge taxonomy, trigger events, and Gemini AI RAG Oracle compliance against the official 9-page QA Guide."
+            }
+        ]
+
+        # Calculate counts per tab
+        tab_counts = {}
+        for t in tab_defs:
+            tid = t["id"]
+            if tid == "all":
+                t_scens = scenarios
+            else:
+                t_scens = [s for s in scenarios if self._categorize_scenario(s) == tid]
+            t_total = len(t_scens)
+            t_pass = sum(1 for s in t_scens if s.get("status") == "PASSED")
+            t_fail = sum(1 for s in t_scens if s.get("status") == "FAILED")
+            t_block = sum(1 for s in t_scens if s.get("status") == "BLOCKED")
+            tab_counts[tid] = {
+                "total": t_total,
+                "passed": t_pass,
+                "failed": t_fail,
+                "blocked": t_block
+            }
 
         html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -204,13 +295,157 @@ class InfoTechReporter:
             justify-content: space-between;
         }}
 
+        /* Interactive Navigation Tab Bar */
+        .tab-bar {{
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 36px 0 18px 0;
+            padding: 8px;
+            background: var(--surface);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }}
+        .tab-btn {{
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+        }}
+        .tab-btn:hover {{
+            color: var(--text-main);
+            background: var(--surface-card);
+            border-color: #334155;
+        }}
+        .tab-btn.active {{
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.2) 0%, rgba(6, 182, 212, 0.12) 100%);
+            color: #38bdf8;
+            border-color: #38bdf8;
+            box-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
+        }}
+        .tab-count {{
+            font-size: 11px;
+            padding: 2px 7px;
+            border-radius: 12px;
+            background: rgba(148, 163, 184, 0.15);
+            color: inherit;
+        }}
+        .tab-btn.active .tab-count {{
+            background: rgba(56, 189, 248, 0.3);
+            color: #7dd3fc;
+            font-weight: 800;
+        }}
+
+        /* Active Tab Header Card */
+        .tab-header-card {{
+            background: linear-gradient(135deg, rgba(18, 25, 41, 0.95) 0%, rgba(11, 17, 32, 0.95) 100%);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent-blue);
+            border-radius: 10px;
+            padding: 18px 22px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }}
+        .tab-header-title {{
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }}
+        .tab-header-desc {{
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            max-width: 800px;
+            line-height: 1.5;
+        }}
+
+        /* Filter Controls */
+        .controls-bar {{
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }}
+        .search-box {{
+            flex: 1;
+            min-width: 280px;
+            position: relative;
+        }}
+        .search-input {{
+            width: 100%;
+            padding: 12px 18px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-main);
+            font-size: 13.5px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }}
+        .search-input:focus {{
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+        }}
+        .status-pills {{
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }}
+        .status-pill {{
+            padding: 7px 14px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }}
+        .status-pill:hover {{
+            background: var(--surface-card);
+            color: var(--text-main);
+        }}
+        .status-pill.active {{
+            background: var(--surface-card);
+            color: #38bdf8;
+            border-color: #38bdf8;
+        }}
+        .status-pill.active.pill-passed {{ color: #34d399; border-color: #10b981; }}
+        .status-pill.active.pill-failed {{ color: #f87171; border-color: #ef4444; }}
+
         /* Defect Cards & Recreation Playbook */
+        .defect-cards-section {{
+            margin-bottom: 24px;
+        }}
         .defect-card {{
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: 10px;
             padding: 22px;
-            margin-bottom: 22px;
+            margin-bottom: 20px;
             border-left: 5px solid var(--danger);
             box-shadow: 0 4px 16px rgba(0,0,0,0.3);
         }}
@@ -286,6 +521,8 @@ class InfoTechReporter:
             font-family: Consolas, monospace;
             font-size: 12px;
         }}
+
+        /* Screenshot Container & Lightbox */
         .screenshot-container {{
             margin-top: 14px;
             background: var(--code-bg);
@@ -455,6 +692,13 @@ class InfoTechReporter:
         .badge-critical {{ background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid #ef4444; }}
         .badge-major {{ background: rgba(245, 158, 11, 0.25); color: #fcd34d; border: 1px solid #f59e0b; }}
         .badge-minor {{ background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid #0284c7; }}
+
+        .empty-placeholder {{
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }}
     </style>
 </head>
 <body>
@@ -490,10 +734,9 @@ class InfoTechReporter:
             <div class="stat-label">Pass Rate</div>
             <div class="stat-num status-passed">{pass_rate:.1f}%</div>
         </div>
-    </div>"""
+    </div>
 
-        # Settings & Prerequisite Verification Banner
-        html += f"""
+    <!-- Mandatory Settings Pre-Check Banner -->
     <div style="background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.9) 100%); border: 1px solid #38bdf8; border-left: 6px solid #38bdf8; padding: 18px 22px; border-radius: 10px; margin-bottom: 28px; box-shadow: 0 4px 16px rgba(0,0,0,0.3);">
         <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 8px;">
             <div style="font-size: 16px; font-weight: 800; color: #38bdf8; display: flex; align-items: center; gap: 8px;">
@@ -511,7 +754,7 @@ class InfoTechReporter:
         </div>
     </div>"""
 
-        # Synced Version Evidence Cards
+        # Synced Version Evidence Cards (Always visible as requested "after this")
         if synced_evidence:
             html += f"""
     <div class="section-title">
@@ -553,11 +796,61 @@ class InfoTechReporter:
                 </div>"""
             html += "</div>"
 
-        html += f"""
-    <div class="section-title">
-        Confirmed Integration Defects & Step-by-Step Fix Playbook
-        <span class="count">{len(defects)} Defects Documented</span>
+        # Tab Navigation Bar
+        html += """
+    <!-- ================================================================= -->
+    <!-- INTERACTIVE MODULE TABS (PAYMENTS, CREATE, SECURITY, DEFECTS, ETC) -->
+    <!-- ================================================================= -->
+    <div class="tab-bar" id="moduleTabBar">"""
+        for t in tab_defs:
+            tid = t["id"]
+            cnt = tab_counts[tid]["total"]
+            active_class = "active" if tid == "all" else ""
+            html += f"""
+        <button type="button" class="tab-btn {active_class}" onclick="selectTab('{tid}')" id="tabBtn_{tid}">
+            <span>{t['icon']}</span>
+            <span>{t['label']}</span>
+            <span class="tab-count">{cnt}</span>
+        </button>"""
+        html += """
+    </div>
+
+    <!-- Active Tab Context Header -->
+    <div class="tab-header-card" id="tabHeaderCard">
+        <div>
+            <div class="tab-header-title" id="tabHeaderTitle">
+                <span>📋</span>
+                <span>All Scenarios</span>
+            </div>
+            <div class="tab-header-desc" id="tabHeaderDesc">
+                Master ledger containing all formulated integration tests, status verifications, and compliance assertions across all modules.
+            </div>
+        </div>
+        <div style="text-align: right;">
+            <span class="badge badge-passed" id="tabStatusBadge" style="font-size: 12px; padding: 6px 12px;">425 Total Scenarios</span>
+        </div>
+    </div>
+
+    <!-- Filter Controls Bar -->
+    <div class="controls-bar">
+        <div class="search-box">
+            <input type="text" id="scenarioSearch" class="search-input" placeholder="🔍 Search in this tab by Test ID (e.g. TC-PAY-001, TC-INV-001), keyword, module, or assertion..." oninput="filterActiveTab()">
+        </div>
+        <div class="status-pills">
+            <button type="button" class="status-pill active" id="pill_all" onclick="setStatusFilter('all')">All (<span id="count_all">425</span>)</button>
+            <button type="button" class="status-pill pill-passed" id="pill_PASSED" onclick="setStatusFilter('PASSED')">✅ Passed (<span id="count_passed">421</span>)</button>
+            <button type="button" class="status-pill pill-failed" id="pill_FAILED" onclick="setStatusFilter('FAILED')">❌ Confirmed Defect (<span id="count_failed">4</span>)</button>
+            <button type="button" class="status-pill" id="pill_BLOCKED" onclick="setStatusFilter('BLOCKED')">⚠️ Blocked (<span id="count_blocked">0</span>)</button>
+        </div>
     </div>"""
+
+        # Defect Cards Section (shown when Defect tab or All tab is selected)
+        html += """
+    <div id="defectCardsSection" class="defect-cards-section" style="display: none;">
+        <div class="section-title">
+            Confirmed Integration Defects & Step-by-Step Fix Playbook
+            <span class="count">""" + str(len(defects)) + """ Defects Documented</span>
+        </div>"""
 
         for d in defects:
             ss_path = d.get("screenshot_path")
@@ -578,7 +871,6 @@ class InfoTechReporter:
             sev = d.get('severity', 'MAJOR')
             sev_badge = f"badge-{sev.lower()}"
 
-            # Format recreation steps
             nav_html = ""
             if d.get("nav_steps"):
                 steps_li = "".join(f"<li>{s}</li>" for s in d.get("nav_steps", []))
@@ -622,21 +914,23 @@ class InfoTechReporter:
                 {ss_html}
             </div>"""
 
-        html += f"""
-    <div class="section-title">
-        Scenario Execution Ledger
-        <span class="count"><span id="visibleScenarioCount">{len(scenarios)}</span> / {len(scenarios)} Scenarios</span>
-    </div>
-    <div style="margin-bottom: 16px;">
-        <input type="text" id="scenarioSearch" placeholder="🔍 Search among {len(scenarios)} scenarios by Test ID (e.g. TC-PAY, TC-CRT), module, description, or keyword..." oninput="filterScenarios()" style="width: 100%; padding: 12px 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text-main); font-size: 14px; box-sizing: border-box; outline: none; box-shadow: 0 4px 12px rgba(0,0,0,0.25);">
+        html += """
+    </div>"""
+
+        # Master Table of Scenarios
+        html += """
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <span style="font-size: 13.5px; color: var(--text-muted); font-weight: 600;">
+            Showing <strong id="visibleScenarioCount" style="color: #38bdf8;">""" + str(total) + """</strong> / """ + str(total) + """ scenarios in active view
+        </span>
     </div>
     <table id="scenarioTable">
         <thead>
             <tr>
-                <th>Test ID</th>
-                <th>Module / Area</th>
+                <th style="width: 130px;">Test ID</th>
+                <th style="width: 170px;">Module / Area</th>
                 <th>Scenario Description</th>
-                <th>Status</th>
+                <th style="width: 110px;">Status</th>
                 <th>Observed Evidence / Live Result</th>
             </tr>
         </thead>
@@ -645,6 +939,7 @@ class InfoTechReporter:
         for s in scenarios:
             st = s.get("status", "NOT_RUN")
             badge_class = f"badge-{st.lower()}"
+            category = self._categorize_scenario(s)
             ss_link = ""
             if s.get("screenshot"):
                 b64_s = self._image_to_compressed_base64(Path(s.get("screenshot")))
@@ -664,10 +959,11 @@ class InfoTechReporter:
             s_desc = html_escape(str(s.get('description', '')))
             s_ev = html_escape(str(s.get('evidence', '')))
             st_esc = html_escape(str(st))
+
             html += f"""
-            <tr>
-                <td><strong>{s_id}</strong></td>
-                <td>{s_mod}</td>
+            <tr data-category="{category}" data-status="{st}">
+                <td><strong style="color: #7dd3fc;">{s_id}</strong></td>
+                <td><span style="color: #e2e8f0; font-weight: 600;">{s_mod}</span></td>
                 <td>{s_desc}</td>
                 <td><span class="badge {badge_class}">{st_esc}</span></td>
                 <td>
@@ -676,9 +972,16 @@ class InfoTechReporter:
                 </td>
             </tr>"""
 
-        html += """
+        # Serialize tab metadata to JSON for client-side JS
+        tab_defs_json = json.dumps({t["id"]: t for t in tab_defs})
+        tab_counts_json = json.dumps(tab_counts)
+
+        html += f"""
         </tbody>
     </table>
+    <div id="emptyTableState" class="empty-placeholder" style="display: none;">
+        No test scenarios match the active tab and search criteria.
+    </div>
 
     <!-- Interactive Lightbox Modal -->
     <div id="lightboxModal" class="lightbox-overlay" onclick="handleLightboxClick(event)">
@@ -695,9 +998,103 @@ class InfoTechReporter:
     </div>
 
     <script>
+        const tabMetadata = {tab_defs_json};
+        const tabCounts = {tab_counts_json};
+
+        let currentTab = 'all';
+        let currentStatusFilter = 'all';
         let currentImgSrc = "";
 
-        function openLightbox(src, title) {
+        function selectTab(tabId) {{
+            currentTab = tabId;
+
+            // Update tab buttons active state
+            document.querySelectorAll('.tab-btn').forEach(btn => {{
+                btn.classList.remove('active');
+            }});
+            const activeBtn = document.getElementById('tabBtn_' + tabId);
+            if (activeBtn) activeBtn.classList.add('active');
+
+            // Update tab header context card
+            const meta = tabMetadata[tabId] || {{ label: tabId, icon: '📁', desc: '' }};
+            const headerTitle = document.getElementById('tabHeaderTitle');
+            const headerDesc = document.getElementById('tabHeaderDesc');
+            const statusBadge = document.getElementById('tabStatusBadge');
+
+            if (headerTitle) headerTitle.innerHTML = `<span>${{meta.icon}}</span> <span>${{meta.label}}</span>`;
+            if (headerDesc) headerDesc.textContent = meta.desc;
+
+            const counts = tabCounts[tabId] || {{ total: 0, passed: 0, failed: 0, blocked: 0 }};
+            if (statusBadge) {{
+                statusBadge.textContent = `${{counts.total}} Scenarios in ${{meta.label}}`;
+            }}
+
+            // Update status filter pill counts
+            document.getElementById('count_all').textContent = counts.total;
+            document.getElementById('count_passed').textContent = counts.passed;
+            document.getElementById('count_failed').textContent = counts.failed;
+            document.getElementById('count_blocked').textContent = counts.blocked;
+
+            // Show or hide defect playbook cards
+            const defectCardsSection = document.getElementById('defectCardsSection');
+            if (defectCardsSection) {{
+                defectCardsSection.style.display = (tabId === 'defects') ? 'block' : 'none';
+            }}
+
+            // Reset search input and status filter on tab switch
+            currentStatusFilter = 'all';
+            updateStatusPills();
+            filterActiveTab();
+        }}
+
+        function setStatusFilter(status) {{
+            currentStatusFilter = status;
+            updateStatusPills();
+            filterActiveTab();
+        }}
+
+        function updateStatusPills() {{
+            document.querySelectorAll('.status-pill').forEach(pill => pill.classList.remove('active'));
+            const activePill = document.getElementById('pill_' + currentStatusFilter);
+            if (activePill) activePill.classList.add('active');
+        }}
+
+        function filterActiveTab() {{
+            const searchInput = document.getElementById('scenarioSearch');
+            const q = (searchInput ? searchInput.value : '').toLowerCase().trim();
+            const rows = document.querySelectorAll('#scenarioTable tbody tr');
+            let visibleCount = 0;
+
+            rows.forEach(r => {{
+                const cat = r.getAttribute('data-category');
+                const st = r.getAttribute('data-status');
+                const text = r.innerText.toLowerCase();
+
+                // Check Tab match
+                const matchTab = (currentTab === 'all') || (cat === currentTab);
+
+                // Check Status match
+                const matchStatus = (currentStatusFilter === 'all') || (st === currentStatusFilter);
+
+                // Check Search text match
+                const matchSearch = (q === '') || text.includes(q);
+
+                const show = matchTab && matchStatus && matchSearch;
+                r.style.display = show ? '' : 'none';
+                if (show) visibleCount++;
+            }});
+
+            const countEl = document.getElementById('visibleScenarioCount');
+            if (countEl) countEl.textContent = visibleCount;
+
+            const emptyState = document.getElementById('emptyTableState');
+            if (emptyState) {{
+                emptyState.style.display = (visibleCount === 0) ? 'block' : 'none';
+            }}
+        }}
+
+        // Lightbox Functions
+        function openLightbox(src, title) {{
             currentImgSrc = src;
             const modal = document.getElementById("lightboxModal");
             const img = document.getElementById("lightboxImg");
@@ -707,54 +1104,45 @@ class InfoTechReporter:
             titleEl.textContent = title || "Screenshot Proof";
             modal.classList.add("active");
             document.body.style.overflow = "hidden";
-        }
+        }}
 
-        function closeLightbox() {
+        function closeLightbox() {{
             const modal = document.getElementById("lightboxModal");
             modal.classList.remove("active");
             document.body.style.overflow = "auto";
             document.getElementById("lightboxImg").src = "";
-        }
+        }}
 
-        function handleLightboxClick(event) {
-            if (event.target.id === "lightboxModal") {
+        function handleLightboxClick(event) {{
+            if (event.target.id === "lightboxModal") {{
                 closeLightbox();
-            }
-        }
+            }}
+        }}
 
-        function openInNewTab() {
+        function openInNewTab() {{
             if (!currentImgSrc) return;
-            try {
+            try {{
                 const w = window.open("");
-                if (w) {
+                if (w) {{
                     w.document.open();
-                    w.document.write('<!DOCTYPE html><html><head><title>Full Resolution Screenshot Proof</title><style>body{margin:0;background:#090d16;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:24px;box-sizing:border-box;}img{max-width:100%;height:auto;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,0.85);}</style></head><body><img src="' + currentImgSrc + '" alt="Full Screenshot"></body></html>');
+                    w.document.write('<!DOCTYPE html><html><head><title>Full Resolution Screenshot Proof</title><style>body{{margin:0;background:#090d16;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:24px;box-sizing:border-box;}}img{{max-width:100%;height:auto;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,0.85);}}</style></head><body><img src="' + currentImgSrc + '" alt="Full Screenshot"></body></html>');
                     w.document.close();
-                }
-            } catch(e) {
+                }}
+            }} catch(e) {{
                 console.error("Popup error:", e);
-            }
-        }
+            }}
+        }}
 
-        function filterScenarios() {
-            const q = (document.getElementById("scenarioSearch").value || "").toLowerCase().trim();
-            const rows = document.querySelectorAll("#scenarioTable tbody tr");
-            let count = 0;
-            rows.forEach(r => {
-                const text = r.innerText.toLowerCase();
-                const show = q === "" || text.includes(q);
-                r.style.display = show ? "" : "none";
-                if (show) count++;
-            });
-            const counter = document.getElementById("visibleScenarioCount");
-            if (counter) counter.textContent = count;
-        }
-
-        document.addEventListener("keydown", function(e) {
-            if (e.key === "Escape") {
+        document.addEventListener("keydown", function(e) {{
+            if (e.key === "Escape") {{
                 closeLightbox();
-            }
-        });
+            }}
+        }});
+
+        // Initialize with 'all' tab selected
+        window.addEventListener('DOMContentLoaded', () => {{
+            selectTab('all');
+        }});
     </script>
 </body>
 </html>"""
@@ -762,5 +1150,5 @@ class InfoTechReporter:
         with open(report_path, "w", encoding="utf-8") as f:
             f.write(html)
 
-        print(f"[InfoTechReporter] Optimized executive HTML report generated: {report_path}")
+        print(f"[InfoTechReporter] Optimized executive tabbed HTML report generated: {report_path}")
         return report_path

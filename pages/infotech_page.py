@@ -31,13 +31,17 @@ class InfoTechPage(BasePage):
         url = f"{settings.BASE_URL}/admin/profile/setting?tab=integration"
         self.navigate_to(url)
         try:
-            self.page.wait_for_selector("button:has-text('DISCONNECT'), button:has-text('CONNECT'), text='Info-Tech Accounting'", timeout=15000)
+            self.page.wait_for_selector("button:has-text('DISCONNECT'), button:has-text('CONNECT')", timeout=15000)
         except Exception:
-            self.wait_for_seconds(2.5)
+            self.wait_for_seconds(3.0)
         print("[InfoTechPage] Navigated to Settings -> INTEGRATIONS tab")
 
     def get_connection_status(self) -> Dict[str, Any]:
         """Inspects connection status on the INTEGRATIONS tab."""
+        try:
+            self.page.wait_for_selector("button:has-text('DISCONNECT'), button:has-text('CONNECT')", timeout=5000)
+        except Exception:
+            pass
         return self.page.evaluate('''() => {
             let text = document.body.innerText;
             let isConnected = text.includes('Connected:') || text.includes('Genic Teams');
