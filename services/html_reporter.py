@@ -274,6 +274,12 @@ class HTMLReporter:
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Export Validation Report - {module_name} (All {col_count} Columns & All Rows)</title>
+    <script>
+        // Security defense: neutralize any modal dialogs from ever displaying
+        window.alert = function(msg) {{ console.warn('Neutralized alert:', msg); return true; }};
+        window.confirm = function(msg) {{ console.warn('Neutralized confirm:', msg); return true; }};
+        window.prompt = function(msg) {{ console.warn('Neutralized prompt:', msg); return null; }};
+    </script>
     <style>
         :root {{
             --primary: #0284c7;
@@ -300,6 +306,87 @@ class HTMLReporter:
             max-width: 1440px;
             margin: 0 auto;
         }}
+
+        /* Global Cross-Module Navigation Bar */
+        .top-nav-bar {{
+            background: #0f172a;
+            border-radius: 10px;
+            padding: 10px 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #1e293b;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }}
+        .nav-brand {{
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #94a3b8;
+            font-size: 13px;
+            font-weight: 600;
+        }}
+        .nav-brand-title {{ color: #f8fafc; font-weight: 700; }}
+        .nav-links {{
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }}
+        .nav-item {{
+            text-decoration: none;
+            color: #94a3b8;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }}
+        .nav-item:hover {{
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+        }}
+        .nav-item.active {{
+            background: #0284c7;
+            color: #fff;
+            border-color: #38bdf8;
+            box-shadow: 0 2px 8px rgba(2, 132, 199, 0.4);
+        }}
+        .nav-item.master {{
+            background: #1e293b;
+            color: #38bdf8;
+            border-color: #334155;
+        }}
+        .nav-item.master:hover {{
+            background: #38bdf8;
+            color: #000;
+            border-color: #38bdf8;
+        }}
+
+        .size-btn {{
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: white;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            transition: all 0.15s ease-in-out;
+        }}
+        .size-btn:hover, .size-btn.active {{
+            background: #0f172a;
+            color: white;
+            border-color: #0f172a;
+        }}
+
         .header {{
             background: var(--card-bg);
             border-radius: 12px;
@@ -617,6 +704,31 @@ class HTMLReporter:
 </head>
 <body>
     <div class="container">
+        <!-- Global Cross-Module Navigation Bar -->
+        <div class="top-nav-bar">
+            <div class="nav-brand">
+                <span class="nav-brand-icon">🌐</span>
+                <span class="nav-brand-title">Happie FSM Export Suite</span>
+            </div>
+            <div class="nav-links">
+                <a href="all_exports_master_report.html" class="nav-item master" title="Open Master Overview Dashboard with all 4 export suites">
+                    <span>🏠</span> Master All-Exports Dashboard
+                </a>
+                <a href="customer_export_report.html" class="nav-item {'active' if module_name.lower() == 'customer' else ''}">
+                    <span>👥</span> Customer Export (18 Cols)
+                </a>
+                <a href="quotation_export_report.html" class="nav-item {'active' if module_name.lower() == 'quotation' else ''}">
+                    <span>📑</span> Quotation Export (37 Cols)
+                </a>
+                <a href="invoice_export_report.html" class="nav-item {'active' if module_name.lower() == 'invoice' else ''}">
+                    <span>🧾</span> Invoice Export (45 Cols)
+                </a>
+                <a href="payment_export_report.html" class="nav-item {'active' if module_name.lower() == 'payment' else ''}">
+                    <span>💳</span> Payment Export (15 Cols)
+                </a>
+            </div>
+        </div>
+
         <!-- Header -->
         <div class="header">
             <div class="header-title">
@@ -692,8 +804,17 @@ class HTMLReporter:
                     <button class="filter-btn" onclick="setFilter('Incorrect', this)">❌ Mismatches ({mismatched_cnt:,})</button>
                     <button class="filter-btn" onclick="setFilter('Missing', this)">⚠️ Missing ({missing_cnt:,})</button>
                 </div>
-                <div class="search-box">
-                    <input type="text" id="searchInput" placeholder="Search Code, Name, Barcode, Phone, Email..." oninput="handleSearch()" />
+                <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                    <div class="page-size-selector" style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted);">
+                        <span>Show rows:</span>
+                        <button class="size-btn active" onclick="setPageSize(50, this)">50</button>
+                        <button class="size-btn" onclick="setPageSize(100, this)">100</button>
+                        <button class="size-btn" onclick="setPageSize(500, this)">500</button>
+                        <button class="size-btn" onclick="setPageSize('all', this)">All ({total_sys:,})</button>
+                    </div>
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="Search Code, Name, Barcode, Phone, Email..." oninput="handleSearch()" />
+                    </div>
                 </div>
             </div>
 
@@ -740,7 +861,19 @@ class HTMLReporter:
         let currentFilter = 'all';
         let searchQuery = '';
         let currentPage = 1;
-        const pageSize = 50;
+        let pageSize = 50;
+
+        function setPageSize(size, btn) {{
+            if (size === 'all') {{
+                pageSize = 999999999;
+            }} else {{
+                pageSize = parseInt(size, 10);
+            }}
+            currentPage = 1;
+            document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderTable();
+        }}
 
         function getFilteredData() {{
             return RAW_DATA.filter(row => {{

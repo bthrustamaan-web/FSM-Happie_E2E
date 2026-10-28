@@ -126,6 +126,11 @@ def main():
         default="",
         help="Only run tests matching the given substring expression"
     )
+    parser.add_argument(
+        "--open", "-o",
+        action="store_true",
+        help="Automatically open the Master All-Exports HTML report in your default browser"
+    )
     args = parser.parse_args()
 
     if args.list:
@@ -176,13 +181,27 @@ def main():
     exit_code = pytest.main(pytest_args)
     duration = time.time() - start_time
 
+    # Generate Consolidated Master All-Exports Report
+    master_report_path = None
+    try:
+        from services.master_export_reporter import generate_master_export_dashboard
+        master_report_path = generate_master_export_dashboard()
+    except Exception as e:
+        print(f"⚠️ Notice: Could not generate master export report: {e}")
+
     print("\n" + "=" * 84)
     if exit_code == 0:
         print(f"✅ ALL EXPORT TESTS COMPLETED SUCCESSFULLY IN {duration:.2f}s!")
     else:
         print(f"⚠️ EXPORT TEST SUITE FINISHED (Exit code: {exit_code}) in {duration:.2f}s")
 
-    print("\n📊 Generated Executive Visual Reports in 'reports/':")
+    if master_report_path and master_report_path.exists():
+        print("=" * 84)
+        print(" 🌟 MASTER ALL-EXPORTS CONSOLIDATED REPORT (ALL 4 SUITES IN 1 DASHBOARD):")
+        print(f" 👉 {master_report_path.resolve().as_uri()}")
+        print("=" * 84)
+
+    print("\n📊 Individual Module Reports in 'reports/':")
     for k in selected_keys:
         rep = EXPORT_MODULES[k]["report"]
         rep_path = PROJECT_ROOT / rep
@@ -190,6 +209,12 @@ def main():
         print(f"   - {rep:<36} [{status_marker}]")
 
     print("=" * 84)
+
+    if args.open and master_report_path and master_report_path.exists():
+        import webbrowser
+        print(f"🚀 Opening Master All-Exports Dashboard in browser...")
+        webbrowser.open(master_report_path.resolve().as_uri())
+
     sys.exit(exit_code)
 
 
