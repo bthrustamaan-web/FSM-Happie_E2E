@@ -427,6 +427,17 @@ class CustomerAssetCRUDPage(BasePage):
         """
         self.navigate_edit(asset_id)
 
+        # Wait for Vue component and get_Equipment() to finish hydrating asset data
+        try:
+            self.page.wait_for_function('''() => {
+                let el = document.querySelector('input[placeholder="Name"]');
+                let root = el?.closest('.v-input')?.__vue__;
+                while (root && root.$options.name !== 'customer-create') root = root.$parent;
+                return root && root.formLoading === false && root.asset && root.asset.name !== null;
+            }''', timeout=25000)
+        except Exception as e:
+            print(f"[CustomerAssetCRUDPage] Hydration wait note: {e}")
+
         new_name = update_data.get("name")
         new_serial = update_data.get("serial_no")
 

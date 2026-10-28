@@ -79,6 +79,12 @@ class InfoTechReporter:
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        // Security defense: neutralize any modal dialogs from ever displaying
+        window.alert = function(msg) {{ console.warn('Neutralized alert:', msg); return true; }};
+        window.confirm = function(msg) {{ console.warn('Neutralized confirm:', msg); return true; }};
+        window.prompt = function(msg) {{ console.warn('Neutralized prompt:', msg); return null; }};
+    </script>
     <title>Happie FSM ↔ Info-Tech Accounting Master QA Report</title>
     <style>
         :root {{

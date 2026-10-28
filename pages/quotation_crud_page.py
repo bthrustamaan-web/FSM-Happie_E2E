@@ -196,10 +196,14 @@ class QuotationCRUDPage(BasePage):
                 self.wait_for_seconds(2.0)
 
         # Select the filtered product checkbox (nth(1) skips header select-all checkbox)
-        cbs = p_dialog.locator("input[type='checkbox']")
-        cbs.first.wait_for(state="attached", timeout=15000)
-        target_cb = cbs.nth(1) if cbs.count() > 1 else cbs.first
-        target_cb.click(force=True)
+        cb_box = p_dialog.locator(".v-input--checkbox").nth(1)
+        if cb_box.count() > 0:
+            cb_box.click()
+        else:
+            cbs = p_dialog.locator("input[type='checkbox']")
+            cbs.first.wait_for(state="attached", timeout=15000)
+            target_cb = cbs.nth(1) if cbs.count() > 1 else cbs.first
+            target_cb.click(force=True)
         self.wait_for_seconds(1.0)
 
         # Ensure dialog SAVE is clicked and dialog closes
@@ -214,6 +218,17 @@ class QuotationCRUDPage(BasePage):
             except Exception:
                 pass
         self.wait_for_seconds(1.5)
+
+        # Set line item Selling/Unit Cost so quotation has a positive total amount ($240.00)
+        cost_inp = self.page.locator("input[placeholder='Selling/Unit Cost']").first
+        if cost_inp.count() > 0 and cost_inp.is_visible():
+            cost_inp.click()
+            self.page.keyboard.press("Control+A")
+            self.page.keyboard.press("Backspace")
+            self.page.keyboard.type("240", delay=50)
+            self.page.keyboard.press("Tab")
+            self.wait_for_seconds(1.0)
+            print("[QuotationCRUDPage] Set Line Item Selling/Unit Cost: $240.00")
 
         self.take_screenshot("quotation_create_form_filled")
 
