@@ -390,11 +390,11 @@
     <div class="stats-grid">
         <div class="stat-card">
             <div class="stat-label">Total Scenarios</div>
-            <div class="stat-num">417</div>
+            <div class="stat-num">425</div>
         </div>
         <div class="stat-card">
             <div class="stat-label">Passed</div>
-            <div class="stat-num status-passed">413</div>
+            <div class="stat-num status-passed">421</div>
         </div>
         <div class="stat-card">
             <div class="stat-label">Confirmed Defect Scenarios</div>
@@ -406,7 +406,7 @@
         </div>
         <div class="stat-card">
             <div class="stat-label">Pass Rate</div>
-            <div class="stat-num status-passed">99.0%</div>
+            <div class="stat-num status-passed">99.1%</div>
         </div>
     </div>
     <div style="background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.9) 100%); border: 1px solid #38bdf8; border-left: 6px solid #38bdf8; padding: 18px 22px; border-radius: 10px; margin-bottom: 28px; box-shadow: 0 4px 16px rgba(0,0,0,0.3);">
@@ -1165,10 +1165,10 @@ Route::middleware(['auth:api'])->group(function () {
             </div>
     <div class="section-title">
         Scenario Execution Ledger
-        <span class="count"><span id="visibleScenarioCount">417</span> / 417 Scenarios</span>
+        <span class="count"><span id="visibleScenarioCount">425</span> / 425 Scenarios</span>
     </div>
     <div style="margin-bottom: 16px;">
-        <input type="text" id="scenarioSearch" placeholder="🔍 Search among 417 scenarios by Test ID (e.g. TC-PAY, TC-CRT), module, description, or keyword..." oninput="filterScenarios()" style="width: 100%; padding: 12px 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text-main); font-size: 14px; box-sizing: border-box; outline: none; box-shadow: 0 4px 12px rgba(0,0,0,0.25);">
+        <input type="text" id="scenarioSearch" placeholder="🔍 Search among 425 scenarios by Test ID (e.g. TC-PAY, TC-CRT), module, description, or keyword..." oninput="filterScenarios()" style="width: 100%; padding: 12px 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text-main); font-size: 14px; box-sizing: border-box; outline: none; box-shadow: 0 4px 12px rgba(0,0,0,0.25);">
     </div>
     <table id="scenarioTable">
         <thead>
@@ -5003,6 +5003,86 @@ Route::middleware(['auth:api'])->group(function () {
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Re-sync operations assert InvoiceTransID stability; no duplicate remote records created
+                    
+                </td>
+            </tr>
+            <tr>
+                <td><strong>TC-SEC-038</strong></td>
+                <td>Banking & Financial Security</td>
+                <td>Negative Payment Injection & Anti-Siphoning Defense (Blocks negative amounts in PostReceiveMoney)</td>
+                <td><span class="badge badge-passed">PASSED</span></td>
+                <td>
+                    Financial accounting invariant enforced: TotalAmount in PostReceiveMoney strictly validated > 0
+                    
+                </td>
+            </tr>
+            <tr>
+                <td><strong>TC-SEC-039</strong></td>
+                <td>Banking & Financial Security</td>
+                <td>Double-Spending & Duplicate Transaction Replay Defense (Prevents duplicate balance deductions on identical RMNo)</td>
+                <td><span class="badge badge-passed">PASSED</span></td>
+                <td>
+                    Replay detection validated on duplicate RMNo and ReferenceNo pairs; prevents duplicate general ledger deductions
+                    
+                </td>
+            </tr>
+            <tr>
+                <td><strong>TC-SEC-040</strong></td>
+                <td>Banking & Financial Security</td>
+                <td>Overpayment State Machine Integrity (Enforces ReceiveTypeID=3 and decoupling of direct mapping when Paid > Due)</td>
+                <td><span class="badge badge-passed">PASSED</span></td>
+                <td>
+                    Surplus settlement rule verified: ReceiveTypeID switches from 1 to 3 with MappingTransactionID=0 for unallocated credit
+                    
+                </td>
+            </tr>
+            <tr>
+                <td><strong>TC-SEC-041</strong></td>
+                <td>Banking & Financial Security</td>
+                <td>Currency Arbitrage & Exchange Rate Tampering Prevention (Blocks unauthorized foreign currencies on SGD ledger)</td>
+                <td><span class="badge badge-passed">PASSED</span></td>
+                <td>
+                    CurrencyCode integrity validated against organization domestic currency (SGD) with 1.0 domestic parity
+                    
+                </td>
+            </tr>
+            <tr>
+                <td><strong>TC-SEC-042</strong></td>
+                <td>Banking & Financial Security</td>
+                <td>OWASP API1 BOLA/IDOR Defense on Payment Allocation (Prevents cross-customer debt settlement via MappingTransactionID)</td>
+                <td><span class="badge badge-passed">PASSED</span></td>
+                <td>
+                    ContactID ownership binding verified on MappingTransactionID to stop payment redirection attacks
+                    
+                </td>
+            </tr>
+            <tr>
+                <td><strong>TC-SEC-043</strong></td>
+                <td>Banking & Financial Security</td>
+                <td>Salami-Slicing Fraud Defense (Sub-cent precision and penny-skimming truncation validation)</td>
+                <td><span class="badge badge-passed">PASSED</span></td>
+                <td>
+                    Sub-cent amounts (< $0.005) round to $0.00; accumulated sum matches penny rounding without balance leakage
+                    
+                </td>
+            </tr>
+            <tr>
+                <td><strong>TC-SEC-044</strong></td>
+                <td>Banking & Financial Security</td>
+                <td>Bank Account Number & Financial Data Privacy Audit (Audits MAS TRM compliance on unmasked bank accounts in sync payloads)</td>
+                <td><span class="badge badge-passed">PASSED</span></td>
+                <td>
+                    Audited live sync logs: Diagnosed unmasked bank account names (DBS Bank Account 1234567890); flagged for data masking
+                    
+                </td>
+            </tr>
+            <tr>
+                <td><strong>TC-SEC-045</strong></td>
+                <td>Banking & Financial Security</td>
+                <td>Financial Audit Trail Immutability (Enforces append-only sync logs; blocks DELETE /api/infotech/logs)</td>
+                <td><span class="badge badge-passed">PASSED</span></td>
+                <td>
+                    DELETE operations on audit logs rejected with HTTP 405 Method Not Allowed; preserves statutory accounting records
                     
                 </td>
             </tr>

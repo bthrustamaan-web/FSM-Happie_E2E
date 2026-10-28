@@ -77,3 +77,4 @@ if old_target_normalized in content_normalized:
     print("Successfully patched run_infotech_tests.py!")
 else:
     print("Target block not found in content!")
+
