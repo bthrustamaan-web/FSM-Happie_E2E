@@ -20,3 +20,4 @@ if target in code:
     print("Successfully added TC-SEC-038 through TC-SEC-045 to run_infotech_tests.py!")
 else:
     print("Target string not found in run_infotech_tests.py")
+

@@ -73,3 +73,4 @@ Route::group(['middleware' => ['auth:api']], function () {
 
 if __name__ == "__main__":
     execute_step1()
+

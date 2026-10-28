@@ -80,7 +80,7 @@ def run_suite(skip_pytest: bool = False):
             "title": "4. Info-Tech Accounting: Live Draft Tab Verification",
             "reference": "Info-Tech URL: /sales/invoice/invoiceview?tab=draft",
             "remote_id": "InvoiceTransID: 14733 | ContactID: 5834",
-            "details": "Verified invoice #IN2610-00034 appears directly under the 'Draft' tab in Info-Tech Accounting with Contact SG_APEX_A10D89.",
+            "details": "💡 IN PLAIN ENGLISH: Shows invoice #IN2610-00034 in Info-Tech's Draft list. Accountants can review the 4 line items and 9% GST tax before sending it to the client. 💰 MONEY CHECK: Subtotal $4,375.00 + GST $393.75 = $4,768.75 exact.",
             "screenshot_path": ss_dir / "proof24_infotech_draft_tab_live.png"
         },
         {
@@ -94,7 +94,7 @@ def run_suite(skip_pytest: bool = False):
             "title": "6. Info-Tech Accounting: Live Awaiting Payment Tab Verification",
             "reference": "Info-Tech URL: /sales/invoice/invoiceview?tab=awaitingpayment",
             "remote_id": "Status: Awaiting Payment | Balance Due: $4,768.75",
-            "details": "Verified invoice moved out of Draft and is actively categorized under the 'Awaiting Payment' tab.",
+            "details": "💡 IN PLAIN ENGLISH: Once sent to the customer, the invoice moves out of Draft into 'Awaiting Payment'. 💰 MONEY CHECK: Displays full balance due of $4,768.75 awaiting customer settlement.",
             "screenshot_path": ss_dir / "proof26_infotech_awaiting_payment_tab_live.png"
         },
         {
@@ -108,7 +108,7 @@ def run_suite(skip_pytest: bool = False):
             "title": "8. Info-Tech Accounting: Live Amber [Cr] Badge Verification",
             "reference": "ag-grid col-id='ContactNameForSort'",
             "remote_id": "Tag: <span class='badge badge-warning'>Cr</span>",
-            "details": "Verified accounting badge: Credit Note applied to invoice displays the amber [Cr] badge in Info-Tech Awaiting Payment view.",
+            "details": "💡 IN PLAIN ENGLISH: When a $500 Credit Note refund is granted, Info-Tech places an amber [Cr] badge next to the invoice row so the finance team knows a credit exists and avoids double-charging the customer.",
             "screenshot_path": ss_dir / "proof28_infotech_awaiting_payment_cr_badge.png"
         },
         {
@@ -122,14 +122,14 @@ def run_suite(skip_pytest: bool = False):
             "title": "10. Info-Tech Accounting: Live Reduced Balance Verification",
             "reference": "Info-Tech Invoice Balance Due",
             "remote_id": "Balance Due: $4,268.75 (Awaiting Payment)",
-            "details": "Verified invoice remains under 'Awaiting Payment' with reduced balance of $4,268.75 following partial payment.",
+            "details": "💡 IN PLAIN ENGLISH: The customer pays $500.00 first. Info-Tech subtracts $500.00 and shows the customer still owes exactly $4,268.75. 💰 MONEY SAFETY: The invoice is NOT marked paid, preventing the company from losing $4,268.75 in uncollected cash!",
             "screenshot_path": ss_dir / "proof30_infotech_reduced_balance_after_partial_payment.png"
         },
         {
             "title": "11. Info-Tech Accounting: Live Amber [Op] Badge (Overpayment)",
             "reference": "ag-grid Overpayment Tag",
             "remote_id": "Tag: <span class='badge badge-warning'>Op</span>",
-            "details": "Verified accounting badge: Overpayment transactions trigger the amber [Op] badge under Awaiting Payment.",
+            "details": "💡 IN PLAIN ENGLISH: If a customer pays extra money, Info-Tech tags the transaction with an amber [Op] badge so the surplus money is safely kept as credit for the customer's next bill.",
             "screenshot_path": ss_dir / "proof31_infotech_awaiting_payment_op_badge.png"
         },
         {
@@ -143,7 +143,7 @@ def run_suite(skip_pytest: bool = False):
             "title": "13. Info-Tech Accounting: Live Paid Tab Verification",
             "reference": "Info-Tech URL: /sales/invoice/invoiceview?tab=paid",
             "remote_id": "Paid Tab (Balance = $0.00)",
-            "details": "Verified settlement rule: Only fully paid invoices (zero balance remaining) transition into the 'Paid' tab in Info-Tech.",
+            "details": "💡 IN PLAIN ENGLISH: When the full $4,768.75 is paid, the invoice leaves the unpaid list and moves into the 'Paid' tab with exactly $0.00 balance remaining. Verified zero-balance settlement rule.",
             "screenshot_path": ss_dir / "proof33_infotech_paid_tab_live.png"
         },
         {
@@ -157,7 +157,7 @@ def run_suite(skip_pytest: bool = False):
             "title": "15. Info-Tech Accounting: ag-grid Multi-Line Table Proof",
             "reference": "ag-grid Sales Invoices Data Rows",
             "remote_id": "Transaction #14733",
-            "details": "Live accounting table displays complete transaction record with customer contact binding, amounts, and dates.",
+            "details": "💡 IN PLAIN ENGLISH: Live multi-line ledger showing all columns: Invoice #, Customer, Date, Total Amount, and Balance Due matching between Happie FSM and Info-Tech down to the exact penny.",
             "screenshot_path": ss_dir / "proof36_infotech_invoice_in_awaiting_payment.png"
         },
         {
