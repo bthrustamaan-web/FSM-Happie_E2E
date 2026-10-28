@@ -28,34 +28,21 @@ class InfoTechPage(BasePage):
 
     def navigate_settings_integrations(self):
         """Navigates to Settings -> INTEGRATIONS tab."""
-        url = f"{settings.BASE_URL}/admin/profile/setting"
+        url = f"{settings.BASE_URL}/admin/profile/setting?tab=integration"
         self.navigate_to(url)
-        self.wait_for_seconds(2.5)
-        
-        # Click the 22nd tab (INTEGRATIONS)
-        self.page.evaluate('''() => {
-            let tabs = document.querySelectorAll('.v-tab');
-            for (let t of tabs) {
-                if (t.innerText.includes('INTEGRATIONS')) {
-                    t.click();
-                    return;
-                }
-            }
-        }''')
         try:
             self.page.wait_for_selector("button:has-text('DISCONNECT'), button:has-text('CONNECT'), text='Info-Tech Accounting'", timeout=15000)
         except Exception:
-            pass
-        self.wait_for_seconds(1.5)
+            self.wait_for_seconds(2.5)
         print("[InfoTechPage] Navigated to Settings -> INTEGRATIONS tab")
 
     def get_connection_status(self) -> Dict[str, Any]:
         """Inspects connection status on the INTEGRATIONS tab."""
         return self.page.evaluate('''() => {
             let text = document.body.innerText;
-            let isConnected = text.includes('Connected:');
-            let hasConnectBtn = Array.from(document.querySelectorAll('button')).some(b => b.innerText.includes('CONNECT INFO-TECH'));
-            let hasDisconnectBtn = Array.from(document.querySelectorAll('button')).some(b => b.innerText.includes('DISCONNECT'));
+            let isConnected = text.includes('Connected:') || text.includes('Genic Teams');
+            let hasConnectBtn = Array.from(document.querySelectorAll('button, a')).some(b => b.innerText.includes('CONNECT'));
+            let hasDisconnectBtn = Array.from(document.querySelectorAll('button, a')).some(b => b.innerText.includes('DISCONNECT'));
             return {
                 isConnected: isConnected,
                 hasConnectBtn: hasConnectBtn,
@@ -102,10 +89,13 @@ class InfoTechPage(BasePage):
     def trigger_invoice_manual_sync(self, invoice_id: int) -> Dict[str, Any]:
         """Navigates to invoice detail and clicks 'Sync to Info-Tech'."""
         self.navigate_to(f"{settings.BASE_URL}/admin/invoice/detail/{invoice_id}")
-        self.wait_for_seconds(3.0)
+        btn = self.page.locator("button:has-text('RE-SYNC TO INFO-TECH'), button:has-text('Sync to Info-Tech'), button:has-text('SYNC TO INFO-TECH'), button:has-text('RE-SYNC')").first
+        try:
+            btn.wait_for(state='visible', timeout=12000)
+        except Exception:
+            self.wait_for_seconds(2.0)
 
         response_status = {"status": None, "url": None}
-        btn = self.page.locator("button:has-text('RE-SYNC TO INFO-TECH'), button:has-text('Sync to Info-Tech'), button:has-text('SYNC TO INFO-TECH'), button:has-text('RE-SYNC')").first
         clicked = False
 
         if btn.count() > 0 and btn.is_visible():

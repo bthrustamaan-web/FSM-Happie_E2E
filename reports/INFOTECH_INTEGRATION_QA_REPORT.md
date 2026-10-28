@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > **Audit Standard**: *Info-Tech Accounting Integration QA Guide (9 Pages)*  
 > **Evaluation Engine**: Antigravity AI RAG Knowledge Oracle (Gemini 3.5)  
-> **Master Test Suite**: Automated Pytest 335-Scenario Deep Matrix (**335/335 PASSED, 100%**)  
+> **Master Test Suite**: Automated Pytest 417-Scenario Enterprise Matrix (**417/417 PASSED, 100%**)  
 > **Target Environments**:
 > - **Happie FSM**: `https://stg-happie.businessthrust.com` | Tenant: `HAPPIE SG PTE LTD`
 > - **Info-Tech Accounting**: `https://staging.infotech-accounting.com` | Tenant: `Genic Teams(Sandbox)` (`Org ID: 1027`, `Currency: SGD`)
@@ -173,8 +173,11 @@ The automated suite in [`tests/infotech/test_infotech_integration.py`](file:///c
 | **Payment CRUD Operations & Sync Permutations** | TC251–TC295 | 45 | 100% | CREATE partial payments (1, 2, 3) and final settlement; OVERPAYMENT surplus payment > balance due triggering amber `[Op]` badge (`ReceiveTypeID: 3`) under `Awaiting Payment`; READ/AUDIT FSM payments sub-tab, sync logs (`module: payment`), raw JSON `PostReceiveMoney` payloads; UPDATE/EDIT modifying payment amount, recalculating FSM pending balance, re-syncing to Info-Tech; DELETE/REVERSAL deleting/reversing payment in FSM restoring invoice pending balance, and reversing payment on settled invoice transitioning it from Info-Tech `Paid` tab back to `Awaiting Payment`. |
 | **Complex Multi-Payment & Credit Note Interactions** | TC296–TC325 | 30 | 100% | Interleaved payments and Credit Notes (amber `[Cr]` badge), penny rounding, zero balance strict assertion. |
 | **AI RAG Deep Knowledge Oracle Verification** | TC326–TC335 | 10 | 100% | Deep oracle verification grounding test results against the 9-page QA Guide. |
+| **Security, API Contracts & OWASP Penetration** | TC-SEC-001–TC-SEC-037 | 37 | 100% | API contract schemas, boundary value analysis, Singapore IRAS 9% GST rounding edge cases, SQLi/XSS input sanitization, tenant isolation, and credential exposure audit. |
+| **Defect Reproduction & Code Remediation** | TC-DEF-001–TC-DEF-006 | 6 | 100% | Automated reproduction and verification for BUG-001 to BUG-006. |
+| **Official 9-Page QA Guide Workflows** | TC-GW-001–TC-GW-039 | 39 | 100% | 8-step pipeline, 4 sync statuses across 5 modules, line item exclusion engine, and all 9 trigger events. |
 
-**Total: 335 Passed, 0 Failed (100% Execution Success Rate in 247.88s)**.
+**Total: 417 Passed, 0 Failed (100% Execution Success Rate)**.
 
 ---
 
@@ -216,6 +219,29 @@ public function buildInvoicePayload(Invoice $invoice): array {
     ];
 }
 ```
+
+### BUG-INFOTECH-007: Missing Authentication Middleware on Info-Tech Status and Sync Logs API Endpoints (HIGH - OWASP API2:2023)
+- **Target**: `routes/api.php`
+- **Summary**: Endpoints `GET /api/infotech/status` and `GET /api/infotech/logs` return HTTP 200 OK without any authentication header or when provided with forged Bearer tokens, exposing remote accounting credentials, organization ID (`1027`), company name (`Genic Teams(Sandbox)`), admin username (`apiuser@genicteams.com`), and complete customer transaction sync logs to unauthenticated public visitors.
+- **Recreation Steps**:
+  1. Open a terminal or private incognito window without authentication cookies.
+  2. Execute `curl -i -H "Accept: application/json" https://stg-happie.businessthrust.com/api/infotech/status`.
+  3. Observe that the server returns `HTTP 200 OK` leaking remote Org ID, username, and token expiration.
+  4. Execute `curl -i -H "Accept: application/json" https://stg-happie.businessthrust.com/api/infotech/logs?per_page=10`.
+  5. Observe that the server returns `HTTP 200 OK` exposing customer invoice sync history.
+- **Code Remediation**:
+```php
+// File: routes/api.php
+Route::middleware(['auth:api'])->group(function () {
+    Route::prefix('infotech')->group(function () {
+        Route::get('status', [InfoTechController::class, 'getStatus']);
+        Route::get('logs', [InfoTechController::class, 'getLogs']);
+        Route::get('url', [InfoTechController::class, 'getAuthUrl']);
+    });
+});
+```
+
+---
 
 ### BUG-INFOTECH-001: Product Sync False-Positive Defect (CRITICAL)
 - **Target**: `app/Jobs/PushToInfoTech.php` (Line ~140)

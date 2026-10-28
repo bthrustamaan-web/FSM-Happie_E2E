@@ -20,14 +20,19 @@ class BasePage:
         """
         self.page = page
 
-    def navigate_to(self, url: str, wait_until: str = "domcontentloaded"):
+    def navigate_to(self, url: str, wait_until: str = "commit"):
         """
-        Navigate to a specific URL. Defaults to 'domcontentloaded' to avoid long polling network hangs.
+        Navigate to a specific URL. Defaults to 'commit' to avoid long polling network hangs,
+        followed by a resilient wait for DOM content.
         :param url: Complete URL string to navigate to.
-        :param wait_until: 'domcontentloaded', 'load', or 'networkidle'.
+        :param wait_until: 'commit', 'domcontentloaded', 'load', or 'networkidle'.
         """
         print(f"[Nav] Navigating to: {url}")
-        self.page.goto(url, wait_until=wait_until, timeout=settings.DEFAULT_TIMEOUT_MS)
+        self.page.goto(url, wait_until="commit", timeout=settings.DEFAULT_TIMEOUT_MS)
+        try:
+            self.page.wait_for_load_state("domcontentloaded", timeout=12000)
+        except Exception:
+            pass
 
     def take_screenshot(self, name: str) -> Path:
         """
