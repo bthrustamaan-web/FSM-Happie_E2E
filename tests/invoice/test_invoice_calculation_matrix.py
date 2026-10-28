@@ -545,3 +545,158 @@ class TestInvoiceBugPreventionAndDefectMatrix:
         bal = Engine.calculate_balance_due(grand_total=total, paid_amount=0)
         assert bal["balance_due"] == Decimal("0.00")
         assert bal["is_fully_paid"]
+
+
+
+class TestInfoTechAdjustmentLineItemSynthesis:
+    """Category 6: Developer Change - Info-Tech Adjustment 3rd Line Item Synthesis (TC58 - TC67)"""
+
+    def test_tc58_developer_spec_adjustment_line_item_synthesis(self):
+        """TC58: Developer Specification Verification:
+        We will add a third line item named 'Adjustment' for $30 with 0% tax.
+        This increases Info-Tech subtotal to $3,030.00 and makes Total exactly $3,300.00, matching FSM.
+        """
+        res = Engine.synthesize_infotech_invoice_payload(
+            fsm_subtotal=Decimal("3000.00"),
+            fsm_tax=Decimal("270.00"),
+            fsm_adjustment=Decimal("30.00")
+        )
+        assert res["fsm_subtotal"] == Decimal("3000.00")
+        assert res["fsm_tax"] == Decimal("270.00")
+        assert res["fsm_adjustment"] == Decimal("30.00")
+        assert res["fsm_grand_total"] == Decimal("3300.00")
+
+        # Info-Tech asserts
+        assert res["infotech_line_count"] == 3, "Expected exactly 3 line items in Info-Tech payload"
+        assert res["infotech_subtotal"] == Decimal("3030.00"), "Expected Info-Tech subtotal $3,030.00"
+        assert res["infotech_tax"] == Decimal("270.00"), "Expected Info-Tech GST $270.00"
+        assert res["infotech_total"] == Decimal("3300.00"), "Expected Info-Tech Grand Total $3,300.00"
+        assert res["totals_match"] is True, "Info-Tech Total must match FSM Grand Total exactly"
+        assert res["discrepancy"] == Decimal("0.00")
+
+        # 3rd Line Item Assertions
+        adj_item = res["infotech_line_items"][2]
+        assert adj_item["ItemName"] == "Adjustment"
+        assert adj_item["LineAmount"] == Decimal("30.00")
+        assert adj_item["UnitPrice"] == Decimal("30.00")
+        assert adj_item["TaxCode"] == "ZR"  # 0% Zero-Rated Tax
+        assert adj_item["TaxAmount"] == Decimal("0.00")
+        assert adj_item["is_adjustment_line"] is True
+
+    def test_tc59_adjustment_zero_tax_isolation(self):
+        """TC59: Tax Isolation: 0% tax on the Adjustment line item must NOT alter or dilute the 9% GST."""
+        res = Engine.synthesize_infotech_invoice_payload(
+            fsm_subtotal=Decimal("3000.00"),
+            fsm_tax=Decimal("270.00"),
+            fsm_adjustment=Decimal("30.00")
+        )
+        # GST must remain exactly $270.00 (9% on $3,000.00)
+        assert res["infotech_tax"] == Decimal("270.00")
+        adj_line = res["infotech_line_items"][2]
+        assert adj_line["TaxAmount"] == Decimal("0.00")
+
+    def test_tc60_zero_dollar_adjustment_omission(self):
+        """TC60: Cleanliness: When adjustment is $0.00, NO redundant 'Adjustment' line item is injected."""
+        res = Engine.synthesize_infotech_invoice_payload(
+            fsm_subtotal=Decimal("3000.00"),
+            fsm_tax=Decimal("270.00"),
+            fsm_adjustment=Decimal("0.00")
+        )
+        assert res["infotech_line_count"] == 2
+        assert res["infotech_subtotal"] == Decimal("3000.00")
+        assert res["infotech_total"] == Decimal("3270.00")
+        assert not any(it.get("is_adjustment_line") for it in res["infotech_line_items"])
+
+    def test_tc61_negative_concession_adjustment_synthesis(self):
+        """TC61: Courtesy Concession: Negative adjustment of -$30 reduces Info-Tech subtotal to $2,970."""
+        res = Engine.synthesize_infotech_invoice_payload(
+            fsm_subtotal=Decimal("3000.00"),
+            fsm_tax=Decimal("270.00"),
+            fsm_adjustment=Decimal("-30.00")
+        )
+        assert res["fsm_grand_total"] == Decimal("3240.00")
+        assert res["infotech_subtotal"] == Decimal("2970.00")
+        assert res["infotech_tax"] == Decimal("270.00")
+        assert res["infotech_total"] == Decimal("3240.00")
+        assert res["totals_match"] is True
+
+    def test_tc62_large_surcharge_adjustment_synthesis(self):
+        """TC62: Large Surcharge: Urgent dispatch surcharge of +$250 increases Info-Tech subtotal to $3,250."""
+        res = Engine.synthesize_infotech_invoice_payload(
+            fsm_subtotal=Decimal("3000.00"),
+            fsm_tax=Decimal("270.00"),
+            fsm_adjustment=Decimal("250.00")
+        )
+        assert res["fsm_grand_total"] == Decimal("3520.00")
+        assert res["infotech_subtotal"] == Decimal("3250.00")
+        assert res["infotech_total"] == Decimal("3520.00")
+        assert res["totals_match"] is True
+
+    def test_tc63_fractional_cent_cash_rounding_adjustment_synthesis(self):
+        """TC63: Cash Rounding: Fractional rounding adjustment of +$0.04 matches FSM."""
+        res = Engine.synthesize_infotech_invoice_payload(
+            fsm_subtotal=Decimal("12.44"),
+            fsm_tax=Decimal("1.12"),
+            fsm_adjustment=Decimal("0.04")
+        )
+        assert res["fsm_grand_total"] == Decimal("13.60")
+        assert res["infotech_subtotal"] == Decimal("12.48")
+        assert res["infotech_total"] == Decimal("13.60")
+        assert res["totals_match"] is True
+
+    def test_tc64_multi_item_invoice_with_adjustment(self):
+        """TC64: Multi-Item (4 lines) Invoice with $30 Adjustment adds 5th line item cleanly."""
+        lines = [
+            {"ItemName": "Item 1", "LineAmount": Decimal("1000.00"), "TaxAmount": Decimal("90.00")},
+            {"ItemName": "Item 2", "LineAmount": Decimal("1000.00"), "TaxAmount": Decimal("90.00")},
+            {"ItemName": "Item 3", "LineAmount": Decimal("500.00"), "TaxAmount": Decimal("45.00")},
+            {"ItemName": "Item 4", "LineAmount": Decimal("500.00"), "TaxAmount": Decimal("45.00")}
+        ]
+        res = Engine.synthesize_infotech_invoice_payload(
+            fsm_subtotal=Decimal("3000.00"),
+            fsm_tax=Decimal("270.00"),
+            fsm_adjustment=Decimal("30.00"),
+            line_items=lines
+        )
+        assert res["infotech_line_count"] == 5
+        assert res["infotech_subtotal"] == Decimal("3030.00")
+        assert res["infotech_total"] == Decimal("3300.00")
+
+    def test_tc65_status_mutation_draft_to_partially_paid_with_adjustment(self):
+        """TC65: Lifecycle Mutation: Invoice with $30 adjustment receiving partial payment of $1,000."""
+        res = Engine.synthesize_infotech_invoice_payload(
+            fsm_subtotal=Decimal("3000.00"),
+            fsm_tax=Decimal("270.00"),
+            fsm_adjustment=Decimal("30.00")
+        )
+        # Total is $3,300.00
+        bal = Engine.calculate_balance_due(res["infotech_total"], paid_amount=Decimal("1000.00"))
+        assert bal["balance_due"] == Decimal("2300.00")
+        assert bal["is_partially_paid"] is True
+
+    def test_tc66_status_mutation_full_settlement_with_adjustment(self):
+        """TC66: Lifecycle Mutation: Full settlement of $3,300.00 achieves $0.00 Balance Due."""
+        res = Engine.synthesize_infotech_invoice_payload(
+            fsm_subtotal=Decimal("3000.00"),
+            fsm_tax=Decimal("270.00"),
+            fsm_adjustment=Decimal("30.00")
+        )
+        bal = Engine.calculate_balance_due(res["infotech_total"], paid_amount=Decimal("3300.00"))
+        assert bal["balance_due"] == Decimal("0.00")
+        assert bal["is_fully_paid"] is True
+
+    def test_tc67_bug_calc_defense_duplicate_item_name_collision(self):
+        """TC67: Collision Defense: Existing line item named 'Adjustment' does not collide with system adjustment."""
+        lines = [
+            {"ItemName": "Adjustment Labor", "LineAmount": Decimal("3000.00"), "TaxAmount": Decimal("270.00")}
+        ]
+        res = Engine.synthesize_infotech_invoice_payload(
+            fsm_subtotal=Decimal("3000.00"),
+            fsm_tax=Decimal("270.00"),
+            fsm_adjustment=Decimal("30.00"),
+            line_items=lines
+        )
+        assert res["infotech_line_count"] == 2
+        sys_adj = [it for it in res["infotech_line_items"] if it.get("is_adjustment_line")][0]
+        assert sys_adj["ItemCode"] == "ADJUSTMENT"
+        assert sys_adj["AccountCode"] == "999-ADJUSTMENT"

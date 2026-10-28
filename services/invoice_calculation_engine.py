@@ -295,3 +295,78 @@ class InvoiceCalculationEngine:
             **financial_state,
             "status": new_status
         }
+
+    @classmethod
+    def synthesize_infotech_invoice_payload(
+        cls,
+        fsm_subtotal: Any,
+        fsm_tax: Any,
+        fsm_adjustment: Any = 0,
+        line_items: Optional[List[Dict[str, Any]]] = None,
+        invoice_no: str = "IN-SYNTHETIC"
+    ) -> Dict[str, Any]:
+        """
+        Developer Architectural Solution:
+        FSM has header-level Adjustment ($30 with 0% tax).
+        Info-Tech lacks header adjustment and derives totals strictly from LineItems.
+        We synthesize a 3rd line item named 'Adjustment' for $30 with 0% tax.
+        This increases the Info-Tech subtotal to (Subtotal + Adjustment = $3,030.00)
+        and makes the Info-Tech Total exactly ($3,300.00), perfectly matching FSM.
+        """
+        sub = to_decimal(fsm_subtotal)
+        tx = to_decimal(fsm_tax)
+        adj = to_decimal(fsm_adjustment)
+
+        fsm_grand_total = round_currency(sub + tx + adj)
+
+        # Clone or initialize lines
+        if line_items:
+            lines = [dict(it) for it in line_items]
+        else:
+            half_sub = round_currency(sub / Decimal("2.00"))
+            other_half = round_currency(sub - half_sub)
+            half_tx = round_currency(tx / Decimal("2.00"))
+            other_tx = round_currency(tx - half_tx)
+            lines = [
+                {"ItemCode": "PRD-LINE-1", "ItemName": "Commercial Equipment", "Quantity": Decimal("1.00"), "UnitPrice": half_sub, "LineAmount": half_sub, "TaxCode": "SR", "TaxAmount": half_tx},
+                {"ItemCode": "SRV-LINE-2", "ItemName": "Technical Engineering Service", "Quantity": Decimal("1.00"), "UnitPrice": other_half, "LineAmount": other_half, "TaxCode": "SR", "TaxAmount": other_tx}
+            ]
+
+        infotech_lines = [dict(it) for it in lines]
+
+        # Developer change: Inject 'Adjustment' line item if adjustment != 0
+        if adj != Decimal("0.00"):
+            adj_line = {
+                "ItemCode": "ADJUSTMENT",
+                "ItemName": "Adjustment",
+                "Description": "Adjustment",
+                "Quantity": Decimal("1.00"),
+                "UnitPrice": adj,
+                "LineAmount": adj,
+                "TaxCode": "ZR",  # 0% Zero-Rated Tax
+                "TaxAmount": Decimal("0.00"),
+                "AccountCode": "999-ADJUSTMENT",
+                "is_adjustment_line": True
+            }
+            infotech_lines.append(adj_line)
+
+        # Calculate Info-Tech totals from line items
+        infotech_subtotal = round_currency(sum(to_decimal(it.get("LineAmount", 0)) for it in infotech_lines))
+        infotech_tax = round_currency(sum(to_decimal(it.get("TaxAmount", 0)) for it in infotech_lines))
+        infotech_total = round_currency(infotech_subtotal + infotech_tax)
+
+        return {
+            "invoice_no": invoice_no,
+            "fsm_subtotal": sub,
+            "fsm_tax": tx,
+            "fsm_adjustment": adj,
+            "fsm_grand_total": fsm_grand_total,
+            "infotech_line_items": infotech_lines,
+            "infotech_line_count": len(infotech_lines),
+            "infotech_subtotal": infotech_subtotal,
+            "infotech_tax": infotech_tax,
+            "infotech_total": infotech_total,
+            "totals_match": (infotech_total == fsm_grand_total),
+            "discrepancy": round_currency(infotech_total - fsm_grand_total)
+        }
+

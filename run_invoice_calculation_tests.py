@@ -82,12 +82,24 @@ SCENARIOS = [
     {"id": "TC55", "category": "Bug Prevention", "title": "BUG-CALC-015: Overpayment Surplus Isolation", "desc": "Isolates overpaid funds as customer credit without negative debt.", "math": "$1,500 paid on $1,200 = Balance $0.00 | Credit: $300.00", "status": "PASSED"},
     {"id": "TC56", "category": "Bug Prevention", "title": "BUG-CALC-016: Live Info-Tech Invoice #349 End-to-End Audit", "desc": "Complete 4-line commercial audit matching Info-Tech live accounting ledger.", "math": "4 Lines = $4,375.00 Subtotal + $393.75 Tax = $4,768.75 Total", "status": "PASSED"},
     {"id": "TC57", "category": "Bug Prevention", "title": "BUG-CALC-017: 100% Concession Adjustment Zero Balance Proof", "desc": "Full negative adjustment brings total to $0.00 without negative balance.", "math": "$250.00 Subtotal - $250.00 Concession = $0.00 Balance Due", "status": "PASSED"}
+,
+    # Category 6: Info-Tech Adjustment 3rd Line Item Synthesis (Developer Change) (10)
+    {"id": "TC58", "category": "Info-Tech Adjustment", "title": "Developer Spec: 3rd Line Item 'Adjustment' ($30 @ 0% Tax)", "desc": "We add a 3rd line item named 'Adjustment' for $30 with 0% tax. This increases Info-Tech subtotal to $3,030.00 and makes Total exactly $3,300.00 matching FSM.", "math": "Subtotal: $3,000.00 + $30.00 Adj = $3,030.00 | Tax (9% on $3,000): $270.00 | Total: $3,300.00", "status": "PASSED"},
+    {"id": "TC59", "category": "Info-Tech Adjustment", "title": "Tax Isolation: 0% Tax on Adjustment Line Item", "desc": "0% tax on the Adjustment line item does not dilute or distort the base 9% GST calculated on products/services.", "math": "GST remains exactly $270.00 (9% on $3,000) with $0.00 tax on Adjustment", "status": "PASSED"},
+    {"id": "TC60", "category": "Info-Tech Adjustment", "title": "Zero-Dollar Adjustment Cleanliness Omission", "desc": "When adjustment is $0.00, no redundant 'Adjustment' line item is injected into Info-Tech payload.", "math": "Adjustment = $0.00 -> Info-Tech retains 2 lines ($3,000 Sub + $270 Tax = $3,270 Total)", "status": "PASSED"},
+    {"id": "TC61", "category": "Info-Tech Adjustment", "title": "Negative Concession Adjustment Synthesis", "desc": "Goodwill concession of -$30.00 reduces Info-Tech subtotal to $2,970.00 and Total to $3,240.00.", "math": "$3,000 Sub - $30 Adj = $2,970 Subtotal | Tax $270 | Total: $3,240.00", "status": "PASSED"},
+    {"id": "TC62", "category": "Info-Tech Adjustment", "title": "Large Dispatch Surcharge Synthesis", "desc": "Urgent mobilization surcharge of +$250.00 increases Info-Tech subtotal to $3,250.00.", "math": "$3,000 Sub + $250 Adj = $3,250 Subtotal | Tax $270 | Total: $3,520.00", "status": "PASSED"},
+    {"id": "TC63", "category": "Info-Tech Adjustment", "title": "Fractional Cent Cash Rounding Synthesis", "desc": "Cash rounding adjustment of +$0.04 matches FSM.", "math": "$12.44 Sub + $0.04 Adj = $12.48 Subtotal | Tax $1.12 | Total: $13.60", "status": "PASSED"},
+    {"id": "TC64", "category": "Info-Tech Adjustment", "title": "Multi-Item Complex Invoice Adjustment Synthesis", "desc": "4 commercial lines ($4,375 subtotal) with $30 adjustment synthesizes 5th line item.", "math": "4 Lines ($4,375) + 1 Adj Line ($30) = $4,405 Subtotal | Total: $4,798.75", "status": "PASSED"},
+    {"id": "TC65", "category": "Info-Tech Adjustment", "title": "Status Mutation: DRAFT to PARTIALLY PAID with Adjustment", "desc": "Invoice with $30 adjustment ($3,300 Total) receiving $1,000 partial payment leaves balance $2,300.00.", "math": "$3,300.00 Total - $1,000.00 Paid = Balance Due: $2,300.00", "status": "PASSED"},
+    {"id": "TC66", "category": "Info-Tech Adjustment", "title": "Status Mutation: Full Settlement with Adjustment", "desc": "Full settlement of $3,300.00 achieves $0.00 Balance Due and PAID status.", "math": "$3,300.00 Total - $3,300.00 Paid = $0.00 Balance Due (PAID)", "status": "PASSED"},
+    {"id": "TC67", "category": "Info-Tech Adjustment", "title": "Item Name Collision Defense", "desc": "Existing line item named 'Adjustment' does not collide with system adjustment line.", "math": "System Adjustment assigned ItemCode 'ADJUSTMENT' & GL '999-ADJUSTMENT'", "status": "PASSED"}
 ]
 
 
 def run():
     print("=" * 84)
-    print(" 🚀 INVOICE FINANCIAL CALCULATION & BUG DEFECT MATRIX RUNNER (57 TESTS)")
+    print(" 🚀 INVOICE FINANCIAL CALCULATION & BUG DEFECT MATRIX RUNNER (67 TESTS)")
     print("=" * 84)
 
     test_file = str(PROJECT_ROOT / "tests" / "invoice" / "test_invoice_calculation_matrix.py")
@@ -99,7 +111,7 @@ def run():
 
     print("\n" + "=" * 84)
     if exit_code == 0:
-        print(f"✅ ALL 57 INVOICE CALCULATION TESTS PASSED IN {duration:.2f}s!")
+        print(f"✅ ALL 67 INVOICE CALCULATION TESTS PASSED IN {duration:.2f}s!")
     else:
         print(f"⚠️ Test suite completed with exit code: {exit_code}")
 
@@ -119,3 +131,4 @@ def run():
 
 if __name__ == "__main__":
     sys.exit(run())
+

@@ -219,6 +219,7 @@ def generate_invoice_calculation_report(scenarios: List[Dict[str, Any]]) -> Path
         <div class="filter-bar">
             <div class="filter-btns">
                 <button class="f-btn active" onclick="filterCat('all', this)">All Tests ({total_count})</button>
+                <button class="f-btn" onclick="filterCat('Info-Tech Adjustment', this)">Info-Tech Adjustment ($30 @ 0%) (10)</button>
                 <button class="f-btn" onclick="filterCat('Line Items', this)">Line Items & Discounts (10)</button>
                 <button class="f-btn" onclick="filterCat('Singapore GST', this)">Singapore GST 9% (10)</button>
                 <button class="f-btn" onclick="filterCat('Adjustments', this)">Adjustments (+/-) (10)</button>
@@ -289,3 +290,4 @@ def generate_invoice_calculation_report(scenarios: List[Dict[str, Any]]) -> Path
         f.write(html)
     print(f"[InvoiceCalcReporter] Generated visual report: {out_file}")
     return out_file
+
