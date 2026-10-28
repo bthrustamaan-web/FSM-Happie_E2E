@@ -924,8 +924,9 @@ Route::middleware(['auth:api'])->group(function () {
     print("=" * 80)
     
     import shutil
-    latest_path = REPORTS_DIR / "infotech_master_report_latest.html"
+    latest_path = REPORTS_DIR / "infotech_report.html"
     shutil.copy(report_path, latest_path)
+    shutil.copy(report_path, REPORTS_DIR / "infotech_master_report_latest.html")
     brain_latest = Path("C:/Users/BT-Amaan/.gemini/antigravity/brain/65186212-4426-4425-834a-c6c644311743") / "infotech_master_report_latest.html"
     try:
         shutil.copy(report_path, brain_latest)
@@ -939,6 +940,6 @@ if __name__ == "__main__":
     rep = run_suite(skip_pytest=skip)
     if "--open" in sys.argv:
         import webbrowser
-        latest_file = REPORTS_DIR / "infotech_master_report_latest.html"
+        latest_file = REPORTS_DIR / "infotech_report.html"
         print(f"\n🚀 Opening Info-Tech Master Report in browser...")
         webbrowser.open(latest_file.resolve().as_uri())
