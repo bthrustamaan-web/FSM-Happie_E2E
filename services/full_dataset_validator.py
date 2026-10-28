@@ -187,14 +187,18 @@ class FullDatasetValidator:
         df = pd.read_excel(excel_path)
         print(f"[FullValidator] Total rows in Excel: {len(df)}, columns: {len(df.columns)}")
 
-        # Build fast lookup indexes by 'New Customer Code' and 'Customer Display Name'
+        # Build fast lookup indexes by 'Customer #' (barcode), 'New Customer Code', and 'Customer Display Name'
+        excel_by_barcode = {}
         excel_by_code = {}
         excel_by_name = {}
 
         for _, row in df.iterrows():
+            barcode = str(row.get("Customer #", "")).strip()
             code = str(row.get("New Customer Code", "")).strip()
             name = str(row.get("Customer Display Name", "")).strip().lower()
 
+            if barcode and barcode != "nan":
+                excel_by_barcode[barcode] = row
             if code and code != "nan":
                 excel_by_code[code] = row
             if name and name != "nan":
@@ -219,8 +223,10 @@ class FullDatasetValidator:
             def_person = sys_rec.get("default_person") or {}
             sing_prop = sys_rec.get("single_property") or {}
 
-            # Map all 16 system fields to match the Excel column headers
+            # Map all system fields to match the Excel column headers
             sys_mapped = {
+                "Status": status_text,
+                "Customer #": sys_barcode,
                 "Type": "Company" if str(sys_rec.get("company_type", "")).lower() == "company" else "Individual",
                 "Customer Display Name": display_name,
                 "Customer Company Name": company_name,
@@ -239,9 +245,11 @@ class FullDatasetValidator:
                 "Total Visit": str(sys_rec.get("visit_count", 0))
             }
 
-            # Lookup in Excel: primary key customer_code, secondary display_name
+            # Lookup in Excel: primary key Customer # (barcode), secondary customer_code, tertiary display_name
             ex_row = None
-            if sys_code and sys_code in excel_by_code:
+            if sys_barcode and sys_barcode in excel_by_barcode:
+                ex_row = excel_by_barcode[sys_barcode]
+            elif sys_code and sys_code in excel_by_code:
                 ex_row = excel_by_code[sys_code]
             elif display_name and display_name.lower() in excel_by_name:
                 ex_row = excel_by_name[display_name.lower()]
