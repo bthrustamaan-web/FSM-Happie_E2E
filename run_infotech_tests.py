@@ -936,4 +936,9 @@ Route::middleware(['auth:api'])->group(function () {
 
 if __name__ == "__main__":
     skip = "--report-only" in sys.argv
-    run_suite(skip_pytest=skip)
+    rep = run_suite(skip_pytest=skip)
+    if "--open" in sys.argv:
+        import webbrowser
+        latest_file = REPORTS_DIR / "infotech_master_report_latest.html"
+        print(f"\n🚀 Opening Info-Tech Master Report in browser...")
+        webbrowser.open(latest_file.resolve().as_uri())
