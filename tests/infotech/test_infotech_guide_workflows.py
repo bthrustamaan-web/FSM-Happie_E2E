@@ -242,3 +242,4 @@ class TestInfoTechGuideWorkflows:
         assert failure_state["sync_status"] == 2
         assert failure_state["badge_color"] == "Red"
         assert failure_state["resync_enabled"] is True
+

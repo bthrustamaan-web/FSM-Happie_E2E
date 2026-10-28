@@ -18,7 +18,7 @@ from services.infotech_reporter import InfoTechReporter
 from services.infotech_rag_evaluator import InfotechRAGEvaluator
 from config.settings import REPORTS_DIR
 
-def run_suite():
+def run_suite(skip_pytest: bool = False):
     print("=" * 80)
     print("Happie FSM ↔ Info-Tech Accounting Master Integration Runner (335 Scenarios)")
     print("=" * 80)
@@ -33,17 +33,18 @@ def run_suite():
         "tests/infotech/test_infotech_defect_reproduction.py",
         "tests/infotech/test_infotech_guide_workflows.py"
     ]
-    print(f"\n[Runner] Executing 417-Scenario Enterprise Master Suite across {len(test_paths)} test suites...\n")
-    
-    args = [
-        "-v",
-        "-s",
-        *test_paths,
-        "--tb=short"
-    ]
-    
-    exit_code = pytest.main(args)
-    print(f"\n[Runner] Pytest execution finished with exit code: {exit_code}")
+    if not skip_pytest:
+        print(f"\n[Runner] Executing 417-Scenario Enterprise Master Suite across {len(test_paths)} test suites...\n")
+        args = [
+            "-v",
+            "-s",
+            *test_paths,
+            "--tb=short"
+        ]
+        exit_code = pytest.main(args)
+        print(f"\n[Runner] Pytest execution finished with exit code: {exit_code}")
+    else:
+        print("\n[Runner] Skipping pytest execution (--report-only mode)...")
     
     # 2. Initialize RAG Evaluator for knowledge grounding
     evaluator = InfotechRAGEvaluator()
@@ -926,4 +927,5 @@ Route::middleware(['auth:api'])->group(function () {
     return report_path
 
 if __name__ == "__main__":
-    run_suite()
+    skip = "--report-only" in sys.argv
+    run_suite(skip_pytest=skip)
