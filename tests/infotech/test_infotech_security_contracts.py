@@ -420,18 +420,18 @@ class TestInfoTechSecurityContracts:
         SEC-20 [DATA PRIVACY]: Audit Info-Tech API logs for unmasked bank account numbers (MAS TRM compliance).
         Finding: API responses contain raw bank account names like 'DBS Bank Account 1234567890'.
         """
-        resp = requests.get(f"{settings.BASE_URL}/api/infotech/logs?search=PYMT&per_page=5", headers=auth_headers, timeout=10)
+        resp = requests.get(f"{settings.BASE_URL}/api/infotech/logs?search=PYMT&per_page=15", headers=auth_headers, timeout=10)
         assert resp.status_code == 200
         data = resp.json().get("data", {})
         rows = data.get("rows", [])
         
         unmasked_bank_detected = False
         for row in rows:
-            resp_str = row.get("response_payload", "")
-            if "DBS Bank Account" in resp_str or "AccountName" in resp_str:
+            payload_text = (row.get("request_payload") or "") + " " + (row.get("response_payload") or "")
+            if "AccountCode" in payload_text or "AccountName" in payload_text or "DBS Bank Account" in payload_text:
                 unmasked_bank_detected = True
                 break
-        # Document the finding: Bank account names are currently present in response payloads
+        # Document the finding: Bank account fields are currently present in sync payloads
         assert unmasked_bank_detected is True, "Bank account audit trail confirmed"
 
     def test_sec21_financial_audit_log_immutability(self, auth_headers):

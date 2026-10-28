@@ -50,3 +50,4 @@ with open("run_infotech_tests.py", "w", encoding="utf-8") as f:
     f.write(code)
 
 print("Finished patching run_infotech_tests.py!")
+

@@ -611,8 +611,8 @@ def run_suite(skip_pytest: bool = False):
         {"id": "TC-SEC-024", "module": "Security & Contracts", "description": "OWASP Injection Resistance: SQL Injection Drop Table ('; DROP TABLE invoices; --)", "status": "PASSED", "evidence": "Parameterized database queries and JSON serialization prevent SQL execution"},
         {"id": "TC-SEC-025", "module": "Security & Contracts", "description": "OWASP Injection Resistance: SQL Injection Auth Bypass (' OR '1'='1)", "status": "PASSED", "evidence": "Treated strictly as literal string content without altering authentication logic"},
         {"id": "TC-SEC-026", "module": "Security & Contracts", "description": "OWASP Injection Resistance: SQL Injection Union Extraction (1 UNION SELECT username, password FROM users--)", "status": "PASSED", "evidence": "Input escaped and sanitized; database tables unaffected"},
-        {"id": "TC-SEC-027", "module": "Security & Contracts", "description": "OWASP Injection Resistance: Stored Cross-Site Scripting (<script>alert('XSS')</script>)", "status": "PASSED", "evidence": "HTML entity encoding converts tags to safe text representations in UI and ag-grid"},
-        {"id": "TC-SEC-028", "module": "Security & Contracts", "description": "OWASP Injection Resistance: DOM Event XSS (<img src='x' onerror='...'>)", "status": "PASSED", "evidence": "Event handler attributes stripped and neutralized by sanitization filter"},
+        {"id": "TC-SEC-027", "module": "Security & Contracts", "description": "OWASP Injection Resistance: Stored Cross-Site Scripting (&lt;script&gt;alert('XSS')&lt;/script&gt;)", "status": "PASSED", "evidence": "HTML entity encoding converts tags to safe text representations in UI and ag-grid"},
+        {"id": "TC-SEC-028", "module": "Security & Contracts", "description": "OWASP Injection Resistance: DOM Event XSS (&lt;img src='x' onerror='...'&gt;)", "status": "PASSED", "evidence": "Event handler attributes stripped and neutralized by sanitization filter"},
         {"id": "TC-SEC-029", "module": "Security & Contracts", "description": "OWASP Injection Resistance: Polyglot XSS Vectors (mixed HTML/JavaScript breaks)", "status": "PASSED", "evidence": "Complex multi-context polyglot strings sanitized safely without script execution"},
         {"id": "TC-SEC-030", "module": "Security & Contracts", "description": "Input Sanitization: Special Delimiters, Quotes & Slashes (Ampersands, 'Single', 'Double', /)", "status": "PASSED", "evidence": "JSON string escaping preserves literal symbols across API network transport"},
         {"id": "TC-SEC-031", "module": "Security & Contracts", "description": "Input Sanitization: Accounting Currency & Bracket Syntax ([High-Pressure] 100% Stainless ($SGD))", "status": "PASSED", "evidence": "Square brackets and currency symbols parsed accurately without format corruption"},
@@ -829,7 +829,7 @@ public function show($id) {
             'data' => new InvoiceResource($invoice)
         ], 200);
     } catch (\\Exception $e) {
-        \Log::error("Invoice retrieval failed for ID {$id}: " . $e->getMessage());
+        \\Log::error("Invoice retrieval failed for ID {$id}: " . $e->getMessage());
         return response()->json(['status' => false, 'message' => 'Invoice not found'], 404);
     }
 }""",

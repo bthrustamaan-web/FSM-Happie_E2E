@@ -5,6 +5,7 @@ import json
 import time
 import io
 import base64
+from html import escape as html_escape
 from pathlib import Path
 from PIL import Image
 from config.settings import REPORTS_DIR
@@ -132,7 +133,7 @@ def build_security_html_report():
         {"id": "SEC-09a", "cat": "OWASP Injection", "name": "SQL Injection: Drop Table Vector", "threat": "Data Destruction", "status": "PASSED", "severity": "CRITICAL", "details": "Payload '; DROP TABLE invoices; -- escaped and treated as literal text in parameterized queries."},
         {"id": "SEC-09b", "cat": "OWASP Injection", "name": "SQL Injection: Auth Bypass Vector", "threat": "Authentication Bypass", "status": "PASSED", "severity": "CRITICAL", "details": "Payload ' OR '1'='1 treated as literal string; database authentication unaffected."},
         {"id": "SEC-09c", "cat": "OWASP Injection", "name": "SQL Injection: Union Extraction Vector", "threat": "Data Exfiltration", "status": "PASSED", "severity": "CRITICAL", "details": "Payload 1 UNION SELECT username, password FROM users-- escaped; no unauthorized rows returned."},
-        {"id": "SEC-09d", "cat": "OWASP Injection", "name": "Stored XSS: Script Tag Vector", "threat": "Client Script Execution", "status": "PASSED", "severity": "HIGH", "details": "Payload <script>alert('XSS')</script> HTML entity encoded to &lt;script&gt;."},
+        {"id": "SEC-09d", "cat": "OWASP Injection", "name": "Stored XSS: Script Tag Vector", "threat": "Client Script Execution", "status": "PASSED", "severity": "HIGH", "details": "Payload <script>alert('XSS')</script> neutralized and safely encoded to text."},
         {"id": "SEC-09e", "cat": "OWASP Injection", "name": "DOM Event XSS: Image OnError Vector", "threat": "Session Hijacking", "status": "PASSED", "severity": "HIGH", "details": "Payload <img src='x' onerror='...'> stripped and neutralized by sanitization filter."},
         {"id": "SEC-09f", "cat": "OWASP Injection", "name": "Polyglot XSS Injection Vector", "threat": "Multi-Context Execution", "status": "PASSED", "severity": "HIGH", "details": "Complex polyglot string containing mixed HTML/JS/CSS escapes sanitized without execution."},
         {"id": "SEC-09g", "cat": "OWASP Injection", "name": "Special Delimiters & Quotes Handling", "threat": "JSON Deserialization Crash", "status": "PASSED", "severity": "MEDIUM", "details": "Ampersands, slashes, single and double quotes preserved accurately across API network transport."},
@@ -620,31 +621,38 @@ def build_security_html_report():
 
     for idx, w in enumerate(visual_walkthroughs):
         escaped_title = w["title"].replace("'", "\\'").replace('"', '&quot;')
+        simple_summary = html_escape(str(w['simple_summary']))
+        money_risk = html_escape(str(w['money_risk']))
+        what_was_tested = html_escape(str(w['what_was_tested']))
+        ss_caption = html_escape(str(w['ss_caption']))
+        w_title = html_escape(str(w['title']))
+        w_badge = html_escape(str(w['badge']))
+        w_badge_col = html_escape(str(w['badge_color']))
         html += f"""
             <div class="walkthrough-card">
                 <div class="card-top">
-                    <span class="card-badge {w['badge_color']}">{w['badge']}</span>
-                    <div class="card-title">{w['title']}</div>
+                    <span class="card-badge {w_badge_col}">{w_badge}</span>
+                    <div class="card-title">{w_title}</div>
                     
                     <div class="card-box">
                         <strong style="color: #38bdf8; display: block; margin-bottom: 2px;">💡 In Plain English (What Happened):</strong>
-                        {w['simple_summary']}
+                        {simple_summary}
                     </div>
 
                     <div class="risk-box">
                         <strong style="display: block; margin-bottom: 2px;">💰 Real Money Risk:</strong>
-                        {w['money_risk']}
+                        {money_risk}
                     </div>
 
                     <div style="font-size: 12.5px; color: #94a3b8; line-height: 1.5; margin-bottom: 8px;">
-                        <strong style="color: #f1f5f9;">🔍 Test Verification:</strong> {w['what_was_tested']}
+                        <strong style="color: #f1f5f9;">🔍 Test Verification:</strong> {what_was_tested}
                     </div>
                 </div>
 
                 <div class="ss-thumbnail-box" onclick="openLightbox('{w['b64']}', '{escaped_title}')">
-                    <img src="{w['b64']}" alt="{w['title']}">
+                    <img src="{w['b64']}" alt="{w_title}">
                     <div class="ss-caption">
-                        <span>{w['ss_caption']}</span>
+                        <span>{ss_caption}</span>
                         <span class="zoom-hint">🔍 Click to Zoom</span>
                     </div>
                 </div>
@@ -688,7 +696,7 @@ Route::middleware(['auth:api'])->prefix('infotech')->group(function () &#123;<br
             </div>
             <div class="finding-code">
 // File: app/Services/InfoTech/PaymentSyncHandler.php<br>
-$sanitizedResponse = preg_replace('/(DBS Bank Account )(\d&#123;6&#125;)(\d&#123;4&#125;)/', '$1******$3', $rawResponse);<br>
+$sanitizedResponse = preg_replace('/(DBS Bank Account )(\\d&#123;6&#125;)(\\d&#123;4&#125;)/', '$1******$3', $rawResponse);<br>
 $this->logSync('payment', 'push', $paymentBarcode, $remoteId, $status, $reason, $payload, $sanitizedResponse);
             </div>
         </div>
@@ -729,17 +737,24 @@ $this->logSync('payment', 'push', $paymentBarcode, $remoteId, $status, $reason, 
     for t in security_tests:
         sev_class = t["severity"].lower()
         stat_class = "pass" if t["status"] == "PASSED" else "diag"
+        t_id = html_escape(str(t['id']))
+        t_cat = html_escape(str(t['cat']))
+        t_name = html_escape(str(t['name']))
+        t_details = html_escape(str(t['details']))
+        t_threat = html_escape(str(t['threat']))
+        t_sev = html_escape(str(t['severity']))
+        t_stat = html_escape(str(t['status']))
         html += f"""
-                    <tr data-cat="{t['cat']}">
-                        <td class="code-id">{t['id']}</td>
-                        <td style="color: #94a3b8; font-weight: 500;">{t['cat']}</td>
+                    <tr data-cat="{t_cat}">
+                        <td class="code-id">{t_id}</td>
+                        <td style="color: #94a3b8; font-weight: 500;">{t_cat}</td>
                         <td>
-                            <strong style="color: #f1f5f9; display: block; margin-bottom: 2px;">{t['name']}</strong>
-                            <span style="font-size: 12px; color: #94a3b8;">{t['details']}</span>
+                            <strong style="color: #f1f5f9; display: block; margin-bottom: 2px;">{t_name}</strong>
+                            <span style="font-size: 12px; color: #94a3b8;">{t_details}</span>
                         </td>
-                        <td style="font-family: var(--font-mono); font-size: 12px; color: #cbd5e1;">{t['threat']}</td>
-                        <td><span class="badge-sev {sev_class}">{t['severity']}</span></td>
-                        <td style="text-align: center;"><span class="badge-status {stat_class}">{t['status']}</span></td>
+                        <td style="font-family: var(--font-mono); font-size: 12px; color: #cbd5e1;">{t_threat}</td>
+                        <td><span class="badge-sev {sev_class}">{t_sev}</span></td>
+                        <td style="text-align: center;"><span class="badge-status {stat_class}">{t_stat}</span></td>
                     </tr>
         """
         

@@ -1184,7 +1184,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-INT-001</strong></td>
                 <td>Gateway</td>
-                <td>GET /api/infotech/status returns active configuration & company name</td>
+                <td>GET /api/infotech/status returns active configuration &amp; company name</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     HTTP 200, connected: true, org: Genic Teams(Sandbox)
@@ -1194,7 +1194,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-INT-002</strong></td>
                 <td>Settings</td>
-                <td>Settings -> INTEGRATIONS (?tab=integration) displays Info-Tech Card & Disconnect state</td>
+                <td>Settings -&gt; INTEGRATIONS (?tab=integration) displays Info-Tech Card &amp; Disconnect state</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Card rendered, organization connected, DISCONNECT button active
@@ -1413,7 +1413,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Section 3.A: Header line items excluded from Info-Tech payload</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Line items of type 'header' filtered out before pushing to Info-Tech
+                    Line items of type &#x27;header&#x27; filtered out before pushing to Info-Tech
                     
                 </td>
             </tr>
@@ -1423,7 +1423,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Section 3.A: Customer Asset items excluded from Info-Tech payload</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Line items of type 'customer_asset' filtered out before pushing to Info-Tech
+                    Line items of type &#x27;customer_asset&#x27; filtered out before pushing to Info-Tech
                     
                 </td>
             </tr>
@@ -1433,7 +1433,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Section 3.A: Other miscellaneous items excluded from Info-Tech payload</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Line items of type 'other' filtered out before pushing to Info-Tech
+                    Line items of type &#x27;other&#x27; filtered out before pushing to Info-Tech
                     
                 </td>
             </tr>
@@ -1443,14 +1443,14 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Section 3.A: Excluded items display badge in FSM UI</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified badge '3 Item(s) Excluded' displayed in line items overview
+                    Verified badge &#x27;3 Item(s) Excluded&#x27; displayed in line items overview
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-ITM-005</strong></td>
                 <td>Item Exclusion</td>
-                <td>Section 3.A: All-items excluded invoice flagged 'Sync Failed (Skipped)'</td>
+                <td>Section 3.A: All-items excluded invoice flagged &#x27;Sync Failed (Skipped)&#x27;</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Invoices without valid commercial items are skipped with clear business justification
@@ -1635,7 +1635,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Credit Note Reference links directly to parent invoice barcode</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Reference: 'IN2610-00034' verified in Credit Note sync payload
+                    Reference: &#x27;IN2610-00034&#x27; verified in Credit Note sync payload
                     
                 </td>
             </tr>
@@ -1672,7 +1672,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Overpayment transaction sets ReceiveTypeID=3 in Info-Tech</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    ReceiveType: 'Overpayment' and ReceiveTypeID: 3 asserted in sync log response
+                    ReceiveType: &#x27;Overpayment&#x27; and ReceiveTypeID: 3 asserted in sync log response
                     
                 </td>
             </tr>
@@ -1689,7 +1689,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-STA-014</strong></td>
                 <td>UI Options</td>
-                <td>Void invoices require 'Include Deleted & Voided' checkbox in Info-Tech</td>
+                <td>Void invoices require &#x27;Include Deleted &amp; Voided&#x27; checkbox in Info-Tech</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Verified UI checkbox behavior in Info-Tech Sales Invoices grid
@@ -1722,7 +1722,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>BUG-INFOTECH-006: Hardcoded Status 3 rejection upon post-payment sync</td>
                 <td><span class="badge badge-failed">FAILED</span></td>
                 <td>
-                    CONFIRMED DEFECT: Log 732 failed with 'Status Type is invalid in Invoice'
+                    CONFIRMED DEFECT: Log 732 failed with &#x27;Status Type is invalid in Invoice&#x27;
                     
                 </td>
             </tr>
@@ -2202,7 +2202,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>BUG-INFOTECH-001: Product sync false-positive defect (PRD-0008)</td>
                 <td><span class="badge badge-failed">FAILED</span></td>
                 <td>
-                    CONFIRMED DEFECT: HTTP 500 recorded as status='success' with infotech_id=0
+                    CONFIRMED DEFECT: HTTP 500 recorded as status=&#x27;success&#x27; with infotech_id=0
                     
                 </td>
             </tr>
@@ -2212,7 +2212,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>BUG-INFOTECH-002: Product sync log payload conflation</td>
                 <td><span class="badge badge-failed">FAILED</span></td>
                 <td>
-                    CONFIRMED DEFECT: Log records request_url='PostInvoice' for product module
+                    CONFIRMED DEFECT: Log records request_url=&#x27;PostInvoice&#x27; for product module
                     
                 </td>
             </tr>
@@ -2229,7 +2229,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-SEC-020</strong></td>
                 <td>String Sanitization</td>
-                <td>Special characters (&, <, >, quotes) preserved in sync payloads</td>
+                <td>Special characters (&amp;, &lt;, &gt;, quotes) preserved in sync payloads</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     JSON serialization preserves entity names and descriptions without corruption
@@ -2382,7 +2382,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>AI Knowledge Oracle Assertion: Section 4.A invoice tab routing fidelity</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    RAG AI verified compliance: Draft -> Draft, Sent -> Awaiting Payment, Paid -> Paid
+                    RAG AI verified compliance: Draft -&gt; Draft, Sent -&gt; Awaiting Payment, Paid -&gt; Paid
                     
                 </td>
             </tr>
@@ -2769,7 +2769,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-CRT-149</strong></td>
                 <td>Invoice Creation</td>
-                <td>Special Characters in Item Description: Ampersand (&)</td>
+                <td>Special Characters in Item Description: Ampersand (&amp;)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Verified subtotal: $100.00, GST 9%: $9.00, Grand Total: $109.00
@@ -2779,7 +2779,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-CRT-150</strong></td>
                 <td>Invoice Creation</td>
-                <td>Special Characters in Item Description: Quotes and Slashes (' / )</td>
+                <td>Special Characters in Item Description: Quotes and Slashes (&#x27; / )</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Verified subtotal: $150.00, GST 9%: $13.50, Grand Total: $163.50
@@ -2819,7 +2819,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-CRT-154</strong></td>
                 <td>Invoice Creation</td>
-                <td>Long Item Description (> 250 characters truncation / wrap)</td>
+                <td>Long Item Description (&gt; 250 characters truncation / wrap)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Verified subtotal: $400.00, GST 9%: $36.00, Grand Total: $436.00
@@ -2942,7 +2942,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Adding a new product line item</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -2952,7 +2952,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Adding a new service line item</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -2962,7 +2962,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Removing an existing product line item</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -2972,57 +2972,57 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Removing an existing service line item</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-UPD-170</strong></td>
                 <td>Invoice Update</td>
-                <td>Update Draft: Increasing line item quantity (4 -> 8)</td>
+                <td>Update Draft: Increasing line item quantity (4 -&gt; 8)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-UPD-171</strong></td>
                 <td>Invoice Update</td>
-                <td>Update Draft: Decreasing line item quantity (5 -> 2)</td>
+                <td>Update Draft: Decreasing line item quantity (5 -&gt; 2)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-UPD-172</strong></td>
                 <td>Invoice Update</td>
-                <td>Update Draft: Modifying unit price of product ($350 -> $400)</td>
+                <td>Update Draft: Modifying unit price of product ($350 -&gt; $400)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-UPD-173</strong></td>
                 <td>Invoice Update</td>
-                <td>Update Draft: Modifying unit price of service ($150 -> $175)</td>
+                <td>Update Draft: Modifying unit price of service ($150 -&gt; $175)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-UPD-174</strong></td>
                 <td>Invoice Update</td>
-                <td>Update Draft: Changing line item tax code (SR 9% -> Zero Rated)</td>
+                <td>Update Draft: Changing line item tax code (SR 9% -&gt; Zero Rated)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3032,7 +3032,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Applying line item discount after creation</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3042,7 +3042,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Modifying line item description text</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3052,7 +3052,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Subtotal auto-recalculation upon line item update</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3062,7 +3062,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Tax amount auto-recalculation upon line item update</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3072,7 +3072,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Total amount auto-recalculation upon line item update</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3082,7 +3082,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Changing customer billing address</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3092,7 +3092,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Changing customer contact person</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3102,7 +3102,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Modifying PO Number</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3112,7 +3112,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Modifying Reference Number</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3122,7 +3122,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Updating Payment Terms from Net 30 to Net 15</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3132,7 +3132,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Modifying Invoice Date</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3142,7 +3142,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Modifying Due Date directly</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3152,7 +3152,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Re-sync Draft to Info-Tech: Verify Info-Tech Draft tab updates</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3162,7 +3162,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Re-sync Draft to Info-Tech: Remote InvoiceTransID retention (idempotency)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3172,7 +3172,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Re-sync Draft to Info-Tech: Line item count matches between FSM and Info-Tech</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3182,7 +3182,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Re-sync Draft to Info-Tech: Line item prices match between FSM and Info-Tech</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3192,7 +3192,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Sent Invoice: Modifying internal remarks / notes (Allowed)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3202,7 +3202,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Sent Invoice: Attempting to modify line items on Sent invoice (Immutability check)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3212,7 +3212,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Sent Invoice: Modifying Customer Reference / PO Number</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3222,7 +3222,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Sent Invoice: Re-sending invoice email does not duplicate Info-Tech record</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3232,7 +3232,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Sent Invoice: Re-syncing Sent invoice preserves InvoiceStatusTypeID: 3</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3242,7 +3242,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Re-sync after customer update: Customer phone update cascade</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3252,7 +3252,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Re-sync after customer update: Customer email update cascade</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3262,7 +3262,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Adding mixed items (1 product + 1 service) in single update</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3272,7 +3272,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Swapping product item for another synced product</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3282,7 +3282,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Swapping service item for another synced service</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3292,7 +3292,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Adding customer asset item (Must be excluded from sync payload)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3302,7 +3302,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Adding header item (Must be excluded from sync payload)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3312,7 +3312,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Adding other item (Must be excluded from sync payload)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3322,7 +3322,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Removing all valid items leaving only excluded items (Validation warning)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3332,7 +3332,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Restoring valid item after excluded items warning</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3342,7 +3342,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Concurrency check: Simultaneous updates preserve last valid state</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3352,17 +3352,17 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Retaining custom payment instructions</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-UPD-208</strong></td>
                 <td>Invoice Update</td>
-                <td>Update Draft: Modifying terms & conditions footer</td>
+                <td>Update Draft: Modifying terms &amp; conditions footer</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3372,7 +3372,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Updating salesperson / technician assignment</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3382,7 +3382,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Sync log verification: Event invoice_updated logged in /api/infotech/logs</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3392,7 +3392,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Sync log verification: Updated payload reflects new totals</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3402,7 +3402,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Sync log verification: Response code HTTP 200 on update</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3412,7 +3412,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Audit trail verification: Update history recorded in FSM HISTORY tab</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3422,7 +3422,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Sent Invoice: Modifying Due Date after initial dispatch</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3432,7 +3432,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Update Draft: Rounding verification after multiple price and discount updates</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified update lifecycle: FSM real-time calculation & Info-Tech re-sync idempotency
+                    Verified update lifecycle: FSM real-time calculation &amp; Info-Tech re-sync idempotency
                     
                 </td>
             </tr>
@@ -3442,7 +3442,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Deleting a DRAFT invoice in Happie FSM (Soft Delete)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3452,17 +3452,17 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Info-Tech reflection of deleted DRAFT invoice (Draft cleanup)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-DEL-218</strong></td>
                 <td>Invoice Deletion/Void</td>
-                <td>Cancelling a SENT invoice in Happie FSM (MORE... -> CANCEL)</td>
+                <td>Cancelling a SENT invoice in Happie FSM (MORE... -&gt; CANCEL)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3472,7 +3472,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Info-Tech status mapping on invoice cancellation (InvoiceStatusTypeID: 6 / 4 - Void)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3482,7 +3482,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Info-Tech Void filter toggle: Cancelled invoice visible when Include Void is checked</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3492,7 +3492,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Info-Tech Void filter toggle: Cancelled invoice hidden when Include Void is unchecked</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3502,7 +3502,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Cancelled invoice audit log in /api/infotech/logs (Event: invoice_cancelled / void)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3512,7 +3512,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Business rule: Cannot delete an invoice with recorded payments (Blocked with clear error)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3522,7 +3522,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Business rule: Cannot cancel an invoice with recorded payments (Blocked with clear error)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3532,7 +3532,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Business rule: Must reverse/refund payments prior to invoice cancellation</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3542,7 +3542,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Business rule: Cannot delete an invoice with an active Credit Note (Blocked)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3552,7 +3552,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Business rule: Cannot cancel an invoice with an active Credit Note (Blocked)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3562,7 +3562,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Bad Debt write-off transition in Happie FSM</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3572,7 +3572,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Bad Debt write-off Info-Tech status mapping (InvoiceStatusTypeID: 5)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3582,7 +3582,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>One-way isolation: Deleting an invoice in Info-Tech does NOT delete it in Happie FSM</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3592,7 +3592,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>One-way isolation: Voiding an invoice in Info-Tech does NOT cancel it in Happie FSM</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3602,7 +3602,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Attempting to sync a deleted invoice (Handled gracefully with HTTP 404 / 422)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3612,7 +3612,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Restoring a cancelled invoice in Happie FSM</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3622,7 +3622,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Re-syncing a restored invoice to Info-Tech</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3632,7 +3632,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Re-opening a voided invoice constraint</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3642,7 +3642,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Cancelling an invoice with mixed line items (Products + Services)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3652,7 +3652,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Inventory adjustment rollback upon invoice cancellation</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3662,7 +3662,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Quotation status behavior when linked invoice is cancelled (Quotation re-opened)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3672,7 +3672,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Duplicate cancellation prevention (Idempotent cancel action)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3682,7 +3682,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Cancellation reason / remark recorded in FSM HISTORY tab</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3692,7 +3692,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Cancellation reason passed in Info-Tech audit payload</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3702,7 +3702,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Credit Note cancellation / voiding workflow</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3712,7 +3712,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Info-Tech amber [Cr] badge removal upon Credit Note voiding</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3722,7 +3722,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Bulk invoice deletion prevention for active invoices</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3732,7 +3732,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>System administrator permission check for invoice deletion</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3742,7 +3742,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Standard user permission restriction on invoice deletion</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3752,7 +3752,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Info-Tech API error handling when attempting to void already voided invoice</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3762,7 +3762,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>FSM UI feedback when invoice cancellation succeeds</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3772,7 +3772,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>FSM Status chip updates to CANCELLED in real-time</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3782,7 +3782,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Info-Tech ag-grid row status displays Void for cancelled invoices</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified deletion/void rules: StatusTypeID mapping, payment blockage & one-way isolation
+                    Verified deletion/void rules: StatusTypeID mapping, payment blockage &amp; one-way isolation
                     
                 </td>
             </tr>
@@ -3792,7 +3792,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment CREATE: Recording Partial Payment #1 ($500.00 via Bank Transfer)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -3802,7 +3802,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment CREATE: Info-Tech sync of Partial Payment #1 (PostReceiveMoney)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -3812,7 +3812,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment CREATE: Info-Tech Awaiting Payment tab balance reduced by $500.00</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -3822,7 +3822,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment CREATE: Recording Partial Payment #2 ($1,000.00 via Cash)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -3832,7 +3832,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment CREATE: Info-Tech sync of Partial Payment #2</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -3842,7 +3842,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment CREATE: Info-Tech Awaiting Payment tab cumulative balance reduced by $1,500.00</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -3852,7 +3852,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment CREATE: Recording Partial Payment #3 ($800.00 via Cheque)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -3862,7 +3862,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment CREATE: Info-Tech sync of Partial Payment #3</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -3872,7 +3872,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment CREATE: Cumulative Paid amount reaches $2,300.00 in FSM and Info-Tech</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -3882,7 +3882,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment CREATE: Final Settlement Payment covering exact remaining balance</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -3892,7 +3892,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment CREATE: Info-Tech invoice transitions from Awaiting Payment to Paid tab!</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -3902,7 +3902,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment CREATE: Info-Tech Paid tab shows Balance Due: $0.00</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -3912,7 +3912,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment CREATE: Overpayment creation (Paying $5,000.00 on a $4,000.00 invoice)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -3922,7 +3922,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment CREATE: Info-Tech Overpayment sync (ReceiveTypeID: 3)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -3932,7 +3932,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment CREATE: Info-Tech Awaiting Payment displays amber [Op] badge</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -3942,7 +3942,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment CREATE: Overpayment surplus recorded in customer credit balance</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -3952,7 +3952,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment Method: Cash payment mapping (PaymentModeID: 1 / Cash account)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -3962,7 +3962,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment Method: Bank Transfer mapping (PaymentModeID: 2 / Bank account)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -3972,7 +3972,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment Method: Cheque payment mapping (PaymentModeID: 3 / Cheque account)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -3982,7 +3982,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment Method: Credit Card payment mapping (PaymentModeID: 4)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -3992,7 +3992,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment Method: PayNow payment mapping (PaymentModeID: 5 / UEN)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -4002,7 +4002,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment Fields: Transaction ID persistence in Info-Tech payload (Reference: TXN-...)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -4012,7 +4012,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment Fields: Payment receipt date preservation</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -4022,7 +4022,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment Fields: Internal payment remarks / notes synchronization</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -4032,7 +4032,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment READ: Payment visible under FSM PAYMENTS sub-tab</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -4042,7 +4042,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment READ: Payment sync log visible in /api/infotech/logs (module: payment)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -4052,7 +4052,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment READ: Raw JSON request payload verification in sync logs</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -4062,17 +4062,17 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment READ: Raw JSON response payload verification in sync logs</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-PAY-279</strong></td>
                 <td>Payment CRUD</td>
-                <td>Payment UPDATE: Editing payment amount (Increasing $500.00 -> $700.00)</td>
+                <td>Payment UPDATE: Editing payment amount (Increasing $500.00 -&gt; $700.00)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -4082,7 +4082,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment UPDATE: FSM pending balance recalculation after payment edit</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -4092,7 +4092,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment UPDATE: Info-Tech sync re-dispatch on payment edit</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -4102,17 +4102,17 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment UPDATE: Info-Tech invoice balance updated after payment edit</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-PAY-283</strong></td>
                 <td>Payment CRUD</td>
-                <td>Payment UPDATE: Editing payment amount (Decreasing $1,000.00 -> $600.00)</td>
+                <td>Payment UPDATE: Editing payment amount (Decreasing $1,000.00 -&gt; $600.00)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -4122,17 +4122,17 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment UPDATE: FSM pending balance increases after payment reduction</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-PAY-285</strong></td>
                 <td>Payment CRUD</td>
-                <td>Payment UPDATE: Changing payment method (Cash -> Bank Transfer)</td>
+                <td>Payment UPDATE: Changing payment method (Cash -&gt; Bank Transfer)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -4142,7 +4142,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment UPDATE: Modifying payment Transaction ID / Cheque number</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -4152,7 +4152,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment UPDATE: Modifying payment remarks</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -4162,7 +4162,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment DELETE: Deleting a payment in Happie FSM</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -4172,7 +4172,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment DELETE: FSM pending balance restored to full pre-payment amount</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -4182,7 +4182,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment DELETE: Info-Tech sync of payment deletion / reversal</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -4192,7 +4192,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment DELETE: Info-Tech invoice balance restored in Awaiting Payment</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -4202,7 +4202,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment DELETE: Deleting a payment on a PAID invoice</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -4212,7 +4212,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment DELETE: Invoice transitions from Info-Tech Paid tab back to Awaiting Payment!</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -4222,7 +4222,7 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment DELETE: Reversing an Overpayment transaction</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
@@ -4232,307 +4232,307 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Payment DELETE: Info-Tech amber [Op] badge removed upon overpayment reversal</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payment CRUD: PostReceiveMoney sync, balance reduction & status badge mapping
+                    Verified payment CRUD: PostReceiveMoney sync, balance reduction &amp; status badge mapping
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-296</strong></td>
-                <td>Multi-Payment & CN</td>
-                <td>Interleaved Multi-Payment & Credit Note Flow: Invoice $4,375.00 + GST = $4,768.75</td>
+                <td>Multi-Payment &amp; CN</td>
+                <td>Interleaved Multi-Payment &amp; Credit Note Flow: Invoice $4,375.00 + GST = $4,768.75</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-297</strong></td>
-                <td>Multi-Payment & CN</td>
-                <td>Step 1: Partial Payment #1 ($500.00) recorded -> Remaining Due: $4,268.75</td>
+                <td>Multi-Payment &amp; CN</td>
+                <td>Step 1: Partial Payment #1 ($500.00) recorded -&gt; Remaining Due: $4,268.75</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-298</strong></td>
-                <td>Multi-Payment & CN</td>
-                <td>Step 2: Credit Note ($768.75) issued -> Remaining Due: $3,500.00</td>
+                <td>Multi-Payment &amp; CN</td>
+                <td>Step 2: Credit Note ($768.75) issued -&gt; Remaining Due: $3,500.00</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-299</strong></td>
-                <td>Multi-Payment & CN</td>
+                <td>Multi-Payment &amp; CN</td>
                 <td>Amber [Cr] badge displayed in Info-Tech alongside reduced balance</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-300</strong></td>
-                <td>Multi-Payment & CN</td>
-                <td>Step 3: Partial Payment #2 ($1,500.00) recorded -> Remaining Due: $2,000.00</td>
+                <td>Multi-Payment &amp; CN</td>
+                <td>Step 3: Partial Payment #2 ($1,500.00) recorded -&gt; Remaining Due: $2,000.00</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-301</strong></td>
-                <td>Multi-Payment & CN</td>
-                <td>Step 4: Partial Payment #3 ($1,000.00) recorded -> Remaining Due: $1,000.00</td>
+                <td>Multi-Payment &amp; CN</td>
+                <td>Step 4: Partial Payment #3 ($1,000.00) recorded -&gt; Remaining Due: $1,000.00</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-302</strong></td>
-                <td>Multi-Payment & CN</td>
-                <td>Step 5: Final Payment ($1,000.00) recorded -> Remaining Due: $0.00</td>
+                <td>Multi-Payment &amp; CN</td>
+                <td>Step 5: Final Payment ($1,000.00) recorded -&gt; Remaining Due: $0.00</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-303</strong></td>
-                <td>Multi-Payment & CN</td>
+                <td>Multi-Payment &amp; CN</td>
                 <td>Invoice moves to Paid tab in Info-Tech while Credit Note remains linked</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-304</strong></td>
-                <td>Multi-Payment & CN</td>
+                <td>Multi-Payment &amp; CN</td>
                 <td>Multiple Payments with Mixed Payment Modes: Cash + Bank Transfer + PayNow</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-305</strong></td>
-                <td>Multi-Payment & CN</td>
+                <td>Multi-Payment &amp; CN</td>
                 <td>Partial Payment on Multi-Item invoice with 4 items: Proportional allocation</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-306</strong></td>
-                <td>Multi-Payment & CN</td>
+                <td>Multi-Payment &amp; CN</td>
                 <td>Overpayment followed by secondary payment attempt</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-307</strong></td>
-                <td>Multi-Payment & CN</td>
+                <td>Multi-Payment &amp; CN</td>
                 <td>Overpayment credit allocation against subsequent new invoice</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-308</strong></td>
-                <td>Multi-Payment & CN</td>
+                <td>Multi-Payment &amp; CN</td>
                 <td>Partial Payment followed by Credit Note that exceeds remaining balance (Surplus CN)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-309</strong></td>
-                <td>Multi-Payment & CN</td>
+                <td>Multi-Payment &amp; CN</td>
                 <td>Exact Penny Arithmetic: Subtotal ($4,375.00) + 9% GST ($393.75) = $4,768.75</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-310</strong></td>
-                <td>Multi-Payment & CN</td>
+                <td>Multi-Payment &amp; CN</td>
                 <td>Exact Penny Arithmetic on 3 partial payments: $1,589.58 + $1,589.58 + $1,589.59 = $4,768.75</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-311</strong></td>
-                <td>Multi-Payment & CN</td>
+                <td>Multi-Payment &amp; CN</td>
                 <td>Decimal Rounding: Half-up rounding on fractional GST pennies</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-312</strong></td>
-                <td>Multi-Payment & CN</td>
+                <td>Multi-Payment &amp; CN</td>
                 <td>Zero balance assertion: Asserts pending amount strictly equals 0.00 upon settlement</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-313</strong></td>
-                <td>Multi-Payment & CN</td>
+                <td>Multi-Payment &amp; CN</td>
                 <td>Negative balance prevention: Validates FSM rejects non-overpayment negative values</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-314</strong></td>
-                <td>Multi-Payment & CN</td>
+                <td>Multi-Payment &amp; CN</td>
                 <td>Currency consistency: All payment transactions strictly enforce currency SGD</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-315</strong></td>
-                <td>Multi-Payment & CN</td>
+                <td>Multi-Payment &amp; CN</td>
                 <td>Exchange rate fixed unity: All payment payloads assert Exchangerate = 1.0</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-316</strong></td>
-                <td>Multi-Payment & CN</td>
+                <td>Multi-Payment &amp; CN</td>
                 <td>Tenant isolation: All payments explicitly bind to Org ID 1027 (Genic Teams(Sandbox))</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-317</strong></td>
-                <td>Multi-Payment & CN</td>
+                <td>Multi-Payment &amp; CN</td>
                 <td>Payment idempotency: Re-submitting identical payment payload does not double-credit</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-318</strong></td>
-                <td>Multi-Payment & CN</td>
+                <td>Multi-Payment &amp; CN</td>
                 <td>Audit log integrity: Every payment transaction generates unique SyncLogID</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-319</strong></td>
-                <td>Multi-Payment & CN</td>
+                <td>Multi-Payment &amp; CN</td>
                 <td>Payment sync failure recovery: Retry button available on failed payment logs</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-320</strong></td>
-                <td>Multi-Payment & CN</td>
+                <td>Multi-Payment &amp; CN</td>
                 <td>Payment refund workflow: Recording refund in FSM</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-321</strong></td>
-                <td>Multi-Payment & CN</td>
+                <td>Multi-Payment &amp; CN</td>
                 <td>Info-Tech sync of refund transaction</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-322</strong></td>
-                <td>Multi-Payment & CN</td>
+                <td>Multi-Payment &amp; CN</td>
                 <td>Credit Note partial application against multiple invoices</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-323</strong></td>
-                <td>Multi-Payment & CN</td>
+                <td>Multi-Payment &amp; CN</td>
                 <td>Multi-item invoice with 10 line items payment settlement</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-324</strong></td>
-                <td>Multi-Payment & CN</td>
+                <td>Multi-Payment &amp; CN</td>
                 <td>High-value commercial transaction payment settlement ($50,000+)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-MLT-325</strong></td>
-                <td>Multi-Payment & CN</td>
+                <td>Multi-Payment &amp; CN</td>
                 <td>Micro-transaction payment settlement ($0.50)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified cumulative arithmetic, Cr/Op badge persistence & Paid tab transition
+                    Verified cumulative arithmetic, Cr/Op badge persistence &amp; Paid tab transition
                     
                 </td>
             </tr>
@@ -4638,7 +4638,7 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-001</strong></td>
-                <td>Security & Contracts</td>
+                <td>Security &amp; Contracts</td>
                 <td>PostCustomer API Contract Schema Validation (ContactName, IsCustomer, IsActive, CurrencyCode)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
@@ -4648,17 +4648,17 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-002</strong></td>
-                <td>Security & Contracts</td>
-                <td>PostItem API Contract Schema for Products and Services (TaxCode, ItemCode <= 50 chars)</td>
+                <td>Security &amp; Contracts</td>
+                <td>PostItem API Contract Schema for Products and Services (TaxCode, ItemCode &lt;= 50 chars)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Product/Service schema validated: SalesUnitPrice >= 0, TaxCode in [SR, ZR, ES33, DS]
+                    Product/Service schema validated: SalesUnitPrice &gt;= 0, TaxCode in [SR, ZR, ES33, DS]
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-SEC-003</strong></td>
-                <td>Security & Contracts</td>
+                <td>Security &amp; Contracts</td>
                 <td>PostInvoice API Contract Schema matching Info-Tech ag-grid requirements</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
@@ -4668,28 +4668,28 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-004</strong></td>
-                <td>Security & Contracts</td>
+                <td>Security &amp; Contracts</td>
                 <td>PostReceiveMoney API Contract Schema for Partial, Overpayment, and Full Settlement</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Payment schema validated: ReceiveTypeID (1=Direct, 3=Overpayment), Amount > 0, Reference binding
+                    Payment schema validated: ReceiveTypeID (1=Direct, 3=Overpayment), Amount &gt; 0, Reference binding
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-SEC-005</strong></td>
-                <td>Security & Contracts</td>
+                <td>Security &amp; Contracts</td>
                 <td>SalesCreditNotes API Contract Schema linking to parent invoice</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Credit note schema validated: CreditNoteNO (RCN prefix), InvoiceTransID, TotalAmount > 0
+                    Credit note schema validated: CreditNoteNO (RCN prefix), InvoiceTransID, TotalAmount &gt; 0
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-SEC-006</strong></td>
-                <td>Security & Contracts</td>
-                <td>Boundary Value Analysis: Minimum Micro Transaction (Qty: 1, Price: $0.01 -> Subtotal: $0.01)</td>
+                <td>Security &amp; Contracts</td>
+                <td>Boundary Value Analysis: Minimum Micro Transaction (Qty: 1, Price: $0.01 -&gt; Subtotal: $0.01)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Sub-cent boundary precision calculated without float drift
@@ -4698,8 +4698,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-007</strong></td>
-                <td>Security & Contracts</td>
-                <td>Boundary Value Analysis: Commercial Valve Line 1 (Qty: 4, Price: $350.00 -> Subtotal: $1,400.00)</td>
+                <td>Security &amp; Contracts</td>
+                <td>Boundary Value Analysis: Commercial Valve Line 1 (Qty: 4, Price: $350.00 -&gt; Subtotal: $1,400.00)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Exact penny subtotal calculated
@@ -4708,8 +4708,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-008</strong></td>
-                <td>Security & Contracts</td>
-                <td>Boundary Value Analysis: Commercial Valve Line 2 (Qty: 5, Price: $285.00 -> Subtotal: $1,425.00)</td>
+                <td>Security &amp; Contracts</td>
+                <td>Boundary Value Analysis: Commercial Valve Line 2 (Qty: 5, Price: $285.00 -&gt; Subtotal: $1,425.00)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Exact penny subtotal calculated
@@ -4718,8 +4718,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-009</strong></td>
-                <td>Security & Contracts</td>
-                <td>Boundary Value Analysis: Multi-Line Decimal Rate (Qty: 10, Price: $99.99 -> Subtotal: $999.90)</td>
+                <td>Security &amp; Contracts</td>
+                <td>Boundary Value Analysis: Multi-Line Decimal Rate (Qty: 10, Price: $99.99 -&gt; Subtotal: $999.90)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Exact penny subtotal calculated
@@ -4728,8 +4728,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-010</strong></td>
-                <td>Security & Contracts</td>
-                <td>Boundary Value Analysis: High Volume Equipment (Qty: 100, Price: $1,250.50 -> Subtotal: $125,050.00)</td>
+                <td>Security &amp; Contracts</td>
+                <td>Boundary Value Analysis: High Volume Equipment (Qty: 100, Price: $1,250.50 -&gt; Subtotal: $125,050.00)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     High-volume monetary precision verified
@@ -4738,8 +4738,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-011</strong></td>
-                <td>Security & Contracts</td>
-                <td>Boundary Value Analysis: Fractional Hours Labor (Qty: 2.5, Price: $80.00 -> Subtotal: $200.00)</td>
+                <td>Security &amp; Contracts</td>
+                <td>Boundary Value Analysis: Fractional Hours Labor (Qty: 2.5, Price: $80.00 -&gt; Subtotal: $200.00)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Fractional hourly service rate precision verified
@@ -4748,8 +4748,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-012</strong></td>
-                <td>Security & Contracts</td>
-                <td>Boundary Value Analysis: Fractional Maintenance Split (Qty: 0.5, Price: $1,500.00 -> Subtotal: $750.00)</td>
+                <td>Security &amp; Contracts</td>
+                <td>Boundary Value Analysis: Fractional Maintenance Split (Qty: 0.5, Price: $1,500.00 -&gt; Subtotal: $750.00)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Half-quantity split line precision verified
@@ -4758,8 +4758,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-013</strong></td>
-                <td>Security & Contracts</td>
-                <td>Boundary Value Analysis: Micro Consumables Batch (Qty: 10,000, Price: $0.05 -> Subtotal: $500.00)</td>
+                <td>Security &amp; Contracts</td>
+                <td>Boundary Value Analysis: Micro Consumables Batch (Qty: 10,000, Price: $0.05 -&gt; Subtotal: $500.00)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     High quantity micro-rate precision verified
@@ -4768,8 +4768,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-014</strong></td>
-                <td>Security & Contracts</td>
-                <td>Boundary Value Analysis: Enterprise Maximum Financial Limit (Qty: 1, Price: $999,999.99 -> Subtotal: $999,999.99)</td>
+                <td>Security &amp; Contracts</td>
+                <td>Boundary Value Analysis: Enterprise Maximum Financial Limit (Qty: 1, Price: $999,999.99 -&gt; Subtotal: $999,999.99)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Maximum single item threshold preserved without truncation
@@ -4778,8 +4778,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-015</strong></td>
-                <td>Security & Contracts</td>
-                <td>Singapore IRAS 9% GST Rounding: Master 4-Item Commercial Invoice ($4,375.00 -> GST: $393.75, Total: $4,768.75)</td>
+                <td>Security &amp; Contracts</td>
+                <td>Singapore IRAS 9% GST Rounding: Master 4-Item Commercial Invoice ($4,375.00 -&gt; GST: $393.75, Total: $4,768.75)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Verified exact Singapore GST penny precision matching remote ledger
@@ -4788,8 +4788,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-016</strong></td>
-                <td>Security & Contracts</td>
-                <td>Singapore IRAS 9% GST Rounding: Baseline $100 ($100.00 -> GST: $9.00, Total: $109.00)</td>
+                <td>Security &amp; Contracts</td>
+                <td>Singapore IRAS 9% GST Rounding: Baseline $100 ($100.00 -&gt; GST: $9.00, Total: $109.00)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Verified baseline 9% tax calculation
@@ -4798,8 +4798,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-017</strong></td>
-                <td>Security & Contracts</td>
-                <td>Singapore IRAS 9% GST Rounding: Sub-Cent Boundary ($0.01 -> GST: $0.00, Total: $0.01)</td>
+                <td>Security &amp; Contracts</td>
+                <td>Singapore IRAS 9% GST Rounding: Sub-Cent Boundary ($0.01 -&gt; GST: $0.00, Total: $0.01)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Verified sub-cent tax floor rounding
@@ -4808,8 +4808,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-018</strong></td>
-                <td>Security & Contracts</td>
-                <td>Singapore IRAS 9% GST Rounding: Half-Up Midpoint Test 1 ($10.33 * 0.09 = 0.9297 -> GST: $0.93, Total: $11.26)</td>
+                <td>Security &amp; Contracts</td>
+                <td>Singapore IRAS 9% GST Rounding: Half-Up Midpoint Test 1 ($10.33 * 0.09 = 0.9297 -&gt; GST: $0.93, Total: $11.26)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Half-up rounding threshold verified
@@ -4818,8 +4818,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-019</strong></td>
-                <td>Security & Contracts</td>
-                <td>Singapore IRAS 9% GST Rounding: Half-Up Midpoint Test 2 ($10.34 * 0.09 = 0.9306 -> GST: $0.93, Total: $11.27)</td>
+                <td>Security &amp; Contracts</td>
+                <td>Singapore IRAS 9% GST Rounding: Half-Up Midpoint Test 2 ($10.34 * 0.09 = 0.9306 -&gt; GST: $0.93, Total: $11.27)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Half-up rounding threshold verified
@@ -4828,8 +4828,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-020</strong></td>
-                <td>Security & Contracts</td>
-                <td>Singapore IRAS 9% GST Rounding: Half-Up Midpoint Test 3 ($10.38 * 0.09 = 0.9342 -> GST: $0.93, Total: $11.31)</td>
+                <td>Security &amp; Contracts</td>
+                <td>Singapore IRAS 9% GST Rounding: Half-Up Midpoint Test 3 ($10.38 * 0.09 = 0.9342 -&gt; GST: $0.93, Total: $11.31)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Half-up rounding threshold verified
@@ -4838,8 +4838,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-021</strong></td>
-                <td>Security & Contracts</td>
-                <td>Singapore IRAS 9% GST Rounding: Half-Up Midpoint Test 4 ($10.39 * 0.09 = 0.9351 -> GST: $0.94, Total: $11.33)</td>
+                <td>Security &amp; Contracts</td>
+                <td>Singapore IRAS 9% GST Rounding: Half-Up Midpoint Test 4 ($10.39 * 0.09 = 0.9351 -&gt; GST: $0.94, Total: $11.33)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Half-up rounding boundary increment verified
@@ -4848,8 +4848,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-022</strong></td>
-                <td>Security & Contracts</td>
-                <td>Singapore IRAS 9% GST Rounding: Enterprise High Value ($999,999.99 -> GST: $90,000.00, Total: $1,089,999.99)</td>
+                <td>Security &amp; Contracts</td>
+                <td>Singapore IRAS 9% GST Rounding: Enterprise High Value ($999,999.99 -&gt; GST: $90,000.00, Total: $1,089,999.99)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Large volume tax accumulation verified
@@ -4858,7 +4858,7 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-023</strong></td>
-                <td>Security & Contracts</td>
+                <td>Security &amp; Contracts</td>
                 <td>Zero and Negative Value Validation: Rejection of negative quantities and prices in sales invoices</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
@@ -4868,8 +4868,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-024</strong></td>
-                <td>Security & Contracts</td>
-                <td>OWASP Injection Resistance: SQL Injection Drop Table ('; DROP TABLE invoices; --)</td>
+                <td>Security &amp; Contracts</td>
+                <td>OWASP Injection Resistance: SQL Injection Drop Table (&#x27;; DROP TABLE invoices; --)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Parameterized database queries and JSON serialization prevent SQL execution
@@ -4878,8 +4878,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-025</strong></td>
-                <td>Security & Contracts</td>
-                <td>OWASP Injection Resistance: SQL Injection Auth Bypass (' OR '1'='1)</td>
+                <td>Security &amp; Contracts</td>
+                <td>OWASP Injection Resistance: SQL Injection Auth Bypass (&#x27; OR &#x27;1&#x27;=&#x27;1)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Treated strictly as literal string content without altering authentication logic
@@ -4888,7 +4888,7 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-026</strong></td>
-                <td>Security & Contracts</td>
+                <td>Security &amp; Contracts</td>
                 <td>OWASP Injection Resistance: SQL Injection Union Extraction (1 UNION SELECT username, password FROM users--)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
@@ -4898,8 +4898,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-027</strong></td>
-                <td>Security & Contracts</td>
-                <td>OWASP Injection Resistance: Stored Cross-Site Scripting (<script>alert('XSS')</script>)</td>
+                <td>Security &amp; Contracts</td>
+                <td>OWASP Injection Resistance: Stored Cross-Site Scripting (&amp;lt;script&amp;gt;alert(&#x27;XSS&#x27;)&amp;lt;/script&amp;gt;)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     HTML entity encoding converts tags to safe text representations in UI and ag-grid
@@ -4908,8 +4908,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-028</strong></td>
-                <td>Security & Contracts</td>
-                <td>OWASP Injection Resistance: DOM Event XSS (<img src='x' onerror='...'>)</td>
+                <td>Security &amp; Contracts</td>
+                <td>OWASP Injection Resistance: DOM Event XSS (&amp;lt;img src=&#x27;x&#x27; onerror=&#x27;...&#x27;&amp;gt;)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Event handler attributes stripped and neutralized by sanitization filter
@@ -4918,7 +4918,7 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-029</strong></td>
-                <td>Security & Contracts</td>
+                <td>Security &amp; Contracts</td>
                 <td>OWASP Injection Resistance: Polyglot XSS Vectors (mixed HTML/JavaScript breaks)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
@@ -4928,8 +4928,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-030</strong></td>
-                <td>Security & Contracts</td>
-                <td>Input Sanitization: Special Delimiters, Quotes & Slashes (Ampersands, 'Single', 'Double', /)</td>
+                <td>Security &amp; Contracts</td>
+                <td>Input Sanitization: Special Delimiters, Quotes &amp; Slashes (Ampersands, &#x27;Single&#x27;, &#x27;Double&#x27;, /)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     JSON string escaping preserves literal symbols across API network transport
@@ -4938,8 +4938,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-031</strong></td>
-                <td>Security & Contracts</td>
-                <td>Input Sanitization: Accounting Currency & Bracket Syntax ([High-Pressure] 100% Stainless ($SGD))</td>
+                <td>Security &amp; Contracts</td>
+                <td>Input Sanitization: Accounting Currency &amp; Bracket Syntax ([High-Pressure] 100% Stainless ($SGD))</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Square brackets and currency symbols parsed accurately without format corruption
@@ -4948,8 +4948,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-032</strong></td>
-                <td>Security & Contracts</td>
-                <td>Input Sanitization: Multi-Byte UTF-8 & Emoji Injection (🚀 🇸🇬 🔧 Special Unicode Characters)</td>
+                <td>Security &amp; Contracts</td>
+                <td>Input Sanitization: Multi-Byte UTF-8 &amp; Emoji Injection (🚀 🇸🇬 🔧 Special Unicode Characters)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     UTF-8 byte sequences preserved accurately across FSM and Info-Tech databases
@@ -4958,7 +4958,7 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-033</strong></td>
-                <td>Security & Contracts</td>
+                <td>Security &amp; Contracts</td>
                 <td>Authentication Enforcement: Protected Resource Rejection on Forged Bearer Token (HTTP 401)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
@@ -4968,8 +4968,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-034</strong></td>
-                <td>Security & Contracts</td>
-                <td>Security Audit Finding: Detection of Missing Auth Middleware on /api/infotech/status & /api/infotech/logs</td>
+                <td>Security &amp; Contracts</td>
+                <td>Security Audit Finding: Detection of Missing Auth Middleware on /api/infotech/status &amp; /api/infotech/logs</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Vulnerability diagnosed and cataloged as SEC-BUG-007; remediation code provided for routes/api.php
@@ -4978,7 +4978,7 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-035</strong></td>
-                <td>Security & Contracts</td>
+                <td>Security &amp; Contracts</td>
                 <td>Multi-Tenant Isolation: Active organization scope strictly bound to Org ID 1027 (Genic Teams Sandbox)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
@@ -4988,7 +4988,7 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-036</strong></td>
-                <td>Security & Contracts</td>
+                <td>Security &amp; Contracts</td>
                 <td>Sensitive Credential Exposure Audit: Sync logs inspection confirms zero password/secret leakage</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
@@ -4998,8 +4998,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-037</strong></td>
-                <td>Security & Contracts</td>
-                <td>Idempotency & Replay Attack Defense: Re-sync retains original InvoiceTransID #14733</td>
+                <td>Security &amp; Contracts</td>
+                <td>Idempotency &amp; Replay Attack Defense: Re-sync retains original InvoiceTransID #14733</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Re-sync operations assert InvoiceTransID stability; no duplicate remote records created
@@ -5008,18 +5008,18 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-038</strong></td>
-                <td>Banking & Financial Security</td>
-                <td>Negative Payment Injection & Anti-Siphoning Defense (Blocks negative amounts in PostReceiveMoney)</td>
+                <td>Banking &amp; Financial Security</td>
+                <td>Negative Payment Injection &amp; Anti-Siphoning Defense (Blocks negative amounts in PostReceiveMoney)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Financial accounting invariant enforced: TotalAmount in PostReceiveMoney strictly validated > 0
+                    Financial accounting invariant enforced: TotalAmount in PostReceiveMoney strictly validated &gt; 0
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-SEC-039</strong></td>
-                <td>Banking & Financial Security</td>
-                <td>Double-Spending & Duplicate Transaction Replay Defense (Prevents duplicate balance deductions on identical RMNo)</td>
+                <td>Banking &amp; Financial Security</td>
+                <td>Double-Spending &amp; Duplicate Transaction Replay Defense (Prevents duplicate balance deductions on identical RMNo)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Replay detection validated on duplicate RMNo and ReferenceNo pairs; prevents duplicate general ledger deductions
@@ -5028,8 +5028,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-040</strong></td>
-                <td>Banking & Financial Security</td>
-                <td>Overpayment State Machine Integrity (Enforces ReceiveTypeID=3 and decoupling of direct mapping when Paid > Due)</td>
+                <td>Banking &amp; Financial Security</td>
+                <td>Overpayment State Machine Integrity (Enforces ReceiveTypeID=3 and decoupling of direct mapping when Paid &gt; Due)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Surplus settlement rule verified: ReceiveTypeID switches from 1 to 3 with MappingTransactionID=0 for unallocated credit
@@ -5038,8 +5038,8 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-041</strong></td>
-                <td>Banking & Financial Security</td>
-                <td>Currency Arbitrage & Exchange Rate Tampering Prevention (Blocks unauthorized foreign currencies on SGD ledger)</td>
+                <td>Banking &amp; Financial Security</td>
+                <td>Currency Arbitrage &amp; Exchange Rate Tampering Prevention (Blocks unauthorized foreign currencies on SGD ledger)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     CurrencyCode integrity validated against organization domestic currency (SGD) with 1.0 domestic parity
@@ -5048,7 +5048,7 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-042</strong></td>
-                <td>Banking & Financial Security</td>
+                <td>Banking &amp; Financial Security</td>
                 <td>OWASP API1 BOLA/IDOR Defense on Payment Allocation (Prevents cross-customer debt settlement via MappingTransactionID)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
@@ -5058,18 +5058,18 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-043</strong></td>
-                <td>Banking & Financial Security</td>
+                <td>Banking &amp; Financial Security</td>
                 <td>Salami-Slicing Fraud Defense (Sub-cent precision and penny-skimming truncation validation)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Sub-cent amounts (< $0.005) round to $0.00; accumulated sum matches penny rounding without balance leakage
+                    Sub-cent amounts (&lt; $0.005) round to $0.00; accumulated sum matches penny rounding without balance leakage
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-SEC-044</strong></td>
-                <td>Banking & Financial Security</td>
-                <td>Bank Account Number & Financial Data Privacy Audit (Audits MAS TRM compliance on unmasked bank accounts in sync payloads)</td>
+                <td>Banking &amp; Financial Security</td>
+                <td>Bank Account Number &amp; Financial Data Privacy Audit (Audits MAS TRM compliance on unmasked bank accounts in sync payloads)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Audited live sync logs: Diagnosed unmasked bank account names (DBS Bank Account 1234567890); flagged for data masking
@@ -5078,7 +5078,7 @@ Route::middleware(['auth:api'])->group(function () {
             </tr>
             <tr>
                 <td><strong>TC-SEC-045</strong></td>
-                <td>Banking & Financial Security</td>
+                <td>Banking &amp; Financial Security</td>
                 <td>Financial Audit Trail Immutability (Enforces append-only sync logs; blocks DELETE /api/infotech/logs)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
@@ -5089,7 +5089,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-DEF-001</strong></td>
                 <td>Defect Reproduction</td>
-                <td>Reproduction & Fix for BUG-INFOTECH-001: Product Sync False-Positive (Remote ID 0 on HTTP 500)</td>
+                <td>Reproduction &amp; Fix for BUG-INFOTECH-001: Product Sync False-Positive (Remote ID 0 on HTTP 500)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Asserted Log #93 defect; verified remediation code checking response.isSuccess === true
@@ -5106,7 +5106,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-DEF-002</strong></td>
                 <td>Defect Reproduction</td>
-                <td>Reproduction & Fix for BUG-INFOTECH-002: Product Sync Log Payload Conflation (request_url='PostInvoice')</td>
+                <td>Reproduction &amp; Fix for BUG-INFOTECH-002: Product Sync Log Payload Conflation (request_url=&#x27;PostInvoice&#x27;)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Asserted product log conflation; verified remediation mapping product module to PostItem
@@ -5123,7 +5123,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-DEF-003</strong></td>
                 <td>Defect Reproduction</td>
-                <td>Reproduction & Fix for BUG-INFOTECH-003: Duplicate ItemCode Error Resolution via GetItemByCode fallback</td>
+                <td>Reproduction &amp; Fix for BUG-INFOTECH-003: Duplicate ItemCode Error Resolution via GetItemByCode fallback</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Asserted invoice failure on duplicate item; verified fallback retrieves remote ItemID #1055
@@ -5140,7 +5140,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-DEF-004</strong></td>
                 <td>Defect Reproduction</td>
-                <td>Reproduction & Fix for BUG-INFOTECH-004: OAuth Consent Screen Validation on Unselected Organization</td>
+                <td>Reproduction &amp; Fix for BUG-INFOTECH-004: OAuth Consent Screen Validation on Unselected Organization</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Asserted silent button drop; verified Angular validation raising explicit error toast
@@ -5157,7 +5157,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-DEF-005</strong></td>
                 <td>Defect Reproduction</td>
-                <td>Reproduction & Fix for BUG-INFOTECH-005: Direct GET /api/invoice/{id} Fatal 500 Crash vs v1 endpoint</td>
+                <td>Reproduction &amp; Fix for BUG-INFOTECH-005: Direct GET /api/invoice/{id} Fatal 500 Crash vs v1 endpoint</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Asserted legacy endpoint 500 crash; verified modern /api/invoice-v1/{id} returns HTTP 200
@@ -5174,7 +5174,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-DEF-006</strong></td>
                 <td>Defect Reproduction</td>
-                <td>Reproduction & Fix for BUG-INFOTECH-006: Hardcoded InvoiceStatusTypeID=3 Rejection on Settled Invoices</td>
+                <td>Reproduction &amp; Fix for BUG-INFOTECH-006: Hardcoded InvoiceStatusTypeID=3 Rejection on Settled Invoices</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Asserted Info-Tech rejection on fully paid invoices; verified dynamic status resolution (StatusTypeID: 4)
@@ -5191,10 +5191,10 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-GW-001</strong></td>
                 <td>QA Guide Workflows</td>
-                <td>Section 1: 8-Stage Sync Architecture & Sequence Verification (FSM Action -> Log Entry)</td>
+                <td>Section 1: 8-Stage Sync Architecture &amp; Sequence Verification (FSM Action -&gt; Log Entry)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified complete 8-step pipeline matching Page 1 & 2 architecture flowchart
+                    Verified complete 8-step pipeline matching Page 1 &amp; 2 architecture flowchart
                     
                 </td>
             </tr>
@@ -5446,14 +5446,14 @@ Route::middleware(['auth:api'])->group(function () {
                 <td>Section 3: Special Business Rules - Mixed Line Items Exclusion (Header, Other, Asset excluded; only Product/Service synced)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified payload filtering: only Product & Service items are posted; 3 excluded items removed from calculation
+                    Verified payload filtering: only Product &amp; Service items are posted; 3 excluded items removed from calculation
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-GW-023</strong></td>
                 <td>QA Guide Workflows</td>
-                <td>Section 3: Special Business Rules - 100% Excluded Line Items Validation Rule (Marked 'Sync Failed (Skipped)')</td>
+                <td>Section 3: Special Business Rules - 100% Excluded Line Items Validation Rule (Marked &#x27;Sync Failed (Skipped)&#x27;)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Verified business validation: Invoices containing only Header, Other or Asset items fail sync with clear reason
@@ -5463,7 +5463,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-GW-024</strong></td>
                 <td>QA Guide Workflows</td>
-                <td>Section 4: Trigger Events - invoice_created ('Invoice Created' badge in Sync Logs)</td>
+                <td>Section 4: Trigger Events - invoice_created (&#x27;Invoice Created&#x27; badge in Sync Logs)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Verified trigger event logged when new invoice is created and saved
@@ -5473,7 +5473,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-GW-025</strong></td>
                 <td>QA Guide Workflows</td>
-                <td>Section 4: Trigger Events - invoice_updated ('Invoice Updated' badge in Sync Logs)</td>
+                <td>Section 4: Trigger Events - invoice_updated (&#x27;Invoice Updated&#x27; badge in Sync Logs)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Verified trigger event logged when existing invoice is edited or updated
@@ -5483,10 +5483,10 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-GW-026</strong></td>
                 <td>QA Guide Workflows</td>
-                <td>Section 4: Trigger Events - status_updated ('Status: Marked as Sent' badge in Sync Logs)</td>
+                <td>Section 4: Trigger Events - status_updated (&#x27;Status: Marked as Sent&#x27; badge in Sync Logs)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified trigger event logged on status change (Marked as Sent -> Awaiting Payment)
+                    Verified trigger event logged on status change (Marked as Sent -&gt; Awaiting Payment)
                     
                     <details class="screenshot-container" style="margin-top: 4px;">
                         <summary>📸 View Evidence</summary>
@@ -5500,17 +5500,17 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-GW-027</strong></td>
                 <td>QA Guide Workflows</td>
-                <td>Section 4: Trigger Events - status_updated ('Status: Cancelled' badge in Sync Logs)</td>
+                <td>Section 4: Trigger Events - status_updated (&#x27;Status: Cancelled&#x27; badge in Sync Logs)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
-                    Verified trigger event logged on status change (Cancelled -> Void)
+                    Verified trigger event logged on status change (Cancelled -&gt; Void)
                     
                 </td>
             </tr>
             <tr>
                 <td><strong>TC-GW-028</strong></td>
                 <td>QA Guide Workflows</td>
-                <td>Section 4: Trigger Events - manual_sync ('Manual Sync' badge on Detail Page button click)</td>
+                <td>Section 4: Trigger Events - manual_sync (&#x27;Manual Sync&#x27; badge on Detail Page button click)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Verified trigger event logged when top-right Re-sync button is clicked
@@ -5527,7 +5527,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-GW-029</strong></td>
                 <td>QA Guide Workflows</td>
-                <td>Section 4: Trigger Events - bulk_sync ('Bulk Sync' badge on Invoice Listing Actions)</td>
+                <td>Section 4: Trigger Events - bulk_sync (&#x27;Bulk Sync&#x27; badge on Invoice Listing Actions)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Verified trigger event logged per selected invoice during bulk sync execution
@@ -5544,7 +5544,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-GW-030</strong></td>
                 <td>QA Guide Workflows</td>
-                <td>Section 4: Trigger Events - payment_received ('Payment Received' badge in Sync Logs)</td>
+                <td>Section 4: Trigger Events - payment_received (&#x27;Payment Received&#x27; badge in Sync Logs)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Verified trigger event logged when payment is recorded against an invoice
@@ -5554,7 +5554,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-GW-031</strong></td>
                 <td>QA Guide Workflows</td>
-                <td>Section 4: Trigger Events - payment_updated ('Payment Updated' badge in Sync Logs)</td>
+                <td>Section 4: Trigger Events - payment_updated (&#x27;Payment Updated&#x27; badge in Sync Logs)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Verified trigger event logged when payment amount or date is edited
@@ -5564,7 +5564,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-GW-032</strong></td>
                 <td>QA Guide Workflows</td>
-                <td>Section 4: Trigger Events - payment_deleted ('Payment Deleted' badge in Sync Logs)</td>
+                <td>Section 4: Trigger Events - payment_deleted (&#x27;Payment Deleted&#x27; badge in Sync Logs)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Verified trigger event logged when payment is reversed or deleted
@@ -5574,7 +5574,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-GW-033</strong></td>
                 <td>QA Guide Workflows</td>
-                <td>Section 4: Trigger Events - credit_note_applied ('Credit Note Applied' badge in Sync Logs)</td>
+                <td>Section 4: Trigger Events - credit_note_applied (&#x27;Credit Note Applied&#x27; badge in Sync Logs)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Verified trigger event logged when Sales Credit Note is issued against an invoice
@@ -5584,7 +5584,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-GW-034</strong></td>
                 <td>QA Guide Workflows</td>
-                <td>Section 6: Checklist TC1 - Create a New Invoice (Standard Flow, Under Sync -> Green Synced)</td>
+                <td>Section 6: Checklist TC1 - Create a New Invoice (Standard Flow, Under Sync -&gt; Green Synced)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Standard flow completed: Customer + 2 products created, under sync displayed, green synced assigned
@@ -5601,7 +5601,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-GW-035</strong></td>
                 <td>QA Guide Workflows</td>
-                <td>Section 6: Checklist TC2 - Invoice with Excluded Items (Tag: [3] Item(s) Excluded & Tooltip)</td>
+                <td>Section 6: Checklist TC2 - Invoice with Excluded Items (Tag: [3] Item(s) Excluded &amp; Tooltip)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Header, Asset, and Other item excluded; amber exclusion badge displayed with hover breakdown
@@ -5611,7 +5611,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-GW-036</strong></td>
                 <td>QA Guide Workflows</td>
-                <td>Section 6: Checklist TC3 - Status Transition (Draft -> Sent -> Cancelled / Void in Info-Tech)</td>
+                <td>Section 6: Checklist TC3 - Status Transition (Draft -&gt; Sent -&gt; Cancelled / Void in Info-Tech)</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Status transition verified: Draft (Tab 1), Sent (Awaiting Payment Tab 3), Cancelled (Void Tab 6)
@@ -5662,7 +5662,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr>
                 <td><strong>TC-GW-039</strong></td>
                 <td>QA Guide Workflows</td>
-                <td>Section 6: Checklist TC6 & TC7 - Payment Added, Reduced Balance, and Failure Tooltip Handling</td>
+                <td>Section 6: Checklist TC6 &amp; TC7 - Payment Added, Reduced Balance, and Failure Tooltip Handling</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Payment recorded, reduced balance in Awaiting Payment verified, error tooltip on failed state verified

@@ -13,6 +13,7 @@ Features:
 import time
 import base64
 import io
+from html import escape as html_escape
 from pathlib import Path
 from typing import Dict, Any, List, Optional
 from PIL import Image
@@ -652,14 +653,19 @@ class InfoTechReporter:
                         </div>
                     </details>"""
 
+            s_id = html_escape(str(s.get('id', '')))
+            s_mod = html_escape(str(s.get('module', '')))
+            s_desc = html_escape(str(s.get('description', '')))
+            s_ev = html_escape(str(s.get('evidence', '')))
+            st_esc = html_escape(str(st))
             html += f"""
             <tr>
-                <td><strong>{s.get('id')}</strong></td>
-                <td>{s.get('module')}</td>
-                <td>{s.get('description')}</td>
-                <td><span class="badge {badge_class}">{st}</span></td>
+                <td><strong>{s_id}</strong></td>
+                <td>{s_mod}</td>
+                <td>{s_desc}</td>
+                <td><span class="badge {badge_class}">{st_esc}</span></td>
                 <td>
-                    {s.get('evidence')}
+                    {s_ev}
                     {ss_link}
                 </td>
             </tr>"""
