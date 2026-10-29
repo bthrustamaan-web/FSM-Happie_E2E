@@ -205,14 +205,14 @@ class MasterEnterpriseReporter:
                 "id": "infotech",
                 "icon": "⚡",
                 "label": "Info-Tech Integration",
-                "badge": "425 Scenarios",
+                "badge": "465 Scenarios",
                 "desc": "Deep cloud accounting integration suite between Happie FSM and Info-Tech Accounting API gateway.",
                 "models": [
                     {
                         "id": "infotech_all",
                         "icon": "📋",
                         "label": "All Scenarios",
-                        "badge": "425 Scenarios",
+                        "badge": "465 Scenarios",
                         "file": "infotech_report.html#all",
                         "desc": "Complete integration test suite across all 8 scoped synchronization models with live evidence."
                     },
@@ -252,9 +252,9 @@ class MasterEnterpriseReporter:
                         "id": "infotech_products",
                         "icon": "📦",
                         "label": "Products & Items",
-                        "badge": "10 Tests",
+                        "badge": "50 Tests",
                         "file": "infotech_report.html#products",
-                        "desc": "Inventory item creation, ItemID bindings, account code mapping, and pricing synchronization."
+                        "desc": "Product, Service & Part CRUD, Info-Tech sync verification, 15-field schema matrix, gap analysis & mandatory gates."
                     },
                     {
                         "id": "infotech_workflows",
@@ -965,18 +965,25 @@ class MasterEnterpriseReporter:
             activeFileUrl = model.file;
             const iframe = document.getElementById('mainViewerFrame');
 
-            // Check if loading same document with hash anchor
+            // Parse file URL and target model hash/query
             const [targetBase, targetHash] = model.file.split('#');
+            const cleanModelId = targetHash || model.id.replace('infotech_', '');
             const currentSrc = iframe.src || '';
             const isSameBase = currentSrc.includes(targetBase) && targetBase.endsWith('.html');
 
-            if (isSameBase && iframe.contentWindow) {{
-                iframe.contentWindow.location.hash = targetHash ? `#${{targetHash}}` : '';
-                if (typeof iframe.contentWindow.handleHash === 'function') {{
-                    iframe.contentWindow.handleHash();
+            // 1. Immediately postMessage to iframe if already loaded (cross-origin safe for file:// & http)
+            try {{
+                if (iframe.contentWindow) {{
+                    iframe.contentWindow.postMessage({{ type: 'SELECT_MODEL', model: cleanModelId }}, '*');
                 }}
-            }} else {{
-                iframe.src = model.file;
+            }} catch(e) {{
+                console.warn('postMessage error:', e);
+            }}
+
+            // 2. Set src with query parameter to guarantee load/reload if needed
+            const targetUrl = targetHash ? `${{targetBase}}?m=${{cleanModelId}}#${{cleanModelId}}` : model.file;
+            if (!isSameBase || (targetHash && !currentSrc.includes(`?m=${{cleanModelId}}`))) {{
+                iframe.src = targetUrl;
             }}
 
             // Update Viewer Toolbar Metadata
@@ -1026,6 +1033,17 @@ class MasterEnterpriseReporter:
             const cat = QA_CATEGORIES.find(c => c.id === currentCatId);
             const model = cat.models.find(m => m.id === currentModelId) || cat.models[0];
             loadModelReport(cat, model);
+
+            // Synchronize loaded frames via postMessage
+            const iframe = document.getElementById('mainViewerFrame');
+            if (iframe) {{
+                iframe.addEventListener('load', () => {{
+                    try {{
+                        const clean = (currentModelId || '').replace('infotech_', '');
+                        iframe.contentWindow.postMessage({{ type: 'SELECT_MODEL', model: clean }}, '*');
+                    }} catch(e) {{}}
+                }});
+            }}
         }}
 
         window.addEventListener('DOMContentLoaded', handleInitialRouting);

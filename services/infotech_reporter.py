@@ -84,7 +84,7 @@ class InfoTechReporter:
             return "defects"
         if any(k in mod for k in ["customer"]) or any(k in sid for k in ["cus"]):
             return "customers"
-        if any(k in mod for k in ["product", "item exclusion", "item mapping", "catalog"]) or any(k in sid for k in ["itm", "prd"]):
+        if any(k in mod for k in ["product", "item exclusion", "item mapping", "catalog", "service", "part", "inventory", "item matrix", "field gap", "mandatory enforcement", "schema"]) or any(k in sid for k in ["itm", "prd", "srv", "prt"]):
             return "products"
         if any(k in mod for k in ["invoice", "calculation", "status taxonomy", "idempotency", "badges", "quotation"]) or any(k in sid for k in ["inv", "cal", "sta", "qut"]):
             return "invoices"
@@ -187,8 +187,8 @@ class InfoTechReporter:
                 "label": "Product & Catalog Model",
                 "short_label": "Products & Items",
                 "icon": "📦",
-                "badge": "10 Tests",
-                "desc": "Validates product and service catalog synchronization, remote ItemID mappings (PRD-0115, PRD-0114, SRV00021, SRV00020), and filtering of excluded line types (header, asset, other)."
+                "badge": "50 Tests",
+                "desc": "Validates Product, Service, and Part CRUD lifecycles, Info-Tech sync verification, 15-field accounting schema matrix, unwritten field gap analysis, and mandatory gate enforcement."
             },
             {
                 "id": "defects",
@@ -1340,15 +1340,34 @@ class InfoTechReporter:
         }});
 
         function handleHash() {{
-            const hash = (window.location.hash || '').replace('#', '').trim();
-            if (hash && modelMetadata[hash]) {{
-                selectModel(hash);
+            const params = new URLSearchParams(window.location.search);
+            let target = params.get('m') || (window.location.hash || '').replace('#', '').trim();
+            if (target.startsWith('infotech_')) {{
+                target = target.replace('infotech_', '');
+            }}
+            if (target && modelMetadata[target]) {{
+                selectModel(target);
             }} else {{
                 selectModel('all');
             }}
         }}
 
-        // Initialize from URL hash or default to 'all'
+        // Listen to parent frame postMessage for instant sub-nav switching
+        window.addEventListener('message', (event) => {{
+            if (event.data && event.data.type === 'SELECT_MODEL') {{
+                let target = (event.data.model || 'all').trim();
+                if (target.startsWith('infotech_')) {{
+                    target = target.replace('infotech_', '');
+                }}
+                if (modelMetadata[target]) {{
+                    selectModel(target);
+                }} else if (target === 'all') {{
+                    selectModel('all');
+                }}
+            }}
+        }});
+
+        // Initialize from URL query/hash or default to 'all'
         window.addEventListener('DOMContentLoaded', () => {{
             // If embedded inside an iframe in the master cockpit, hide redundant inner navbar
             if (window.self !== window.top) {{

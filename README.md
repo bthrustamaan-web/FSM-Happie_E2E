@@ -6,7 +6,7 @@ This platform provides end-to-end quality assurance across the entire enterprise
 1. **Interactive Two-Tier Master QA Cockpit**: Unified visual navigation with dynamic model sub-navbars and proof screenshots.
 2. **14 Core FSM CRUD Business Modules**: Full lifecycle validation (Create, Read, Update, Delete, Status Transitions, and Relational Cascades) with step-by-step UI screenshots.
 3. **Master Export Validation Suite**: Column-by-column schema and row-by-row accuracy verification across all 4 export engines (115 total columns, 6,200+ records).
-4. **Info-Tech Accounting Cloud Integration**: 425 deep synchronization scenarios spanning 8 scoped architectural models with live side-by-side evidence proofs.
+4. **Info-Tech Accounting Cloud Integration**: 465 deep synchronization scenarios spanning 8 scoped architectural models with live side-by-side evidence proofs.
 5. **Invoice Calculation Matrix ($30 Tax Adjustment)**: 67 exhaustive mathematical test cases auditing subtotal, GST 9% penny precision, developer's synthetic $30 0% tax adjustment ("ZR"), and status mutations.
 6. **Enterprise Security Penetration Audits**: 21 OWASP penetration tests verifying SQLi, Polyglot XSS, IDOR/BOLA multi-tenant isolation, JWT token TTL, and financial audit immutability.
 7. **Defect Playbook & Fix Verification**: Reproductions, audit logs, and verified production code fixes for BUG-INFOTECH-001 through BUG-INFOTECH-007.
@@ -28,8 +28,8 @@ LEVEL 2: DYNAMIC MODEL SUB-NAVBAR (With Step-by-Step UI Screenshots)
 │                          [ 🎯 Projects ] [ 📍 Sites ] [ 🚚 Suppliers ] [ 📅 Leaves ]
 ├── Export Testing ──────► [ 📊 Master Overview ] [ 👥 Customers (18 Cols) ] [ 📑 Quotations (37 Cols) ]
 │                          [ 🧾 Invoices (45 Cols) ] [ 💳 Payments (15 Cols) ]
-├── Info-Tech Sync ──────► [ 📋 All Scenarios (425) ] [ 🧾 Invoices Sync (177) ] [ 💳 Payments Sync (98) ]
-│                          [ 🛡️ Security Contracts (47) ] [ 👥 Customers (5) ] [ 📦 Products (10) ]
+├── Info-Tech Sync ──────► [ 📋 All Scenarios (465) ] [ 🧾 Invoices Sync (177) ] [ 💳 Payments Sync (98) ]
+│                          [ 🛡️ Security Contracts (47) ] [ 👥 Customers (5) ] [ 📦 Products & Items (50) ]
 │                          [ 🤖 Workflows (81) ] [ 🐛 Defect Playbook (7) ]
 ├── Calculations ────────► [ 🧮 Full Matrix (67) ] [ 💵 $30 0% Tax Adj ("ZR") ] [ 🎯 GST 9% Precision ]
 │                          [ 🔄 Status Mutations ] [ ➕ Multi-Line Summation ]
@@ -71,15 +71,32 @@ Automated schema validation, row-by-row cell comparison, and discrepancy evaluat
 
 ---
 
-### 3. ⚡ Info-Tech Accounting Cloud Integration (425 Scenarios)
+### 3. ⚡ Info-Tech Accounting Cloud Integration (465 Scenarios)
 A deep integration verification suite for the cloud accounting gateway between Happie FSM and Info-Tech Accounting:
 - **Invoices Sync (177 Tests)**: Draft, Sent, Paid, Void, Part-Paid status synchronizations, credit notes against invoices, and remote transaction ID bindings.
 - **Payments & Receive Money (98 Tests)**: Partial settlements ($500.00), overpayments triggering amber `[Op]` badges, deletion reversals, and balance restorations.
 - **Security Contracts (47 Tests)**: OAuth bearer token validation, multi-tenant isolation (Tenant 1027, SGD), and payload guardrails.
 - **Customers Sync (5 Tests)**: Remote ContactID bindings, address cascades, and update synchronization.
-- **Products & Items Sync (10 Tests)**: Inventory catalog synchronization, account code bindings, and pricing parity.
+- **Products & Items Sync (50 Tests)**: Full CRUD for Products, Services, and Spare Parts with live Info-Tech sync verification, 15-field accounting schema matrix, unwritten field gap analysis, and mandatory sync gate enforcement.
 - **Automated Workflows (81 Tests)**: Quotation-to-invoice transitions, webhook triggers, batch sync, and retry queues.
 - **Defects Playbook (7 Bugs)**: Reproduction playbooks and verified code fixes for BUG-INFOTECH-001 through 007.
+
+#### Products, Services & Parts Sync Matrix & Field Parity:
+| Field Name | Type / Format | Info-Tech Status | Happie FSM Status | Sync Mapping / Requirement |
+| :--- | :--- | :--- | :--- | :--- |
+| `ItemCode` | String (<= 50 chars) | **Mandatory** (Unique Key) | Auto/Manual (`barcode`) | Maps 1:1 to Info-Tech ItemCode |
+| `ItemName` | String | **Mandatory** | Captured (`name`/`title`) | Maps 1:1 to Info-Tech ItemName |
+| `SalesUnitPrice` | Decimal (>= 0.00) | **Mandatory** (Sales) | Captured (`selling_price`) | Maps 1:1 to Info-Tech UnitPrice |
+| `PurchaseUnitPrice` | Decimal (>= 0.00) | Optional / Cost | Captured (`purchase_cost`) | Maps 1:1 to Info-Tech CostPrice |
+| `TaxCode` | Code (`SR`, `ZR`, `ES33`, `DS`) | **Mandatory** | Stored as Tax ID | Mapped to Singapore IRAS GST Codes |
+| `SalesAccount` | GL Code (e.g. 4000/200) | **Mandatory** | **Gap (Unwritten in FSM)** | Defaults to revenue code `200` |
+| `PurchaseAccount` | GL Code (e.g. 5000/300) | Required (PO) | **Gap (Unwritten in FSM)** | Defaults to expense code `5000` |
+| `InventoryAssetAccount`| GL Code (e.g. 1400) | Required (Stock) | **Gap (Unwritten in FSM)** | Required when `manage_stock=1` |
+| `UOM` | Code (`UNIT`, `PCS`, `HR`) | Standardized | Captured (`unit`) | Standardized unit of measurement |
+| `IsSales` | Boolean | **Mandatory** | Inferred (`is_sellable`) | Boolean flag for sales invoices |
+| `IsPurchase` | Boolean | **Mandatory** | **Gap (Unwritten in FSM)** | True for goods and spare parts |
+| `IsActive` | Boolean | **Mandatory** | Captured (`activated`) | Mirrors active/inactive lifecycle |
+| `CurrencyCode` | Code (`SGD`) | **Mandatory** | System Setting (`SGD`) | Strict Singapore Dollar standard |
 
 ---
 
