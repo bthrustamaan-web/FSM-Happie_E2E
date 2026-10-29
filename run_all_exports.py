@@ -62,7 +62,7 @@ EXPORT_MODULES: Dict[str, Dict[str, Any]] = {
     "infotech": {
         "name": "Info-Tech Accounting Export",
         "description": "One-Way Accounting Integration Gateway: Customer, Item, Invoice & Payment push",
-        "file": str(PROJECT_ROOT / "tests" / "infotech" / "test_infotech_security_contracts.py"),
+        "file": str(PROJECT_ROOT / "tests" / "infotech" / "test_infotech_security.py"),
         "report": "reports/infotech_master_report_latest.html",
         "category": "Accounting Export Gateway"
     }

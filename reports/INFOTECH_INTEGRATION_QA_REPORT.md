@@ -341,7 +341,7 @@ public function show($id) {
 
 ## 7. Banking & Financial Transaction Security Assessment (45 Scenarios)
 
-In financial transaction architectures, invoice generation, payment processing, and accounting synchronization must be verified against banking-grade threat models. The dedicated security penetration suite (`tests/infotech/test_infotech_security_contracts.py`) executes 45 rigorous automated assertions:
+In financial transaction architectures, invoice generation, payment processing, and accounting synchronization must be verified against banking-grade threat models. The dedicated security penetration suite (`tests/infotech/test_infotech_security.py`) executes 45 rigorous automated assertions:
 
 | Threat Category | Test ID | Attack / Invariant Vector | Banking Risk | Status |
 | :--- | :--- | :--- | :--- | :--- |

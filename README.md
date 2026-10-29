@@ -140,8 +140,8 @@ infotech/
 ├── tests/                              # Automated Pytest Test Suites
 │   ├── infotech/
 │   │   ├── test_infotech_integration.py          # 425 Info-Tech scenarios
-│   │   ├── test_infotech_security_contracts.py   # 21 security penetration tests
-│   │   ├── test_infotech_defect_reproduction.py  # 7 defect reproduction tests
+│   │   ├── test_infotech_security.py   # 21 security penetration tests
+│   │   ├── test_infotech_defects.py  # 7 defect reproduction tests
 │   │   └── test_invoice_calculation_matrix.py    # 67 calculation matrix tests
 │   ├── test_customer_export.py
 │   ├── test_quotation_export.py
@@ -222,7 +222,7 @@ python run_invoice_calculation_tests.py
 
 #### C. Run Security & Penetration Audits (21 Tests)
 ```powershell
-python -m pytest tests/infotech/test_infotech_security_contracts.py -v
+python -m pytest tests/infotech/test_infotech_security.py -v
 ```
 
 #### D. Run Export Quality & Schema Verification Suites

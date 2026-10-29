@@ -29,9 +29,9 @@ def run_suite(skip_pytest: bool = False):
     # 1. Run pytest on all 4 enterprise test suites (417 Scenarios)
     test_paths = [
         "tests/infotech/test_infotech_integration.py",
-        "tests/infotech/test_infotech_security_contracts.py",
-        "tests/infotech/test_infotech_defect_reproduction.py",
-        "tests/infotech/test_infotech_guide_workflows.py"
+        "tests/infotech/test_infotech_security.py",
+        "tests/infotech/test_infotech_defects.py",
+        "tests/infotech/test_infotech_workflows.py"
     ]
     if not skip_pytest:
         print(f"\n[Runner] Executing 417-Scenario Enterprise Master Suite across {len(test_paths)} test suites...\n")
