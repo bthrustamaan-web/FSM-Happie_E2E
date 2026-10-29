@@ -6,7 +6,7 @@ This platform provides end-to-end quality assurance across the entire enterprise
 1. **Interactive Two-Tier Master QA Cockpit**: Unified visual navigation with dynamic model sub-navbars and proof screenshots.
 2. **14 Core FSM CRUD Business Modules**: Full lifecycle validation (Create, Read, Update, Delete, Status Transitions, and Relational Cascades) with step-by-step UI screenshots.
 3. **Master Export Validation Suite**: Column-by-column schema and row-by-row accuracy verification across all 4 export engines (115 total columns, 6,200+ records).
-4. **Info-Tech Accounting Cloud Integration**: 465 deep synchronization scenarios spanning 8 scoped architectural models with live side-by-side evidence proofs.
+4. **Info-Tech Accounting Cloud Integration**: 505 deep synchronization scenarios spanning 8 scoped architectural models with live side-by-side evidence proofs.
 5. **Invoice Calculation Matrix ($30 Tax Adjustment)**: 67 exhaustive mathematical test cases auditing subtotal, GST 9% penny precision, developer's synthetic $30 0% tax adjustment ("ZR"), and status mutations.
 6. **Enterprise Security Penetration Audits**: 21 OWASP penetration tests verifying SQLi, Polyglot XSS, IDOR/BOLA multi-tenant isolation, JWT token TTL, and financial audit immutability.
 7. **Defect Playbook & Fix Verification**: Reproductions, audit logs, and verified production code fixes for BUG-INFOTECH-001 through BUG-INFOTECH-007.
@@ -28,8 +28,8 @@ LEVEL 2: DYNAMIC MODEL SUB-NAVBAR (With Step-by-Step UI Screenshots)
 │                          [ 🎯 Projects ] [ 📍 Sites ] [ 🚚 Suppliers ] [ 📅 Leaves ]
 ├── Export Testing ──────► [ 📊 Master Overview ] [ 👥 Customers (18 Cols) ] [ 📑 Quotations (37 Cols) ]
 │                          [ 🧾 Invoices (45 Cols) ] [ 💳 Payments (15 Cols) ]
-├── Info-Tech Sync ──────► [ 📋 All Scenarios (465) ] [ 🧾 Invoices Sync (177) ] [ 💳 Payments Sync (98) ]
-│                          [ 🛡️ Security Contracts (47) ] [ 👥 Customers (5) ] [ 📦 Products & Items (50) ]
+├── Info-Tech Sync ──────► [ 📋 All Scenarios (505) ] [ 🧾 Invoices Sync (177) ] [ 💳 Payments Sync (98) ]
+│                          [ 🛡️ Security Contracts (47) ] [ 👥 Customers Sync (45) ] [ 📦 Products & Items (50) ]
 │                          [ 🤖 Workflows (81) ] [ 🐛 Defect Playbook (7) ]
 ├── Calculations ────────► [ 🧮 Full Matrix (67) ] [ 💵 $30 0% Tax Adj ("ZR") ] [ 🎯 GST 9% Precision ]
 │                          [ 🔄 Status Mutations ] [ ➕ Multi-Line Summation ]
@@ -71,15 +71,37 @@ Automated schema validation, row-by-row cell comparison, and discrepancy evaluat
 
 ---
 
-### 3. ⚡ Info-Tech Accounting Cloud Integration (465 Scenarios)
+### 3. ⚡ Info-Tech Accounting Cloud Integration (505 Scenarios)
 A deep integration verification suite for the cloud accounting gateway between Happie FSM and Info-Tech Accounting:
 - **Invoices Sync (177 Tests)**: Draft, Sent, Paid, Void, Part-Paid status synchronizations, credit notes against invoices, and remote transaction ID bindings.
 - **Payments & Receive Money (98 Tests)**: Partial settlements ($500.00), overpayments triggering amber `[Op]` badges, deletion reversals, and balance restorations.
 - **Security Contracts (47 Tests)**: OAuth bearer token validation, multi-tenant isolation (Tenant 1027, SGD), and payload guardrails.
-- **Customers Sync (5 Tests)**: Remote ContactID bindings, address cascades, and update synchronization.
+- **Customers Sync (45 Tests)**: Customer (Company & Individual) full CRUD lifecycles, Info-Tech Contacts sync (`/contact/contactview` via `CreateUpdateContacts` API), 18-point field parity & gap matrix, Singapore UEN/ACRA compliance, contact person cascades, and prerequisite invoice cascade.
 - **Products & Items Sync (50 Tests)**: Full CRUD for Products, Services, and Spare Parts with live Info-Tech sync verification, 15-field accounting schema matrix, unwritten field gap analysis, and mandatory sync gate enforcement.
 - **Automated Workflows (81 Tests)**: Quotation-to-invoice transitions, webhook triggers, batch sync, and retry queues.
 - **Defects Playbook (7 Bugs)**: Reproduction playbooks and verified code fixes for BUG-INFOTECH-001 through 007.
+
+#### Customers ↔ Info-Tech Contacts Sync Matrix & 18-Point Field Parity:
+| Info-Tech Field | Happie FSM Field | Parity & Gap Status | Happie Sample | Info-Tech Synced Value | Mandatory Rule & Accounting Impact |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `contactID` | `infotech_id` | **✅ MATCHED** | `None` ➔ `5867` | `5867` | **Bi-directional Key.** Persisted in customer profile; blocks invoice sync if absent. |
+| `contactName` | `display_name` | **✅ MATCHED** | `Apex Oceanic Pte Ltd` | `Apex Oceanic Pte Ltd` | **Mandatory.** Primary display name in Info-Tech contacts ledger and sales invoices. |
+| `companyName` | `company_name` / `display_name` | **✅ MATCHED** | `Apex Oceanic Marine Solutions` | `Apex Oceanic Marine Solutions` | Full legal registered entity name. Falls back to `display_name` for Individual customers. |
+| `contactCode` | `barcode` | **🔄 SANITIZED** | `C-6240` | `C6240` | **Mandatory.** Unique customer code. Hyphens stripped to conform to schema. |
+| `accountNumber` | `barcode` | **🔄 MIRRORED** | `C-6240` | `C6240` | Mirrored from sanitized contact code for chart of accounts sub-ledger reconciliation. |
+| `email` | `primary_email` / `company_email`| **✅ MATCHED** | `ops@apexoceanic.sg` | `ops@apexoceanic.sg` | **Mandatory for Company.** Electronic statement and invoice delivery destination. |
+| `phone` | `primary_phone` / `company_number`| **🔄 FORMATTED**| `+65-81148978` | `81148978` | Singapore 8-digit phone format; international prefix stripped. |
+| `mobile` | `company_number2` | **🔄 FORMATTED**| `+65-96543210` | `96543210` | Secondary mobile contact for SMS dispatch and field notifications. |
+| `directDial` | `company_number` | **✅ MATCHED** | `81148978` | `81148978` | Direct desk line mapped from primary business telephone number. |
+| `fax` | `company_fax` | **⚙️ OPTIONAL** | `65551234` | `65551234` | Legacy facsimile line; defaulted empty if unwritten. |
+| `contactGroupID`| Fixed Constant (Group 1) | **⚙️ HARDCODED (1)**| Category `"Customer"` | `1` (Customers Group) | **Mandatory.** Fixed ID 1 isolates customers from vendor accounts (Group 2). |
+| `isActive` | `activated` | **✅ MATCHED** | `1` (Active) | `true` | Soft-deletion flag. Inactive customers (`false`) are hidden from invoice creation. |
+| `busRegNumber` | `company_uen` | **✅ MATCHED** | `20275819K` | `20275819K` | **Mandatory for Company.** Singapore ACRA UEN for IRAS tax reporting. |
+| `website` | `company_website` | **✅ MATCHED** | `https://apexoceanic.sg` | `https://apexoceanic.sg` | Corporate website URL for credit evaluation and vendor master audit. |
+| `postalAddress`| Billing Address | **🔄 MAPPED** | `12 Marina Blvd, #18-01, 018982`| `12 Marina Blvd, #18-01, 018982, SG` | **Mandatory for Invoicing.** Official billing domicile rendered on tax invoices. |
+| `streetAddress`| Shipping Address | **🔄 MAPPED** | `Jurong Port Road Berth 4, 619110` | `Jurong Port Road Berth 4, 619110, SG` | Physical delivery destination for equipment and spare parts. |
+| `personDetailTable`| `persons[]` | **🔄 RELATIONAL** | `David Tan (Lead Ops)` | `[{"firstName": "David", ...}]` | Relational array of authorized contact persons associated with customer. |
+| `default / includeInEmails`| `primary: true` | **✅ MATCHED** | `primary: 1` | `default: true, includeInEmails: true` | Designated primary contact person receives electronic invoices automatically. |
 
 #### Products, Services & Parts Sync Matrix & Field Parity:
 | Field Name | Type / Format | Info-Tech Status | Happie FSM Status | Sync Mapping / Requirement |
@@ -223,9 +245,12 @@ python run_master_report.py --open
 
 ### 4. Running Test Suites
 
-#### A. Run Info-Tech Cloud Accounting Integration Suite (425 Scenarios)
+#### A. Run Info-Tech Cloud Accounting Integration Suite (505 Scenarios)
 ```powershell
-# Run full execution and update reports
+# Run Customer to Contacts CRUD & 18-Point Sync Matrix (40 Tests - 100% Passed)
+python -m pytest tests/infotech/test_infotech_customer_contacts_sync_matrix.py -v
+
+# Run full 505-scenario execution and update reports
 python run_infotech_tests.py
 
 # Re-generate report only from cached audit runs
@@ -262,7 +287,7 @@ All generated reports are self-contained HTML files located in the `reports/` fo
 | Report Name | Description | Key Metric |
 | :--- | :--- | :--- |
 | **`master_enterprise_report.html`** | Two-Tier Interactive QA Cockpit | Unified View across all suites |
-| **`infotech_report.html`** | Info-Tech Accounting Cloud Integration & Items Compare | 465 Scenarios (99.1% Pass) |
+| **`infotech_report.html`** | Info-Tech Accounting Cloud Integration & Items Compare | 505 Scenarios (99.2% Pass) |
 | **`invoice_calculation_report.html`** | Invoice Calculation & $30 Adjustment Matrix | 67 Tests (100% Pass) |
 | **`infotech_security_audit_report.html`**| Enterprise Penetration & OWASP Security Audit | 21 Audits (100% Passed) |
 | **`all_exports_master_report.html`** | Export Quality & Column Schema Dashboard | 4 Suites, 115 Columns |

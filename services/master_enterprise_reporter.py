@@ -205,14 +205,14 @@ class MasterEnterpriseReporter:
                 "id": "infotech",
                 "icon": "⚡",
                 "label": "Info-Tech Integration",
-                "badge": "465 Scenarios",
+                "badge": "505 Scenarios",
                 "desc": "Deep cloud accounting integration suite between Happie FSM and Info-Tech Accounting API gateway.",
                 "models": [
                     {
                         "id": "infotech_all",
                         "icon": "📋",
                         "label": "All Scenarios",
-                        "badge": "465 Scenarios",
+                        "badge": "505 Scenarios",
                         "file": "infotech_report.html#all",
                         "desc": "Complete integration test suite across all 8 scoped synchronization models with live evidence."
                     },
@@ -244,9 +244,9 @@ class MasterEnterpriseReporter:
                         "id": "infotech_customers",
                         "icon": "👥",
                         "label": "Customers Sync",
-                        "badge": "5 Tests",
+                        "badge": "45 Tests",
                         "file": "infotech_report.html#customers",
-                        "desc": "Customer profile creation, remote ContactID linking, site cascades, and update sync."
+                        "desc": "Customer (Company & Individual) CRUD, Info-Tech Contacts sync (/contact/contactview), 18-point field parity & gap matrix."
                     },
                     {
                         "id": "infotech_products",
