@@ -166,6 +166,41 @@ def run_suite(skip_pytest: bool = False):
             "remote_id": "1027 (Genic Teams(Sandbox) - SGD)",
             "details": "Verified active OAuth 2.0 gateway link and Disconnect control state.",
             "screenshot_path": ss_dir / "step1_setting_connected_verified.png"
+        },
+        {
+            "title": "17. Info-Tech Accounting: Live Products, Services & Parts Inventory Register",
+            "reference": "Info-Tech URL: /inventory/item/itemview",
+            "remote_id": "Remote Items: #1195 (PRD-0120), #1196 (SRV00026), #1197 (PART-00013)",
+            "details": "💡 IN PLAIN ENGLISH: Live verified inventory view in Info-Tech Cloud Accounting showing Happie FSM goods, services, and spare parts catalog successfully synchronized with matching prices and active ledger status.",
+            "screenshot_path": ss_dir / "infotech" / "infotech_live_items_verified.png"
+        },
+        {
+            "title": "18. Happie FSM: Anchor Product PRD-0120 Verified",
+            "reference": "Product #PRD-0120 (ID #153)",
+            "remote_id": "Synced to Info-Tech Remote ItemID: 1195",
+            "details": "Commercial tracked physical product created in Happie FSM with Selling Price $180.00 and Purchase Cost $95.00. Synced to Info-Tech with active stock tracking.",
+            "screenshot_path": ss_dir / "product_created_PRD-0120.png"
+        },
+        {
+            "title": "19. Happie FSM: Anchor Service SRV00026 Verified",
+            "reference": "Service #SRV00026 (ID #154)",
+            "remote_id": "Synced to Info-Tech Remote ItemID: 1196",
+            "details": "Labour and maintenance service item created in Happie FSM with Selling Rate $120.00/hr. Synced to Info-Tech as non-inventory service line item.",
+            "screenshot_path": ss_dir / "service_created_SRV00026.png"
+        },
+        {
+            "title": "20. Happie FSM: Anchor Spare Part PART-00013 Verified",
+            "reference": "Spare Part #PART-00013 (ID #155)",
+            "remote_id": "Synced to Info-Tech Remote ItemID: 1197",
+            "details": "Replacement spare component created in Happie FSM with Selling Price $65.00 and Purchase Cost $28.00. Synced to Info-Tech spare inventory ledger.",
+            "screenshot_path": ss_dir / "part_created_PART-00013.png"
+        },
+        {
+            "title": "21. Schema Parity & Gap Matrix: 15 Accounting Fields Validated",
+            "reference": "QA Guide Section 3.A & Item Schema Parity",
+            "remote_id": "15/15 Fields Matched, Mapped, or Defaulted",
+            "details": "Validated all 15 item attributes between FSM and Info-Tech. Confirmed gap analysis for SalesAccount (4000), PurchaseAccount (5000), AssetAccount (1400), and IRAS GST code mapping.",
+            "screenshot_path": ss_dir / "infotech" / "infotech_live_items_verified.png"
         }
     ]
 

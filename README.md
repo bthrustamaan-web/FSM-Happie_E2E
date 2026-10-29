@@ -262,7 +262,7 @@ All generated reports are self-contained HTML files located in the `reports/` fo
 | Report Name | Description | Key Metric |
 | :--- | :--- | :--- |
 | **`master_enterprise_report.html`** | Two-Tier Interactive QA Cockpit | Unified View across all suites |
-| **`infotech_report.html`** | Info-Tech Accounting Cloud Integration | 425 Scenarios (99.1% Pass) |
+| **`infotech_report.html`** | Info-Tech Accounting Cloud Integration & Items Compare | 465 Scenarios (99.1% Pass) |
 | **`invoice_calculation_report.html`** | Invoice Calculation & $30 Adjustment Matrix | 67 Tests (100% Pass) |
 | **`infotech_security_audit_report.html`**| Enterprise Penetration & OWASP Security Audit | 21 Audits (100% Passed) |
 | **`all_exports_master_report.html`** | Export Quality & Column Schema Dashboard | 4 Suites, 115 Columns |

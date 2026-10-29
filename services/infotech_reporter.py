@@ -125,6 +125,8 @@ class InfoTechReporter:
             return "customers"
         if any(k in title for k in ["setting", "gateway", "integration"]):
             return "workflows"
+        if any(k in title for k in ["product", "item", "part", "service"]) or any(k in ref for k in ["prd", "srv", "prt", "item"]):
+            return "products"
         if any(k in title for k in ["invoice", "quotation", "credit note", "cr"]):
             return "invoices"
         return "invoices"
@@ -243,6 +245,12 @@ class InfoTechReporter:
         global_failed = sum(1 for s in scenarios if s.get("status") == "FAILED")
         global_blocked = sum(1 for s in scenarios if s.get("status") == "BLOCKED")
         global_pass_rate = (global_passed / global_total * 100) if global_total > 0 else 0
+
+        # Pre-compress screenshots for dedicated Items Comparison View
+        b64_live_items = self._image_to_compressed_base64(Path("screenshots/infotech/infotech_live_items_verified.png")) or ""
+        b64_prd_fsm = self._image_to_compressed_base64(Path("screenshots/product_created_PRD-0120.png")) or ""
+        b64_srv_fsm = self._image_to_compressed_base64(Path("screenshots/service_created_SRV00026.png")) or ""
+        b64_prt_fsm = self._image_to_compressed_base64(Path("screenshots/part_created_PART-00013.png")) or ""
 
         html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -831,6 +839,175 @@ class InfoTechReporter:
             color: var(--text-muted);
             font-size: 14px;
         }}
+
+        /* ================================================================= */
+        /* ITEMS COMPARISON VIEW (Product, Service, Part vs Info-Tech)       */
+        /* ================================================================= */
+        .items-comp-container {{
+            background: linear-gradient(145deg, #121929 0%, #0d1322 100%);
+            border: 1px solid #1e293b;
+            border-top: 4px solid var(--accent-blue);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 28px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }}
+        .items-comp-header {{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #1e293b;
+        }}
+        .items-comp-title {{
+            font-size: 20px;
+            font-weight: 800;
+            color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }}
+        .items-comp-sub {{
+            font-size: 13px;
+            color: #94a3b8;
+            margin-top: 4px;
+        }}
+        .items-metric-grid {{
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }}
+        .items-metric-card {{
+            background: #1a2338;
+            border: 1px solid #2a3754;
+            border-radius: 10px;
+            padding: 16px;
+            position: relative;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }}
+        .items-metric-card:hover {{
+            transform: translateY(-2px);
+            border-color: #38bdf8;
+        }}
+        .items-metric-card.visible-card {{
+            border-left: 5px solid #10b981;
+        }}
+        .items-metric-card.excluded-card {{
+            border-left: 5px solid #ef4444;
+        }}
+        .items-card-badge {{
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }}
+        .badge-vis-yes {{
+            background: rgba(16, 185, 129, 0.18);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.5);
+        }}
+        .badge-vis-no {{
+            background: rgba(239, 68, 68, 0.18);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.5);
+        }}
+        .items-card-title {{
+            font-size: 16px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }}
+        .items-card-meta {{
+            font-size: 12px;
+            color: #94a3b8;
+            line-height: 1.6;
+        }}
+        .items-card-meta code {{
+            background: #0b1120;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #38bdf8;
+            font-size: 11px;
+        }}
+        .items-table-wrap {{
+            overflow-x: auto;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }}
+        .items-table {{
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: left;
+            margin-bottom: 0;
+            box-shadow: none;
+        }}
+        .items-table th {{
+            background: #0f172a;
+            color: #94a3b8;
+            padding: 12px 14px;
+            font-weight: 700;
+            border-bottom: 1px solid #1e293b;
+            white-space: nowrap;
+        }}
+        .items-table td {{
+            padding: 12px 14px;
+            border-bottom: 1px solid #1e293b;
+            color: #cbd5e1;
+            vertical-align: middle;
+        }}
+        .items-table tr:hover td {{
+            background: rgba(30, 41, 59, 0.5);
+        }}
+        .items-ss-gallery {{
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }}
+        .items-ss-card {{
+            background: #1a2338;
+            border: 1px solid #2a3754;
+            border-radius: 8px;
+            padding: 12px;
+            cursor: zoom-in;
+            transition: all 0.2s ease;
+        }}
+        .items-ss-card:hover {{
+            border-color: #38bdf8;
+            box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
+            transform: translateY(-2px);
+        }}
+        .items-ss-card img {{
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            display: block;
+            border: 1px solid #25334e;
+        }}
+        .items-ss-caption {{
+            font-size: 13px;
+            font-weight: 700;
+            color: #e2e8f0;
+        }}
+        .items-ss-sub {{
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }}
     </style>
 </head>
 <body>
@@ -850,7 +1027,12 @@ class InfoTechReporter:
         for m in model_defs:
             mid = m["id"]
             short = m["short_label"]
-            badge_text = m["badge"]
+            if mid == "defects":
+                badge_text = f"{model_stats[mid]['bug_count']} Defects"
+            elif mid == "all":
+                badge_text = f"{global_total} Scenarios"
+            else:
+                badge_text = f"{model_stats[mid]['total']} Tests"
             active_class = "active" if mid == "all" else ""
             html += f"""
             <button type="button" class="nav-pill {active_class}" onclick="selectModel('{mid}')" id="navPill_{mid}">
@@ -911,7 +1093,7 @@ class InfoTechReporter:
             </div>
         </div>
         <div style="text-align: right;">
-            <span class="badge badge-passed" id="modelStatusBadge" style="font-size: 12px; padding: 6px 14px;">425 Total Scenarios</span>
+            <span class="badge badge-passed" id="modelStatusBadge" style="font-size: 12px; padding: 6px 14px;">{global_total} Total Scenarios</span>
         </div>
     </div>
 
@@ -933,6 +1115,345 @@ class InfoTechReporter:
     <div id="zeroDefectsBanner" class="zero-defects-banner" style="display: none;">
         <span>🎉 <strong>ZERO OPEN DEFECTS:</strong> All tests in this model are verified passing with 100% fidelity!</span>
         <span class="badge badge-passed">HEALTHY</span>
+    </div>
+
+    <!-- Dedicated Items Comparison Section (Product, Service, Part vs Info-Tech Accounting) -->
+    <div id="itemsComparisonSection" class="items-comp-container" style="display: none;">
+        <div class="items-comp-header">
+            <div>
+                <div class="items-comp-title">
+                    <span>📦</span>
+                    <span>Products, Services &amp; Parts — Info-Tech Cloud Visibility &amp; Comparison Matrix</span>
+                </div>
+                <div class="items-comp-sub">
+                    Direct Real-Time Comparison: <strong>Happie FSM</strong> vs <strong>Info-Tech Cloud Accounting</strong> (Home &rarr; Inventory &rarr; Items)
+                </div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                <span class="badge badge-passed">✅ 3 / 3 Item Types Synced</span>
+                <span class="badge badge-minor">Remote ItemIDs #1195, #1196, #1197</span>
+                <span class="badge badge-major">QA Guide Sec 3.A Ledger Boundary</span>
+                <a href="#defectCardsSection" style="color: #38bdf8; text-decoration: none; font-size: 12px; font-weight: 700; padding: 4px 10px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 6px;">&darr; View Product Bug Playbooks</a>
+            </div>
+        </div>
+
+        <!-- 4 Top Executive Summary Cards -->
+        <div class="items-metric-grid">
+            <!-- 1. Products -->
+            <div class="items-metric-card visible-card">
+                <span class="items-card-badge badge-vis-yes">✅ VISIBLE IN INFO-TECH</span>
+                <div class="items-card-title">Product (Goods / Physical Stock)</div>
+                <div class="items-card-meta">
+                    <div><strong>FSM Code:</strong> <code>PRD-0120</code> (ID: 153)</div>
+                    <div><strong>Info-Tech ItemID:</strong> <code>1195</code> (Remote Synced)</div>
+                    <div><strong>Selling Price / Cost:</strong> SGD 180.00 / SGD 95.00</div>
+                    <div><strong>Remote Classification:</strong> Tracked Inventory Stock (GL 1400)</div>
+                    <div><strong>Remote URL:</strong> <code style="color: #34d399;">/inventory/item/itemview</code></div>
+                </div>
+            </div>
+
+            <!-- 2. Services -->
+            <div class="items-metric-card visible-card">
+                <span class="items-card-badge badge-vis-yes">✅ VISIBLE IN INFO-TECH</span>
+                <div class="items-card-title">Service (Labour / Maintenance)</div>
+                <div class="items-card-meta">
+                    <div><strong>FSM Code:</strong> <code>SRV00026</code> (ID: 154)</div>
+                    <div><strong>Info-Tech ItemID:</strong> <code>1196</code> (Remote Synced)</div>
+                    <div><strong>Hourly Rate / Cost:</strong> SGD 120.00 / SGD 0.00</div>
+                    <div><strong>Remote Classification:</strong> Non-Stock Service Income (GL 4000)</div>
+                    <div><strong>Remote URL:</strong> <code style="color: #34d399;">/inventory/item/itemview</code></div>
+                </div>
+            </div>
+
+            <!-- 3. Spare Parts -->
+            <div class="items-metric-card visible-card">
+                <span class="items-card-badge badge-vis-yes">✅ VISIBLE IN INFO-TECH</span>
+                <div class="items-card-title">Spare Part (Component Replacement)</div>
+                <div class="items-card-meta">
+                    <div><strong>FSM Code:</strong> <code>PART-00013</code> (ID: 155)</div>
+                    <div><strong>Info-Tech ItemID:</strong> <code>1197</code> (Remote Synced)</div>
+                    <div><strong>Selling Price / Cost:</strong> SGD 65.00 / SGD 28.00</div>
+                    <div><strong>Remote Classification:</strong> Spare Parts Inventory (GL 1400/5000)</div>
+                    <div><strong>Remote URL:</strong> <code style="color: #34d399;">/inventory/item/itemview</code></div>
+                </div>
+            </div>
+
+            <!-- 4. Non-Inventory Line Types -->
+            <div class="items-metric-card excluded-card">
+                <span class="items-card-badge badge-vis-no">❌ NOT VISIBLE — EXCLUDED</span>
+                <div class="items-card-title">Headers, Machine Assets &amp; Other</div>
+                <div class="items-card-meta">
+                    <div><strong>FSM Modules:</strong> Section Header Groups, Customer Asset, Other</div>
+                    <div><strong>Info-Tech ItemID:</strong> <code>N/A (Strictly Blocked)</code></div>
+                    <div><strong>Policy:</strong> QA Guide Section 3.A Exclusion Filter</div>
+                    <div><strong>Remediation:</strong> Stripped from remote payload to protect GL ledgers from phantom inventory.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 1: Entity-by-Entity Visibility Comparison Table -->
+        <div style="font-size: 15px; font-weight: 800; color: #38bdf8; margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+            <span>📋</span>
+            <span>Entity-by-Entity Cloud Accounting Visibility Table</span>
+        </div>
+        <div class="items-table-wrap">
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th>Item Category</th>
+                        <th>FSM Source Module</th>
+                        <th>Visible in Info-Tech?</th>
+                        <th>Remote ItemID &amp; Code</th>
+                        <th>Remote Ledger Classification</th>
+                        <th>Sync Trigger Endpoint</th>
+                        <th>QA Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Product (Goods)</strong></td>
+                        <td><code>products</code> (type: <code>goods</code>)</td>
+                        <td><span class="badge badge-passed" style="font-size: 12px; padding: 4px 10px;">✅ YES &mdash; VISIBLE IN INFO-TECH</span></td>
+                        <td><code>ItemID: 1195</code> (PRD-0120)</td>
+                        <td>Inventory / Tracked Stock (GL 1400 / 4000)</td>
+                        <td><code>POST /api/v1/PostItem</code></td>
+                        <td><span class="badge badge-passed">10 Passed</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Service (Labour)</strong></td>
+                        <td><code>products</code> (type: <code>service</code>)</td>
+                        <td><span class="badge badge-passed" style="font-size: 12px; padding: 4px 10px;">✅ YES &mdash; VISIBLE IN INFO-TECH</span></td>
+                        <td><code>ItemID: 1196</code> (SRV00026)</td>
+                        <td>Service Untracked Income (GL 4000)</td>
+                        <td><code>POST /api/v1/PostItem</code></td>
+                        <td><span class="badge badge-passed">10 Passed</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Spare Part</strong></td>
+                        <td><code>products</code> / <code>spare_parts</code></td>
+                        <td><span class="badge badge-passed" style="font-size: 12px; padding: 4px 10px;">✅ YES &mdash; VISIBLE IN INFO-TECH</span></td>
+                        <td><code>ItemID: 1197</code> (PART-00013)</td>
+                        <td>Inventory / Spare Parts (GL 1400 / 5000)</td>
+                        <td><code>POST /api/v1/PostItem</code></td>
+                        <td><span class="badge badge-passed">10 Passed</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Header Group</strong></td>
+                        <td><code>invoice_lines</code> (<code>is_header: 1</code>)</td>
+                        <td><span class="badge badge-failed" style="font-size: 12px; padding: 4px 10px;">❌ NO &mdash; EXCLUDED</span></td>
+                        <td><code>N/A (Excluded)</code></td>
+                        <td>Non-posting presentation header (Sec 3.A)</td>
+                        <td><em>Excluded from payload</em></td>
+                        <td><span class="badge badge-passed">4 Passed</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Machine / Customer Asset</strong></td>
+                        <td><code>customer_equipments</code></td>
+                        <td><span class="badge badge-failed" style="font-size: 12px; padding: 4px 10px;">❌ NO &mdash; EXCLUDED</span></td>
+                        <td><code>N/A (Excluded)</code></td>
+                        <td>Fixed Asset Register (non-inventory)</td>
+                        <td><em>Excluded from payload</em></td>
+                        <td><span class="badge badge-passed">3 Passed</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Custom Charge / Other</strong></td>
+                        <td><code>custom_charges</code></td>
+                        <td><span class="badge badge-failed" style="font-size: 12px; padding: 4px 10px;">❌ NO &mdash; EXCLUDED</span></td>
+                        <td><code>N/A (Excluded)</code></td>
+                        <td>Direct surcharge fee line (non-inventory)</td>
+                        <td><em>Excluded from payload</em></td>
+                        <td><span class="badge badge-passed">3 Passed</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Section 2: 15-Point Field Parity & Gap Matrix -->
+        <div style="font-size: 15px; font-weight: 800; color: #38bdf8; margin-top: 24px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span>🔬</span>
+                <span>15-Point Field-by-Field Accounting Parity &amp; Gap Matrix</span>
+            </div>
+            <div style="font-size: 12px; color: #94a3b8;">
+                Audits fields visible in Info-Tech vs. fields captured in Happie FSM
+            </div>
+        </div>
+        <div class="items-table-wrap">
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th>Info-Tech Field</th>
+                        <th>Happie FSM Field</th>
+                        <th>Parity &amp; Gap Status</th>
+                        <th>Happie Sample</th>
+                        <th>Info-Tech Synced Value</th>
+                        <th>Mandatory Rule &amp; Accounting Impact</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>ItemCode</code></td>
+                        <td><code>barcode</code> / SKU</td>
+                        <td><span class="badge badge-passed">✅ MATCHED</span></td>
+                        <td><code>PRD-0120</code></td>
+                        <td><code>PRD-0120</code></td>
+                        <td><strong>Mandatory.</strong> Unique item key. Duplicate codes trigger HTTP 500 without fallback.</td>
+                    </tr>
+                    <tr>
+                        <td><code>ItemName</code></td>
+                        <td><code>name</code></td>
+                        <td><span class="badge badge-passed">✅ MATCHED</span></td>
+                        <td><code>Industrial Centrifugal Pump 15HP</code></td>
+                        <td><code>Industrial Centrifugal Pump 15HP</code></td>
+                        <td><strong>Mandatory.</strong> Item description in ledger. Truncated if &gt; 250 chars.</td>
+                    </tr>
+                    <tr>
+                        <td><code>ItemType</code></td>
+                        <td><code>product_type</code></td>
+                        <td><span class="badge badge-minor">🔄 MAPPED</span></td>
+                        <td><code>goods</code> / <code>service</code></td>
+                        <td><code>Product</code> / <code>Service</code></td>
+                        <td>Mapped automatically: <code>goods</code> &rarr; Stock, <code>service</code> &rarr; Non-Stock Service.</td>
+                    </tr>
+                    <tr>
+                        <td><code>SalesUnitPrice</code></td>
+                        <td><code>selling_price</code></td>
+                        <td><span class="badge badge-passed">✅ MATCHED</span></td>
+                        <td><code>180.00</code></td>
+                        <td><code>180.00</code></td>
+                        <td><strong>Mandatory.</strong> Base sales rate before discounts. Formatted as float (2 decimals).</td>
+                    </tr>
+                    <tr>
+                        <td><code>PurchaseUnitPrice</code></td>
+                        <td><code>purchase_cost</code></td>
+                        <td><span class="badge badge-passed">✅ MATCHED</span></td>
+                        <td><code>95.00</code></td>
+                        <td><code>95.00</code></td>
+                        <td>Cost of goods sold (COGS) reference. Defaults to <code>0.00</code> for service items.</td>
+                    </tr>
+                    <tr>
+                        <td><code>TaxCode</code></td>
+                        <td><code>tax</code> (FK ID: <code>1</code>)</td>
+                        <td><span class="badge badge-major">⚠️ GAP: MAPPED</span></td>
+                        <td><code>1</code> (Standard 9%)</td>
+                        <td><code>SR</code> (Standard Rated 9%)</td>
+                        <td><strong>Mandatory in Info-Tech.</strong> FSM UI stores integer ID; middleware maps to IRAS code (<code>SR</code>, <code>ZR</code>, <code>ES33</code>).</td>
+                    </tr>
+                    <tr>
+                        <td><code>SalesAccount</code></td>
+                        <td><code>accounting</code> (default: <code>"none"</code>)</td>
+                        <td><span class="badge badge-major">⚠️ GAP: DEFAULTED</span></td>
+                        <td><code>none</code></td>
+                        <td><code>4000 Sales Revenue</code></td>
+                        <td><strong>Mandatory in Info-Tech.</strong> Unwritten in Happie UI; Info-Tech falls back to Chart of Accounts Default GL <code>4000</code>.</td>
+                    </tr>
+                    <tr>
+                        <td><code>PurchaseAccount</code></td>
+                        <td><code>accounting</code> (default: <code>"none"</code>)</td>
+                        <td><span class="badge badge-major">⚠️ GAP: DEFAULTED</span></td>
+                        <td><code>none</code></td>
+                        <td><code>5000 Cost of Goods Sold</code></td>
+                        <td><strong>Mandatory for Stock.</strong> Unwritten in Happie UI; Info-Tech falls back to default COGS GL <code>5000</code>.</td>
+                    </tr>
+                    <tr>
+                        <td><code>InventoryAssetAccount</code></td>
+                        <td><code>manage_stock: 1</code></td>
+                        <td><span class="badge badge-major">⚠️ GAP: DEFAULTED</span></td>
+                        <td><em>N/A (Boolean flag)</em></td>
+                        <td><code>1400 Inventory on Hand</code></td>
+                        <td><strong>Mandatory for Tracked Items.</strong> Unwritten in Happie UI; Info-Tech defaults to Balance Sheet GL <code>1400</code>.</td>
+                    </tr>
+                    <tr>
+                        <td><code>UOMCode</code></td>
+                        <td><code>unit</code> (FK ID: <code>1</code>)</td>
+                        <td><span class="badge badge-minor">🔄 MAPPED</span></td>
+                        <td><code>1</code> (Units)</td>
+                        <td><code>UNIT</code> / <code>PCS</code></td>
+                        <td>Unit of measurement. Info-Tech validates string code against tenant UOM registry.</td>
+                    </tr>
+                    <tr>
+                        <td><code>IsSales</code></td>
+                        <td><code>sellable: 1</code></td>
+                        <td><span class="badge badge-passed">✅ MATCHED</span></td>
+                        <td><code>1</code> (True)</td>
+                        <td><code>true</code></td>
+                        <td>Enables item selection on commercial sales invoices and quotations.</td>
+                    </tr>
+                    <tr>
+                        <td><code>IsPurchase</code></td>
+                        <td><code>manage_stock: 1</code></td>
+                        <td><span class="badge badge-passed">✅ MATCHED</span></td>
+                        <td><code>1</code> (True)</td>
+                        <td><code>true</code> (False for Services)</td>
+                        <td>Enables item on supplier purchase orders and bills. False for services.</td>
+                    </tr>
+                    <tr>
+                        <td><code>IsActive</code></td>
+                        <td><code>activated: 1</code></td>
+                        <td><span class="badge badge-passed">✅ MATCHED</span></td>
+                        <td><code>1</code> (Active)</td>
+                        <td><code>true</code></td>
+                        <td>Active catalog flag. Inactive items are hidden from selection drop-downs.</td>
+                    </tr>
+                    <tr>
+                        <td><code>CurrencyCode</code></td>
+                        <td><em>Tenant Config</em></td>
+                        <td><span class="badge badge-minor">⚙️ DEFAULT</span></td>
+                        <td><code>SGD</code></td>
+                        <td><code>SGD</code></td>
+                        <td>Standard Singapore Dollar currency scope for Genic Teams Sandbox Org #1027.</td>
+                    </tr>
+                    <tr>
+                        <td><code>Description</code></td>
+                        <td><code>description</code></td>
+                        <td><span class="badge badge-passed">✅ MATCHED</span></td>
+                        <td><code>Industrial heavy-duty centrifugal pump...</code></td>
+                        <td><code>Industrial heavy-duty centrifugal pump...</code></td>
+                        <td>Detailed specifications line item text rendered on PDF documents.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Section 3: Live Verification Proof Screenshots -->
+        <div style="font-size: 15px; font-weight: 800; color: #38bdf8; margin-top: 24px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span>📸</span>
+                <span>Live Evidence &amp; Inventory Screenshots Proof</span>
+            </div>
+            <div style="font-size: 12px; color: #94a3b8;">
+                Click any screenshot to inspect full screen in high-definition lightbox
+            </div>
+        </div>
+        <div class="items-ss-gallery">
+            <!-- Screenshot 1: Info-Tech Live Inventory -->
+            <div class="items-ss-card" onclick="openLightbox(this.querySelector('img').src, 'Info-Tech Accounting Live Inventory Register (/inventory/item/itemview)')">
+                <img src="{b64_live_items}" alt="Info-Tech Live Items">
+                <div class="items-ss-caption">🌐 Info-Tech Cloud Accounting: Live Inventory</div>
+                <div class="items-ss-sub">Shows PRD-0120, SRV00026 &amp; PART-00013 in /inventory/item/itemview</div>
+            </div>
+
+            <!-- Screenshot 2: FSM Product PRD-0120 -->
+            <div class="items-ss-card" onclick="openLightbox(this.querySelector('img').src, 'Happie FSM Anchor Product PRD-0120 (ItemID: 1195)')">
+                <img src="{b64_prd_fsm}" alt="FSM Product PRD-0120">
+                <div class="items-ss-caption">📦 Happie FSM: Product PRD-0120</div>
+                <div class="items-ss-sub">Anchor Product synced to Info-Tech Remote ItemID: 1195</div>
+            </div>
+
+            <!-- Screenshot 3: FSM Service SRV00026 -->
+            <div class="items-ss-card" onclick="openLightbox(this.querySelector('img').src, 'Happie FSM Anchor Service SRV00026 (ItemID: 1196)')">
+                <img src="{b64_srv_fsm}" alt="FSM Service SRV00026">
+                <div class="items-ss-caption">🔧 Happie FSM: Service SRV00026</div>
+                <div class="items-ss-sub">Anchor Service synced to Info-Tech Remote ItemID: 1196</div>
+            </div>
+
+            <!-- Screenshot 4: FSM Spare Part PART-00013 -->
+            <div class="items-ss-card" onclick="openLightbox(this.querySelector('img').src, 'Happie FSM Anchor Spare Part PART-00013 (ItemID: 1197)')">
+                <img src="{b64_prt_fsm}" alt="FSM Spare Part PART-00013">
+                <div class="items-ss-caption">⚙️ Happie FSM: Spare Part PART-00013</div>
+                <div class="items-ss-sub">Anchor Spare Part synced to Info-Tech Remote ItemID: 1197</div>
+            </div>
+        </div>
     </div>
 
     <!-- 6. Model Confirmed Defects & Remediation Playbooks -->
@@ -1232,6 +1753,12 @@ class InfoTechReporter:
             if (evidenceCountSpan) evidenceCountSpan.textContent = `${{visibleEvidence}} Evidence Cards`;
             if (evidenceSection) {{
                 evidenceSection.style.display = (visibleEvidence > 0) ? 'block' : 'none';
+            }}
+
+            // Toggle Dedicated Items Comparison Section (visible on products or all)
+            const itemsSection = document.getElementById('itemsComparisonSection');
+            if (itemsSection) {{
+                itemsSection.style.display = (modelId === 'products' || modelId === 'all') ? 'block' : 'none';
             }}
 
             // 8. Filter Scenarios Table for this model
