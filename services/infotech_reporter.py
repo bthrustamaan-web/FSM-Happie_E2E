@@ -255,6 +255,8 @@ class InfoTechReporter:
         b64_fsm_cust_detail = self._image_to_compressed_base64(Path("screenshots/infotech/step2_customer_created_detail.png")) or ""
         b64_fsm_cust_badge = self._image_to_compressed_base64(Path("screenshots/infotech/step2_customer_synced_badge.png")) or ""
         b64_fsm_cust_persons = self._image_to_compressed_base64(Path("screenshots/customer_tab_contact_person.png")) or ""
+        b64_cust_overview = self._image_to_compressed_base64(Path("screenshots/infotech/infotech_customer_detail_verified.png")) or ""
+        b64_cust_edit_form = self._image_to_compressed_base64(Path("screenshots/infotech/infotech_customer_edit_form_verified.png")) or ""
 
         html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -1812,6 +1814,20 @@ class InfoTechReporter:
                 <img src="{b64_fsm_cust_persons}" alt="FSM Contact Person Cascade">
                 <div class="items-ss-caption">📋 Happie FSM: Contact Person Cascade</div>
                 <div class="items-ss-sub">Multi-tab persistence &amp; cascade to Info-Tech personDetailTable</div>
+            </div>
+
+            <!-- Screenshot 5: Info-Tech Customer 360 Overview Detail -->
+            <div class="items-ss-card" onclick="openLightbox(this.querySelector('img').src, 'Info-Tech Cloud Accounting: Live Customer Overview Detail Page (/contacts/overview)')">
+                <img src="{b64_cust_overview}" alt="Info-Tech Customer Overview Detail">
+                <div class="items-ss-caption">👤 Info-Tech: Customer Detail Overview</div>
+                <div class="items-ss-sub">Live 360 view in /contacts/overview showing basic details, addresses &amp; receivables</div>
+            </div>
+
+            <!-- Screenshot 6: Info-Tech Contact Edit & Field Parity Form -->
+            <div class="items-ss-card" onclick="openLightbox(this.querySelector('img').src, 'Info-Tech Cloud Accounting: Contact Edit &amp; Field Parity Form (/contacts/editcontact)')">
+                <img src="{b64_cust_edit_form}" alt="Info-Tech Contact Edit Form">
+                <div class="items-ss-caption">📝 Info-Tech: Contact Edit Form</div>
+                <div class="items-ss-sub">Populated fields: Contact Name, UEN, Account #, Phone, Mobile, Fax &amp; Website</div>
             </div>
         </div>
     </div>

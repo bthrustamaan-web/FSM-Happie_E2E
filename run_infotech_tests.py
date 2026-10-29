@@ -229,6 +229,20 @@ def run_suite(skip_pytest: bool = False):
             "remote_id": "personDetailTable: default=true, includeInEmails=true",
             "details": "Multi-tab persistence verified across Contact Persons and Billing/Shipping addresses. Cascade pushes primary contact person to Info-Tech personDetailTable with default=true and includeInEmails=true.",
             "screenshot_path": Path("screenshots/customer_tab_contact_person.png")
+        },
+        {
+            "title": "26. Info-Tech Accounting: Live Customer Overview Detail Page",
+            "reference": "Info-Tech URL: /contacts/overview?id=...",
+            "remote_id": "Live Customer 360 View: Apex_103644",
+            "details": "💡 IN PLAIN ENGLISH: Detail 360 overview of customer inside Info-Tech Cloud Accounting. Shows Basic Details (Contact Person, Phone, Email, Physical Address, Postal Address), Financial Balances, Outstanding Receivables, and Audit notes.",
+            "screenshot_path": ss_dir / "infotech_customer_detail_verified.png"
+        },
+        {
+            "title": "27. Info-Tech Accounting: Live Contact Edit & Field Parity Form",
+            "reference": "Info-Tech URL: /contacts/editcontact?id=...",
+            "remote_id": "Populated Customer Form: Apex_103644 (Account C6142)",
+            "details": "💡 IN PLAIN ENGLISH: Full customer edit form inside Info-Tech displaying synchronized fields: Contact Name (Apex_103644), Company Name (Apex Solutions 103644 Pte Ltd), Account Number (C6142), Primary Person, Phone, Mobile, Fax, and Website.",
+            "screenshot_path": ss_dir / "infotech_customer_edit_form_verified.png"
         }
     ]
 
