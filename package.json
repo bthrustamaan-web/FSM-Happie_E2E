@@ -1,0 +1,26 @@
+{
+  "name": "infotech",
+  "version": "1.0.0",
+  "description": "An enterprise-grade, end-to-end test automation and full-dataset validation framework built with **Playwright**, **Python**, **Pandas**, and **Pytest**.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bthrustamaan-web/FSM-Export.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/bthrustamaan-web/FSM-Export/issues"
+  },
+  "homepage": "https://github.com/bthrustamaan-web/FSM-Export#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "@types/node": "^26.6.6"
+  }
+}

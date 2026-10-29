@@ -1,158 +1,254 @@
-# Enterprise Export Automation & Validation Framework
+# Happie FSM Enterprise Test Automation & Cloud Integration Framework
 
-An enterprise-grade, end-to-end test automation and full-dataset validation framework built with **Playwright**, **Python**, **Pandas**, and **Pytest**. 
+An enterprise-grade test automation, full-dataset validation, and cloud integration assurance framework built with **Python**, **Playwright**, **Pandas**, and **Pytest**, designed for **Happie FSM** and **Info-Tech Accounting Cloud**.
 
-Designed to validate the entire export lifecycle across business modules:
-1. **CRM > Customer** (16 exported columns × 6,136+ live database records)
-2. **Sales > Quotation** (34 exported columns × all live quotations, line item expansion)
-3. **Sales > Invoice** (45 exported columns × all live invoices, GST & payment due tracking)
-4. **Sales > Payment** (15 exported columns × all live payments, multi-field cascading lookups)
+This platform provides end-to-end quality assurance across the entire enterprise ERP stack:
+1. **Interactive Two-Tier Master QA Cockpit**: Unified visual navigation with dynamic model sub-navbars and proof screenshots.
+2. **14 Core FSM CRUD Business Modules**: Full lifecycle validation (Create, Read, Update, Delete, Status Transitions, and Relational Cascades) with step-by-step UI screenshots.
+3. **Master Export Validation Suite**: Column-by-column schema and row-by-row accuracy verification across all 4 export engines (115 total columns, 6,200+ records).
+4. **Info-Tech Accounting Cloud Integration**: 425 deep synchronization scenarios spanning 8 scoped architectural models with live side-by-side evidence proofs.
+5. **Invoice Calculation Matrix ($30 Tax Adjustment)**: 67 exhaustive mathematical test cases auditing subtotal, GST 9% penny precision, developer's synthetic $30 0% tax adjustment ("ZR"), and status mutations.
+6. **Enterprise Security Penetration Audits**: 21 OWASP penetration tests verifying SQLi, Polyglot XSS, IDOR/BOLA multi-tenant isolation, JWT token TTL, and financial audit immutability.
+7. **Defect Playbook & Fix Verification**: Reproductions, audit logs, and verified production code fixes for BUG-INFOTECH-001 through BUG-INFOTECH-007.
 
 ---
 
-## 🏗️ Architecture & Module Structure
+## 🏛️ System Architecture & Cockpit Hierarchy
+
+The framework is unified under a zero-latency, high-performance **Two-Tier Visual Navigation Architecture**:
 
 ```
-Export Test/
+LEVEL 1: FUNCTIONAL TESTING NAVBAR (Sticky Top)
+[ 🛠️ CRUD Testing ] [ 📊 Export Testing ] [ ⚡ Info-Tech Integration ] [ 🧮 Invoice Calculations ] [ 🛡️ Security Penetration ] [ 🐛 Defect Playbook ]
+        │
+        ▼ (Dynamic Context-Aware Switch)
+LEVEL 2: DYNAMIC MODEL SUB-NAVBAR (With Step-by-Step UI Screenshots)
+├── CRUD Testing ────────► [ 👥 Customers ] [ 🧾 Invoices ] [ 📑 Quotations ] [ 📦 Products ] [ 🔧 Services ]
+│                          [ ⚙️ Spare Parts ] [ 🏢 Customer Assets ] [ 🚜 Company Assets ] [ 👷 Technicians ]
+│                          [ 🎯 Projects ] [ 📍 Sites ] [ 🚚 Suppliers ] [ 📅 Leaves ]
+├── Export Testing ──────► [ 📊 Master Overview ] [ 👥 Customers (18 Cols) ] [ 📑 Quotations (37 Cols) ]
+│                          [ 🧾 Invoices (45 Cols) ] [ 💳 Payments (15 Cols) ]
+├── Info-Tech Sync ──────► [ 📋 All Scenarios (425) ] [ 🧾 Invoices Sync (177) ] [ 💳 Payments Sync (98) ]
+│                          [ 🛡️ Security Contracts (47) ] [ 👥 Customers (5) ] [ 📦 Products (10) ]
+│                          [ 🤖 Workflows (81) ] [ 🐛 Defect Playbook (7) ]
+├── Calculations ────────► [ 🧮 Full Matrix (67) ] [ 💵 $30 0% Tax Adj ("ZR") ] [ 🎯 GST 9% Precision ]
+│                          [ 🔄 Status Mutations ] [ ➕ Multi-Line Summation ]
+├── Security Audits ─────► [ 🛡️ Master PenTest (21) ] [ 💉 SQLi & Polyglot XSS ] [ 🔑 IDOR/BOLA Prevention ]
+│                          [ ⏱️ Token TTL & Auth ] [ 📜 Audit Immutability ]
+└── Defect Playbook ─────► [ 🐛 All 7 Defects ] [ 🔴 BUG-001 ] [ 🔴 BUG-002 ] [ 🔴 BUG-003 ]
+                           [ 🔴 BUG-004 ] [ 🔴 BUG-005 ] [ 🔴 BUG-006 ] [ 🔴 BUG-007 ]
+```
+
+---
+
+## 📦 Core Testing Pillars
+
+### 1. 🛠️ 14 Core FSM CRUD Business Modules
+Every business entity is validated end-to-end with automated screenshot capture, modal lifecycle assertions, and database relational cascades:
+- **Customers & Sites** (`customer_crud_report.html` - 14 Scenarios): Profiles, Singapore UEN/Postal syntax, contact person cascades, billing address sync, and soft deactivation/reactivation.
+- **Sales Invoices & Credit Notes** (`invoice_crud_report.html` - 22 Scenarios): Draft generation, multi-line additions, tax calculations, credit note deductions, and status mutations.
+- **Commercial Quotations** (`quotation_crud_report.html` - 18 Scenarios): Multi-item quotes, versioning revisions, percentage discounts, terms, and conversion into confirmed invoices.
+- **Products Catalog** (`product_crud_report.html` - 15 Scenarios): Physical stock, SKU codes, barcode binds, pricing tiers, and remote ItemID bindings.
+- **Services & Labor** (`service_crud_report.html` - 15 Scenarios): Billable technician labor, hourly rates, service catalogs, and work order tracking.
+- **Spare Parts** (`part_crud_report.html` - 12 Scenarios): Replacement components, equipment compatibility, cost margins, and stock allocations.
+- **Customer Installed Assets** (`customer_asset_crud_report.html` - 16 Scenarios): Client machinery, serial numbers, warranty bindings, and service history.
+- **Company Fleet & Tools** (`asset_crud_report.html` - 15 Scenarios): Vehicles, calibration maintenance schedules, and availability statuses.
+- **Field Technicians** (`technician_crud_report.html` - 15 Scenarios): Engineer profiles, skill certifications, license expiries, and geographic territories.
+- **Turnkey Projects** (`project_crud_report.html` - 14 Scenarios): Milestone management, task schedules, and stage completions.
+- **Sites & Locations** (`site_crud_report.html` - 13 Scenarios): Physical addresses, geocodes, contact phones, and access instructions.
+- **Suppliers & Vendors** (`supplier_crud_report.html` - 14 Scenarios): Vendor directories, payment credit terms, currencies, and requisition linkages.
+- **Technician Leaves** (`leave_crud_report.html` - 12 Scenarios): PTO requests, medical certificates, manager approval workflows, and calendar blockouts.
+
+---
+
+### 2. 📊 Master Export Validation Suite (115 Columns)
+Automated schema validation, row-by-row cell comparison, and discrepancy evaluation across all export streams:
+- **Master All-Exports Dashboard** (`all_exports_master_report.html`): Consolidated health overview of all 4 suites.
+- **Customer Export** (`customer_export_report.html`): 18 columns × 6,233 live database records (99.95% accuracy).
+- **Quotation Export** (`quotation_export_report.html`): 37 columns covering amounts, line item arrays, tax totals, terms, and customer details.
+- **Invoice Export** (`invoice_export_report.html`): 45 columns auditing total amounts, balance due, GST calculations, and payment statuses.
+- **Payment Export** (`payment_export_report.html`): 15 columns validating transaction IDs, payment modes, references, amounts, and dates.
+
+---
+
+### 3. ⚡ Info-Tech Accounting Cloud Integration (425 Scenarios)
+A deep integration verification suite for the cloud accounting gateway between Happie FSM and Info-Tech Accounting:
+- **Invoices Sync (177 Tests)**: Draft, Sent, Paid, Void, Part-Paid status synchronizations, credit notes against invoices, and remote transaction ID bindings.
+- **Payments & Receive Money (98 Tests)**: Partial settlements ($500.00), overpayments triggering amber `[Op]` badges, deletion reversals, and balance restorations.
+- **Security Contracts (47 Tests)**: OAuth bearer token validation, multi-tenant isolation (Tenant 1027, SGD), and payload guardrails.
+- **Customers Sync (5 Tests)**: Remote ContactID bindings, address cascades, and update synchronization.
+- **Products & Items Sync (10 Tests)**: Inventory catalog synchronization, account code bindings, and pricing parity.
+- **Automated Workflows (81 Tests)**: Quotation-to-invoice transitions, webhook triggers, batch sync, and retry queues.
+- **Defects Playbook (7 Bugs)**: Reproduction playbooks and verified code fixes for BUG-INFOTECH-001 through 007.
+
+---
+
+### 4. 🧮 Invoice Calculation Matrix & $30 Adjustment (67 Scenarios)
+Specialized mathematical suite validating financial integrity and edge cases:
+- **Developer's Synthetic Adjustment**: Addition of a third line item named **"Adjustment" for $30.00 with 0% tax ("ZR")**, increasing the Info-Tech subtotal to $3,030.00 and making the Total exactly $3,300.00, perfectly matching FSM.
+- **GST 9% Penny Precision**: Arithmetic verification of Singapore GST 9% calculations, banker's rounding edge cases, zero-tax lines, and multi-line item summation.
+- **Status Lifecycle Recalculations**: Mathematical re-evaluations across status transitions: `DRAFT` ➔ `SENT` ➔ `PAID` ➔ `PARTIALLY PAID` ➔ `VOID`.
+
+---
+
+### 5. 🛡️ Security Penetration Audits (21 OWASP Audits)
+Enterprise security and penetration test suite covering:
+- **SQL Injection**: Payloads tested against customer lookup, invoice filtering, and payment search parameters.
+- **Polyglot XSS**: Script tags, SVG vectors, and event handler injection strings in line item descriptions, notes, and addresses.
+- **IDOR / BOLA Prevention**: Verification that cross-tenant record IDs (`ContactID`, `InvoiceTransID`) cannot be accessed or modified.
+- **Token Lifecycle & Replay Protection**: Validation of expired JWTs, revoked bearer tokens, and malformed authorization headers.
+- **Financial Audit Log Immutability**: Verification that payment audit logs and sync history cannot be tampered with or deleted.
+
+---
+
+### 6. 🐛 Scoped Defect Playbook (BUG-INFOTECH-001 to 007)
+Documented root cause analysis, reproduction steps, and verified production code fixes:
+1. **BUG-INFOTECH-001**: Line item code truncation when length exceeds 20 characters.
+2. **BUG-INFOTECH-002**: Credit Note status 3 vs `Awaiting Payment` amber `Cr` badge rendering mismatch.
+3. **BUG-INFOTECH-003**: Customer overpayment locking remote sync instead of creating surplus credit.
+4. **BUG-INFOTECH-004**: One-cent variance between FSM line-item tax sum and Info-Tech total tax computation.
+5. **BUG-INFOTECH-005**: Zero-rated tax lines discarded during remote invoice payload construction.
+6. **BUG-INFOTECH-006**: Customer sync failure when contact person has an empty email address.
+7. **BUG-INFOTECH-007**: FSM balance restored but Info-Tech invoice remaining in Paid state upon payment deletion.
+
+---
+
+## 📁 Repository Directory Layout
+
+```
+infotech/
 ├── config/
 │   ├── __init__.py
-│   └── settings.py               # Central configuration, timeouts, URLs, credentials (.env)
-├── pages/                        # Page Object Model (POM)
-│   ├── base_page.py              # Base browser operations, waits, screenshot capture
-│   ├── login_page.py             # Authentication & session caching (auth_state.json)
-│   ├── customer_page.py          # Customer module UI interactions & table scraping
-│   ├── quotation_page.py         # Quotation module & date range modal export flow
-│   ├── invoice_page.py           # Invoice module & date range modal export flow
-│   ├── payment_page.py           # Payment module & date range modal export flow
-│   └── export_hub_page.py        # Central export hub (/admin/export) tracking & file downloading
-├── services/                     # Business Logic, Data Verification & Reporting
-│   ├── file_parser.py            # Excel & CSV data parsing engine
-│   ├── full_dataset_validator.py # Customer module 16-column full dataset validator
-│   ├── quotation_validator.py    # Quotation module 34-column full dataset validator
-│   ├── invoice_validator.py      # Invoice module 45-column full dataset validator
-│   ├── payment_validator.py      # Payment module 15-column full dataset validator
-│   ├── html_reporter.py          # Standalone visual HTML dashboard report generator
-│   ├── rag_engine.py             # Vector & text search indexing for record retrieval
-│   └── llm_validator.py          # Semantic discrepancy evaluation engine
-├── tests/                        # Automated Pytest Test Suites
-│   ├── conftest.py               # Session reuse, browser lifecycle & failure hooks
-│   ├── test_customer_export.py   # E2E test for Customer export
-│   ├── test_quotation_export.py  # E2E test for Quotation export
-│   ├── test_invoice_export.py    # E2E test for Invoice export
-│   └── test_payment_export.py    # E2E test for Payment export
-├── downloads/                    # Downloaded Excel (.xlsx) export artifacts
-├── reports/                      # Visual HTML reports & machine-readable JSON summaries
-├── screenshots/                  # Step-by-step UI execution screenshots
-├── run_full_validation.py        # Customer validation runner
-├── run_quotation_validation.py   # Quotation validation runner
-├── run_invoice_validation.py     # Invoice validation runner
-├── run_payment_validation.py     # Payment validation runner
-├── run_tests.ps1                 # Unified PowerShell test runner
-├── requirements.txt              # Framework dependencies
-├── .env.example                  # Environment configuration template
-└── .gitignore                    # Git ignore file
+│   └── settings.py                     # Central environment configuration & endpoints
+├── pages/                              # Page Object Model (POM)
+│   ├── base_page.py                    # Core Playwright driver, waits, screenshot engine
+│   ├── login_page.py                   # Authentication & session token caching
+│   ├── customer_page.py                # Customer UI & table scraping
+│   ├── quotation_page.py               # Quotation UI & export modals
+│   ├── invoice_page.py                 # Invoice UI & export modals
+│   ├── payment_page.py                 # Payment UI & export modals
+│   └── export_hub_page.py              # Central Export Hub tracking
+├── services/                           # Business Logic & Report Generation
+│   ├── master_enterprise_reporter.py   # Two-Tier Visual Master Cockpit generator
+│   ├── infotech_reporter.py            # Info-Tech Cloud Accounting report engine
+│   ├── invoice_calculation_reporter.py # 67-scenario calculation matrix generator
+│   ├── html_reporter.py                # CRUD & Export HTML report builder
+│   ├── full_dataset_validator.py       # Customer 18-column validator
+│   ├── quotation_validator.py          # Quotation 37-column validator
+│   ├── invoice_validator.py            # Invoice 45-column validator
+│   └── payment_validator.py            # Payment 15-column validator
+├── tests/                              # Automated Pytest Test Suites
+│   ├── infotech/
+│   │   ├── test_infotech_integration.py          # 425 Info-Tech scenarios
+│   │   ├── test_infotech_security_contracts.py   # 21 security penetration tests
+│   │   ├── test_infotech_defect_reproduction.py  # 7 defect reproduction tests
+│   │   └── test_invoice_calculation_matrix.py    # 67 calculation matrix tests
+│   ├── test_customer_export.py
+│   ├── test_quotation_export.py
+│   ├── test_invoice_export.py
+│   └── test_payment_export.py
+├── e2e/                                # Playwright TypeScript E2E Specs
+│   ├── example.spec.ts
+│   └── test-1.spec.ts
+├── reports/                            # Visual HTML Reports & Evidence Screenshots
+│   ├── master_enterprise_report.html   # Primary Two-Tier Unified Master QA Cockpit
+│   ├── infotech_report.html            # Info-Tech Cloud Accounting Integration Report
+│   ├── invoice_calculation_report.html # Invoice Calculation Matrix Report
+│   ├── infotech_security_audit_report.html # Security Penetration Audit Report
+│   ├── all_exports_master_report.html  # Export Master Dashboard
+│   ├── customer_crud_report.html       # Customer CRUD Report (with screenshots)
+│   ├── invoice_crud_report.html        # Invoice CRUD Report (with screenshots)
+│   └── ... (additional module reports)
+├── screenshots/                        # Step-by-step UI execution screenshots
+├── run_master_report.py                # Unified Master Cockpit generator & browser launcher
+├── run_master_report.bat               # Windows 1-click batch launcher
+├── run_infotech_tests.py               # Info-Tech test suite runner
+├── run_invoice_calculation_tests.py    # Invoice calculation test runner
+├── playwright.config.ts                # Playwright configuration
+├── package.json                        # Node dependencies & Playwright scripts
+├── requirements.txt                    # Python dependencies
+└── README.md                           # Framework documentation
 ```
 
 ---
 
-## ⚡ Key Features
-
-- **True End-to-End Automation**: Authenticates, opens module listing, configures date filters (e.g. `This Year`), triggers asynchronous export, polls the Export Hub until completion, and downloads the generated file.
-- **Exhaustive Row-by-Row & Column-by-Column Verification**: Cross-references every single cell of the exported spreadsheet against live API database records.
-- **Smart Data Normalization**:
-  - Currency normalization (`$50.00` == `50.0`).
-  - Date normalization (`YYYY-MM-DD` == `DD/MM/YYYY`).
-  - Creation timestamp formatting (`DD/MM/YYYY HH:MM`).
-  - Phone and email cascade lookups across customer, billing, and property contact persons.
-  - Multi-line item expansion and GST tax inclusive/exclusive calculation matching.
-- **Interactive Visual HTML Reports**:
-  - Embedded step-by-step screenshots.
-  - Column-by-column health cards with exact match counts and health percentages.
-  - Full dataset verification grid with search, status filters (All, 100% Matches, Mismatches, Missing), and client-side pagination.
-  - Cell-level difference highlighting showing exact System vs. Export discrepancies.
-
----
-
-## 🚀 Getting Started
+## 🚀 Execution & Quickstart
 
 ### 1. Prerequisites
 - Python 3.10+
+- Node.js 18+ (for Playwright TypeScript test runner)
 - Git
 
 ### 2. Installation
 ```powershell
 # Clone the repository
-git clone <repo-url>
-cd "Export Test"
+git clone https://github.com/bthrustamaan-web/FSM-Export.git
+cd infotech
 
-# Install dependencies
+# Install Python dependencies
 pip install -r requirements.txt
 
 # Install Playwright browser binaries
 playwright install chromium
+
+# Install Node dependencies
+npm install
 ```
 
-### 3. Configuration
-Copy `.env.example` to `.env` and provide your portal credentials:
+### 3. Open the Two-Tier Master QA Cockpit
+Launch the unified master report in Chrome:
 ```powershell
-Copy-Item .env.example .env
+python run_master_report.py --open
 ```
+*(Or double-click `run_master_report.bat` on Windows)*
 
 ---
 
-## 🧪 Running Tests
+### 4. Running Test Suites
 
-### Option A: Using the Unified PowerShell Runner (Recommended)
+#### A. Run Info-Tech Cloud Accounting Integration Suite (425 Scenarios)
 ```powershell
-# Run Customer export test
-powershell -ExecutionPolicy Bypass -File .\run_tests.ps1 -Module customer
+# Run full execution and update reports
+python run_infotech_tests.py
 
-# Run Quotation export test
-powershell -ExecutionPolicy Bypass -File .\run_tests.ps1 -Module quotation
+# Re-generate report only from cached audit runs
+python run_infotech_tests.py --report-only
+```
 
-# Run Invoice export test
-powershell -ExecutionPolicy Bypass -File .\run_tests.ps1 -Module invoice
+#### B. Run Invoice Calculation Matrix Suite (67 Tests)
+```powershell
+python run_invoice_calculation_tests.py
+```
 
-# Run Payment export test
-powershell -ExecutionPolicy Bypass -File .\run_tests.ps1 -Module payment
+#### C. Run Security & Penetration Audits (21 Tests)
+```powershell
+python -m pytest tests/infotech/test_infotech_security_contracts.py -v
+```
 
-# Run all modules sequentially
+#### D. Run Export Quality & Schema Verification Suites
+```powershell
+# Validate all 4 export engines sequentially
 powershell -ExecutionPolicy Bypass -File .\run_tests.ps1 -Module all
 ```
 
-### Option B: Using Pytest Directly
+#### E. Run Playwright TypeScript E2E Tests
 ```powershell
-python -m pytest tests/test_payment_export.py -s -v --html=reports/pytest_report.html --self-contained-html
+npx playwright test
 ```
-
-### Option C: Standalone Offline Validation Runners
-Validate the latest downloaded file against live API without triggering a new export:
-```powershell
-python run_full_validation.py      # Customer
-python run_quotation_validation.py # Quotation
-python run_invoice_validation.py   # Invoice
-python run_payment_validation.py   # Payment
-```
-
-### Option D: Customer End-to-End CRUD & Relational Dependency Suite (100% Accuracy)
-Run the full 12-scenario Customer lifecycle test suite powered by RAG synthetic test generation and LLM audit validation:
-```powershell
-python run_customer_crud_validation.py
-```
-This validates:
-- **CREATE**: Company vs Individual profiles, Singapore UEN/Postal syntax, multi-tab validation progression (Details -> Address -> Billing Synchronization).
-- **READ**: Live table search, status filter tab navigation (`all`, `active`, `inactive`), and 360° detail view 9-module conformance.
-- **UPDATE**: In-place particulars modal modifications (Email, Phone, Remarks) and persistence.
-- **STATUS LIFECYCLE**: Soft deactivation (`MARK AS IN-ACTIVE`) and reactivation (`MARK AS ACTIVE`) via bulk table actions.
-- **RELATIONAL DEPENDENCIES**: Integrity assertions across Customer ↔ Quotations, Invoices, Property Address Cascading, and HISTORY audit log trail.
 
 ---
 
-## 📊 Reports
-After each test execution, visual reports are generated in the `reports/` directory:
-- `reports/customer_crud_report.html` (Full Customer CRUD & Relational Dependency visual audit report)
-- `reports/customer_export_report.html`
-- `reports/quotation_export_report.html`
-- `reports/invoice_export_report.html`
-- `reports/payment_export_report.html`
-- `reports/pytest_report.html`
+## 📊 Key Report Files
+
+All generated reports are self-contained HTML files located in the `reports/` folder:
+
+| Report Name | Description | Key Metric |
+| :--- | :--- | :--- |
+| **`master_enterprise_report.html`** | Two-Tier Interactive QA Cockpit | Unified View across all suites |
+| **`infotech_report.html`** | Info-Tech Accounting Cloud Integration | 425 Scenarios (99.1% Pass) |
+| **`invoice_calculation_report.html`** | Invoice Calculation & $30 Adjustment Matrix | 67 Tests (100% Pass) |
+| **`infotech_security_audit_report.html`**| Enterprise Penetration & OWASP Security Audit | 21 Audits (100% Passed) |
+| **`all_exports_master_report.html`** | Export Quality & Column Schema Dashboard | 4 Suites, 115 Columns |
+| **`customer_crud_report.html`** | Customer Profile & Multi-Site CRUD Lifecycle | 14 Scenarios with UI Screenshots |
+| **`invoice_crud_report.html`** | Sales Invoices & Credit Notes CRUD Lifecycle | 22 Scenarios with UI Screenshots |
+| **`quotation_crud_report.html`** | Commercial Quotations & Revision Workflow | 18 Scenarios with UI Screenshots |
