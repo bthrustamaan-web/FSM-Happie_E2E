@@ -160,11 +160,15 @@ class CustomerCRUDPage(BasePage):
         # Step 2: Navigate through tabs to enable Property Address
         print("[CustomerCRUDPage] Unlocking Address tab via tab progression...")
         self.wait_for_seconds(1)
-        self.page.locator("a[href='#tab-contact-person']").scroll_into_view_if_needed()
-        self.page.locator("a[href='#tab-contact-person']").click()
+        try:
+            self.page.eval_on_selector("a[href='#tab-contact-person']", "el => el.click()")
+        except Exception:
+            self.page.locator("a[href='#tab-contact-person']").click(force=True, timeout=5000)
         self.wait_for_seconds(0.8)
-        self.page.locator("a[href='#tab-property']").scroll_into_view_if_needed()
-        self.page.locator("a[href='#tab-property']").click()
+        try:
+            self.page.eval_on_selector("a[href='#tab-property']", "el => el.click()")
+        except Exception:
+            self.page.locator("a[href='#tab-property']").click(force=True, timeout=5000)
         self.wait_for_seconds(0.8)
 
         # Step 3: Fill Property Address
@@ -208,8 +212,10 @@ class CustomerCRUDPage(BasePage):
         # Step 4: Billing Address
         print("[CustomerCRUDPage] Navigating to Billing Address tab and checking 'Same as Address'...")
         self.wait_for_seconds(0.8)
-        self.page.locator("a[href='#tab-billing']").scroll_into_view_if_needed()
-        self.page.locator("a[href='#tab-billing']").click()
+        try:
+            self.page.eval_on_selector("a[href='#tab-billing']", "el => el.click()")
+        except Exception:
+            self.page.locator("a[href='#tab-billing']").click(force=True, timeout=5000)
         self.wait_for_seconds(0.8)
         same_checkbox = self.page.locator("label:has-text('Billing address is same as Address')")
         if same_checkbox.count() > 0:
@@ -323,6 +329,11 @@ class CustomerCRUDPage(BasePage):
             return False
         tab_el.click()
         self.wait_for_seconds(1.5)
+        try:
+            self.page.locator(".v-progress-linear, .v-progress-circular").wait_for(state="hidden", timeout=4000)
+        except Exception:
+            pass
+        self.wait_for_seconds(1.0)
         self.take_screenshot(f"customer_tab_{tab_name.lower().replace(' ', '_')}")
         print(f"[CustomerCRUDPage] Clicked detail tab: '{tab_name}'")
         return True

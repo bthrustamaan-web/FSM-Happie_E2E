@@ -84,7 +84,7 @@ class TestInfoTechIntegration:
     def test_tc02_settings_integrations_tab(self, infotech_page: InfoTechPage):
         """TC02: Validates that Settings -> INTEGRATIONS displays Info-Tech Accounting card & connection state."""
         infotech_page.navigate_settings_integrations()
-        infotech_page.page.screenshot(path="screenshots/infotech/integrations_connected_card.png")
+        infotech_page.take_screenshot("infotech/integrations_connected_card")
         status = infotech_page.get_connection_status()
         assert status["hasDisconnectBtn"] or status["hasConnectBtn"], "Expected Connect or Disconnect button for Info-Tech"
 
@@ -108,7 +108,7 @@ class TestInfoTechIntegration:
         if first_row.is_visible():
             first_row.click()
             infotech_page.wait_for_seconds(1.5)
-            infotech_page.page.screenshot(path="screenshots/infotech/logs_raw_json_modal.png")
+            infotech_page.take_screenshot("infotech/logs_raw_json_modal")
 
         # API verification
         url = f"{settings.BASE_URL}/api/infotech/logs?per_page=10"
@@ -140,7 +140,7 @@ class TestInfoTechIntegration:
     def test_tc07_invoice_manual_sync_trigger(self, infotech_page: InfoTechPage):
         """TC07: Validates that clicking 'RE-SYNC TO INFO-TECH' triggers /api/infotech/sync/invoice/{id}."""
         sync_result = infotech_page.trigger_invoice_manual_sync("340")
-        infotech_page.page.screenshot(path="screenshots/infotech/invoice_resync_click.png")
+        infotech_page.take_screenshot("infotech/invoice_resync_click")
         assert sync_result["clicked"], "Sync to Info-Tech button was not clickable"
         assert sync_result["api_response"]["status"] in [200, 500], f"Unexpected status: {sync_result['api_response']['status']}"
 
@@ -218,7 +218,7 @@ class TestInfoTechIntegration:
             cbs.nth(1).click(force=True)
             infotech_page.wait_for_seconds(1.0)
 
-        infotech_page.page.screenshot(path="screenshots/infotech/invoice_listing_bulk_sync.png")
+        infotech_page.take_screenshot("infotech/invoice_listing_bulk_sync")
         assert cbs.count() > 0 or infotech_page.page.locator(".v-data-table tbody tr").count() > 0, "No invoice rows found in listing table"
 
     def test_tc12_failure_handling_and_error_tooltip(self, infotech_page: InfoTechPage):
@@ -233,7 +233,7 @@ class TestInfoTechIntegration:
         if badge.count() > 0 and badge.is_visible():
             badge.hover()
             infotech_page.wait_for_seconds(0.8)
-        infotech_page.page.screenshot(path="screenshots/infotech/failed_sync_badge_hover.png")
+        infotech_page.take_screenshot("infotech/failed_sync_badge_hover")
         assert badge.count() > 0 or "Sync Failed" in infotech_page.page.inner_text("body"), "Expected 'Sync Failed' indicator on Invoice 340"
 
     def test_tc13_prerequisite_customer_sync_cascade(self, auth_headers: dict):

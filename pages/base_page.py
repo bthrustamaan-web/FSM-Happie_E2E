@@ -34,17 +34,37 @@ class BasePage:
         except Exception:
             pass
 
-    def take_screenshot(self, name: str) -> Path:
+    def take_screenshot(self, name: str, full_page: bool = False) -> Path:
         """
-        Capture a full page screenshot and save to the configured screenshots directory.
-        :param name: Filename or identifier for the screenshot (without path).
-        :return: Path object of saved screenshot.
+        Capture a screenshot and save to the configured screenshots directory.
+        Handles safe directory creation, filename sanitization, page availability,
+        and graceful fallbacks.
         """
-        filename = f"{name}.png" if not name.endswith(".png") else name
-        save_path = SCREENSHOTS_DIR / filename
-        self.page.screenshot(path=str(save_path), full_page=True)
-        print(f"[Screenshot] Saved -> {save_path}")
-        return save_path
+        import re
+        try:
+            if not self.page or self.page.is_closed():
+                print(f"[Screenshot Warning] Cannot capture '{name}': Page is closed or not available.")
+                return SCREENSHOTS_DIR / f"{name}.png"
+
+            # Sanitize filename for legal Windows path characters
+            sanitized_name = re.sub(r'[/\*?:"<>|]', '_', name)
+            filename = f"{sanitized_name}.png" if not sanitized_name.endswith(".png") else sanitized_name
+            save_path = SCREENSHOTS_DIR / filename
+            save_path.parent.mkdir(parents=True, exist_ok=True)
+
+            try:
+                self.page.screenshot(path=str(save_path), timeout=8000, full_page=full_page)
+            except Exception as e_full:
+                if full_page:
+                    self.page.screenshot(path=str(save_path), timeout=5000, full_page=False)
+                else:
+                    raise e_full
+
+            print(f"[Screenshot] Saved -> {save_path}")
+            return save_path
+        except Exception as err:
+            print(f"[Screenshot Error] Could not capture screenshot '{name}': {err}")
+            return SCREENSHOTS_DIR / f"{name}.png"
 
     def safe_click(self, selector: str, timeout: int = 10000):
         """

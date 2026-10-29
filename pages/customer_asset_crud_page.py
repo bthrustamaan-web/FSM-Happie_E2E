@@ -44,13 +44,22 @@ class CustomerAssetCRUDPage(BasePage):
             self.page.goto(url, wait_until="domcontentloaded", timeout=35000)
             self.wait_for_seconds(1)
 
-    def take_screenshot(self, name: str) -> Path:
-        """Captures viewport screenshot and saves to central screenshots directory."""
-        filename = f"{name}.png" if not name.endswith(".png") else name
-        target_path = SCREENSHOTS_DIR / filename
-        self.page.screenshot(path=str(target_path), full_page=False)
-        print(f"[Screenshot] Saved -> {target_path}")
-        return target_path
+    def take_screenshot(self, name: str, full_page: bool = False) -> Path:
+        """Captures viewport screenshot and saves to central screenshots directory safely."""
+        import re
+        try:
+            if not self.page or self.page.is_closed():
+                return SCREENSHOTS_DIR / f"{name}.png"
+            sanitized_name = re.sub(r'[/\*?:"<>|]', '_', name)
+            filename = f"{sanitized_name}.png" if not sanitized_name.endswith(".png") else sanitized_name
+            target_path = SCREENSHOTS_DIR / filename
+            target_path.parent.mkdir(parents=True, exist_ok=True)
+            self.page.screenshot(path=str(target_path), timeout=8000, full_page=full_page)
+            print(f"[Screenshot] Saved -> {target_path}")
+            return target_path
+        except Exception as e:
+            print(f"[Screenshot Warning] customer_asset screenshot: {e}")
+            return SCREENSHOTS_DIR / f"{name}.png"
 
     # -------------------------------------------------------------------------
     # 1. Navigation

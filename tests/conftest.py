@@ -101,22 +101,35 @@ def pytest_runtest_makereport(item, call):
     report = outcome.get_result()
 
     if report.when == "call" and report.failed:
-        page: Page = getattr(item, "page_instance", None)
-        if page:
-            from config.settings import SCREENSHOTS_DIR
-            fail_filename = f"failure_{item.name}.png"
-            fail_path = SCREENSHOTS_DIR / fail_filename
-            try:
-                page.screenshot(path=str(fail_path), full_page=True)
-                print(f"\n[Pytest Hook] Failure detected! Screenshot saved -> {fail_path}")
-                # Attach to pytest-html report
-                extras = getattr(report, "extras", [])
-                try:
-                    import pytest_html
-                    extras.append(pytest_html.extras.image(str(fail_path)))
-                    report.extras = extras
-                except Exception:
-                    pass
-            except Exception as e:
-                print(f"[Pytest Hook] Could not capture screenshot on failure: {e}")
+        # Retrieve page from item attributes or funcargs
+        page = getattr(item, "page_instance", None) or getattr(item, "infotech_page_instance", None)
+        if not page and hasattr(item, "funcargs"):
+            candidate = item.funcargs.get("page") or item.funcargs.get("authed_page") or item.funcargs.get("infotech_page")
+            if candidate:
+                page = getattr(candidate, "page", candidate)
 
+        if page and hasattr(page, "screenshot"):
+            import re
+            from config.settings import SCREENSHOTS_DIR
+            try:
+                if not page.is_closed():
+                    # Clean filename of illegal Windows path characters
+                    clean_name = re.sub(r'[/\\*?:"<>|\[\]\s]', '_', item.name)[:100]
+                    fail_filename = f"failure_{clean_name}.png"
+                    fail_path = SCREENSHOTS_DIR / fail_filename
+                    fail_path.parent.mkdir(parents=True, exist_ok=True)
+
+                    try:
+                        page.screenshot(path=str(fail_path), timeout=6000, full_page=False)
+                        print(f"\n[Pytest Hook] Failure detected! Screenshot saved -> {fail_path}")
+                        extras = getattr(report, "extras", [])
+                        try:
+                            import pytest_html
+                            extras.append(pytest_html.extras.image(str(fail_path)))
+                            report.extras = extras
+                        except Exception:
+                            pass
+                    except Exception as ss_err:
+                        print(f"[Pytest Hook] Could not capture screenshot on failure: {ss_err}")
+            except Exception as e:
+                print(f"[Pytest Hook] Screenshot hook error: {e}")
