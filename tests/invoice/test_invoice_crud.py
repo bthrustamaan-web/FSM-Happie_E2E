@@ -465,3 +465,58 @@ class TestInvoiceLifecycle:
             "screenshots": INVOICE_CTX["screenshots"]
         })
         print(f"\n[Invoice Suite] Successfully generated Visual Report: {report_path}")
+
+
+    # =========================================================================
+    # PART 7: DIRECT MULTI-CATEGORY SYNCED INVOICE CREATION
+    # =========================================================================
+    def test_tc11_direct_multi_item_multi_category_synced_invoice(
+        self,
+        invoice_page: InvoiceCRUDPage,
+        invoice_rag: InvoiceRAGEvaluator
+    ):
+        """TC11: Direct creation of Invoice enforcing pre-synced Customer and multi-category line items (Product + Service)."""
+        inv_payload = invoice_rag.generate_invoice_payload(prefix="SG_MULTI_CAT_SYNC")
+        inv_payload["title"] = "Commercial Multi-Category Synced Line Items Invoice"
+        inv_payload["description"] = (
+            "Mandate: Always choose line items already synced (PRD-0031 & SRV00004) and customer already synced (Apex)."
+        )
+
+        print("\n[TC11] Creating direct multi-category pre-synced line items invoice...")
+        res = invoice_page.create_direct_multi_category_invoice(
+            invoice_data=inv_payload,
+            customer_query="Apex"
+        )
+
+        assert res["success"] is True, "Failed to create direct multi-category synced invoice"
+        assert res["invoice_number"], "Missing invoice barcode"
+
+        overview = invoice_page.get_detail_overview()
+        print(f"[TC11] Created Invoice: #{res['invoice_number']} | Status: {overview['status']} | Total: ${overview['total_amount']:.2f}")
+
+        assert overview["total_amount"] > 0, "Invoice total amount must be > 0"
+        INVOICE_CTX["screenshots"]["TC11_Direct_Multi_Category_Invoice"] = SCREENSHOTS_DIR / "invoice_multi_category_created_detail.png"
+
+        INVOICE_CTX["scenario_results"].append({
+            "code": "TC11",
+            "category": "MULTI-CATEGORY SYNC MANDATE",
+            "title": "Direct Invoice Creation with Multi-Category Synced Line Items",
+            "passed": True,
+            "details": (
+                f"Created Invoice #{res['invoice_number']} strictly using pre-synced Customer (Apex) and multiple "
+                f"pre-synced line items across Product (PRD-0031) and Service (SRV00004) categories."
+            )
+        })
+
+        # Re-generate report to include TC11
+        reporter = InvoiceCRUDReporter(REPORTS_DIR)
+        report_path = reporter.generate_report({
+            "customer": INVOICE_CTX["customer"],
+            "quotation": INVOICE_CTX["quotation"],
+            "invoice": INVOICE_CTX["invoice"],
+            "payments": INVOICE_CTX["payments"],
+            "credit_note": INVOICE_CTX["credit_note"],
+            "scenarios": INVOICE_CTX["scenario_results"],
+            "screenshots": INVOICE_CTX["screenshots"]
+        })
+        print(f"\n[Invoice Suite] Updated Visual Report with TC11: {report_path}")
