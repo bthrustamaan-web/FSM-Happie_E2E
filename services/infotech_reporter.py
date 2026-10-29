@@ -1339,15 +1339,27 @@ class InfoTechReporter:
             }}
         }});
 
-        // Initialize from URL hash or default to 'all'
-        window.addEventListener('DOMContentLoaded', () => {{
+        function handleHash() {{
             const hash = (window.location.hash || '').replace('#', '').trim();
             if (hash && modelMetadata[hash]) {{
                 selectModel(hash);
             }} else {{
                 selectModel('all');
             }}
+        }}
+
+        // Initialize from URL hash or default to 'all'
+        window.addEventListener('DOMContentLoaded', () => {{
+            // If embedded inside an iframe in the master cockpit, hide redundant inner navbar
+            if (window.self !== window.top) {{
+                const innerNav = document.querySelector('.sticky-navbar');
+                if (innerNav) innerNav.style.display = 'none';
+                document.body.style.paddingTop = '10px';
+            }}
+            handleHash();
         }});
+
+        window.addEventListener('hashchange', handleHash);
     </script>
 </body>
 </html>"""
