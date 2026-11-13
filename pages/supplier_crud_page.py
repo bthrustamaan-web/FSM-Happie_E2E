@@ -55,7 +55,11 @@ class SupplierCRUDPage(BasePage):
         """Navigates to detail URL and ensures cards and action buttons are fully rendered."""
         self.navigate_to(detail_url)
         self.page.locator("button:has-text('UPDATE SUPPLIER DETAILS')").first.wait_for(state="visible", timeout=25000)
-        self.wait_for_seconds(1.5)
+        try:
+            self.page.locator(".v-skeleton-loader").wait_for(state="hidden", timeout=10000)
+        except Exception:
+            pass
+        self.wait_for_seconds(2)
 
     # -------------------------------------------------------------------------
     # 2. CREATE Supplier
@@ -181,7 +185,13 @@ class SupplierCRUDPage(BasePage):
         # Wait for redirect to detail view
         self.page.wait_for_url(lambda u: "supplier/detail/" in u, timeout=25000)
         self.page.locator("button:has-text('UPDATE SUPPLIER DETAILS'), .v-tab:has-text('OVERVIEW')").first.wait_for(state="visible", timeout=20000)
-        self.wait_for_seconds(1)
+        
+        # Wait for skeleton loaders to finish loading and actual text content to render
+        try:
+            self.page.locator(".v-skeleton-loader").wait_for(state="hidden", timeout=10000)
+        except Exception:
+            pass
+        self.wait_for_seconds(2.5)
         self.take_screenshot("supplier_create_success_detail_view")
 
         # Extract Supplier ID

@@ -245,37 +245,102 @@ python run_master_report.py --open
 
 ### 4. Running Test Suites
 
-#### A. Run Info-Tech Cloud Accounting Integration Suite (505 Scenarios)
+#### A. Run All 13 Core FSM CRUD Business Modules (138 Scenarios)
+Executes all end-to-end CRUD suites across Customer, Product, Service, Part, Quotation, Invoice, Technician, Asset, Customer Asset, Leave, Project, Site, and Supplier:
 ```powershell
-# Run Customer to Contacts CRUD & 18-Point Sync Matrix (40 Tests - 100% Passed)
-python -m pytest tests/infotech/test_infotech_customer_contacts_sync_matrix.py -v
+# Run all 13 CRUD suites
+python run_all_crud.py
 
-# Run full 505-scenario execution and update reports
+# Run with halt on first failure
+python run_all_crud.py -x
+
+# Run specific modules (comma-separated)
+python run_all_crud.py --module customer,quotation,invoice,supplier,technician
+
+# List all available CRUD modules
+python run_all_crud.py --list
+```
+
+#### B. Run All Export Automation Suites (With Full Dataset 16-Column Verification)
+Executes Customer, Quotation, Invoice, and Payment export tests with real Excel downloads, schema validation, and database reconciliation:
+```powershell
+# Run all 4 export suites and generate All-Exports Master Dashboard
+python run_all_exports.py
+
+# Run all 4 exports + Info-Tech Cloud Accounting integration
+python run_all_exports.py --include-infotech
+
+# Run specific export modules (e.g. Customer and Invoice)
+python run_all_exports.py --module customer,invoice
+
+# Run with auto-open dashboard in browser
+python run_all_exports.py --open
+```
+
+#### C. Run Info-Tech Cloud Accounting Integration Suite (505 Scenarios)
+```powershell
+# Run Customer to Contacts CRUD & 18-Point Sync Matrix (100% Passed)
+python -m pytest tests/infotech/test_infotech_customer_contacts_sync_matrix.py -v -s
+
+# Run Items Sync Matrix (Products, Services, Spare Parts)
+python -m pytest tests/infotech/test_infotech_items_sync_matrix.py -v -s
+
+# Run Automated Sync Workflows & Trigger Events
+python -m pytest tests/infotech/test_infotech_workflows.py -v -s
+
+# Run Defect Playbook Reproduction Tests
+python -m pytest tests/infotech/test_infotech_defects.py -v -s
+
+# Run full consolidated Info-Tech test suite & audit runner
 python run_infotech_tests.py
 
-# Re-generate report only from cached audit runs
+# Re-generate Info-Tech report only from cached audit runs
 python run_infotech_tests.py --report-only
 ```
 
-#### B. Run Invoice Calculation Matrix Suite (67 Tests)
+#### D. Run Enterprise Security & Penetration Audits (OWASP Top 10)
 ```powershell
+# Run all 45 security contract & penetration tests (SQLi, XSS, IDOR/BOLA, Auth TTL)
+python -m pytest tests/infotech/test_infotech_security.py -v -s
+```
+
+#### E. Run Invoice Calculation Matrix Suite (67 Tests)
+```powershell
+# Audit subtotal summation, GST 9% penny precision, and developer's $30 0% tax adjustment ("ZR")
 python run_invoice_calculation_tests.py
 ```
 
-#### C. Run Security & Penetration Audits (21 Tests)
+#### F. Generate & Launch Master Enterprise Report
+Consolidates all CRUD, Export, Info-Tech, Calculation, and Security test results into a unified executive cockpit:
 ```powershell
-python -m pytest tests/infotech/test_infotech_security.py -v
+# Generate master report
+python run_master_report.py
+
+# Generate and immediately open in default browser
+python run_master_report.py --open
 ```
 
-#### D. Run Export Quality & Schema Verification Suites
+#### G. Single All-in-One Command (Chain Everything & Launch Cockpit)
+Run the complete enterprise test suite sequentially and open the Master Cockpit:
 ```powershell
-# Validate all 4 export engines sequentially
-powershell -ExecutionPolicy Bypass -File .\run_tests.ps1 -Module all
+python run_all_crud.py; python run_all_exports.py --include-infotech; python run_master_report.py --open
 ```
 
-#### E. Run Playwright TypeScript E2E Tests
+#### H. Run Individual Module CRUD Suites Directly with Pytest
 ```powershell
-npx playwright test
+pytest tests/customer/test_customer_crud.py -v -s
+pytest tests/quotation/test_quotation_crud.py -v -s
+pytest tests/invoice/test_invoice_crud.py -v -s
+pytest tests/technician/test_technician_crud.py -v -s
+pytest tests/asset/test_asset_crud.py -v -s
+pytest tests/customer_asset/test_customer_asset_crud.py -v -s
+pytest tests/leave/test_leave_crud.py -v -s
+pytest tests/project/test_project_crud.py -v -s
+pytest tests/site/test_site_crud.py -v -s
+pytest tests/supplier/test_supplier_crud.py -v -s
+pytest tests/product/test_product_crud.py -v -s
+pytest tests/service/test_service_crud.py -v -s
+pytest tests/part/test_part_crud.py -v -s
 ```
 
 ---
