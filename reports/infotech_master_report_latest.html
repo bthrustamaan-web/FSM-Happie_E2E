@@ -2732,7 +2732,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr data-model="workflows" data-status="PASSED">
                 <td><strong style="color: #7dd3fc;">TC-INT-001</strong></td>
                 <td><span style="color: #e2e8f0; font-weight: 600;">Gateway</span></td>
-                <td>GET /api/infotech/status returns active configuration &amp; company name</td>
+                <td>Verify Connection Status: Checks that the Happie FSM system can talk to the Info-Tech Cloud Accounting server and confirms company name.</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     HTTP 200, connected: true, org: Genic Teams(Sandbox)
@@ -2742,7 +2742,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr data-model="workflows" data-status="PASSED">
                 <td><strong style="color: #7dd3fc;">TC-INT-002</strong></td>
                 <td><span style="color: #e2e8f0; font-weight: 600;">Settings</span></td>
-                <td>Settings -&gt; INTEGRATIONS (?tab=integration) displays Info-Tech Card &amp; Disconnect state</td>
+                <td>Verify Integrations Settings Page: Confirms the Info-Tech Integration card appears in Settings with active connection details and a Disconnect button.</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Card rendered, organization connected, DISCONNECT button active
@@ -2759,7 +2759,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr data-model="workflows" data-status="PASSED">
                 <td><strong style="color: #7dd3fc;">TC-INT-003</strong></td>
                 <td><span style="color: #e2e8f0; font-weight: 600;">OAuth</span></td>
-                <td>GET /api/infotech/url returns valid OAuth authorization URL</td>
+                <td>Generate Secure Login Link: Confirms clicking connect creates a secure, encrypted link to authorize Info-Tech Accounting.</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     HTTP 200, returns https://staging.infotech-accounting.com/links/authorize
@@ -2769,7 +2769,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr data-model="workflows" data-status="PASSED">
                 <td><strong style="color: #7dd3fc;">TC-INT-004</strong></td>
                 <td><span style="color: #e2e8f0; font-weight: 600;">OAuth Handshake</span></td>
-                <td>OAuth code exchange and tenant authorization into Genic Teams(Sandbox)</td>
+                <td>Automatic Authorization Handshake: Confirms the secure token exchange safely links Happie to the user account.</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Automated consent callback /infotech/callback verified and connected
@@ -2786,7 +2786,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr data-model="workflows" data-status="PASSED">
                 <td><strong style="color: #7dd3fc;">TC-INT-005</strong></td>
                 <td><span style="color: #e2e8f0; font-weight: 600;">OAuth Lifecycle</span></td>
-                <td>Token expiration timestamp and active currency verification</td>
+                <td>Check Token Expiry & Currency: Confirms login tokens remain valid and currency is locked to Singapore Dollars (SGD).</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     expires_at verified, org_id: 1027, currency: SGD verified
@@ -2796,7 +2796,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr data-model="workflows" data-status="PASSED">
                 <td><strong style="color: #7dd3fc;">TC-LOG-001</strong></td>
                 <td><span style="color: #e2e8f0; font-weight: 600;">Audit Trail</span></td>
-                <td>GET /api/infotech/logs populates audit trail table with 6 columns</td>
+                <td>Sync Audit Trail Table: Displays complete history of all synchronizations across Invoices, Customers, and Products with timestamps.</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     HTTP 200, table populated with Module, Event, Barcode, Remote ID, Status, Reason
@@ -2813,7 +2813,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr data-model="workflows" data-status="PASSED">
                 <td><strong style="color: #7dd3fc;">TC-LOG-002</strong></td>
                 <td><span style="color: #e2e8f0; font-weight: 600;">Audit Trail</span></td>
-                <td>Row Detail inspection shows raw JSON request and response payloads</td>
+                <td>Inspect Complete Sync Details: Clicking any sync history row opens full sent and received data for complete transparency.</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Raw request and response payloads stored in database for every sync event
@@ -2830,7 +2830,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr data-model="workflows" data-status="PASSED">
                 <td><strong style="color: #7dd3fc;">TC-LOG-003</strong></td>
                 <td><span style="color: #e2e8f0; font-weight: 600;">Audit Trail</span></td>
-                <td>Event Badges display correct trigger tag (invoice_created, push, manual_sync)</td>
+                <td>Display Trigger Action Badges: Clearly shows why each sync was triggered (e.g., invoice created, manual sync button, or auto-push).</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Event badges rendered correctly across Invoice, Customer, and Product modules
@@ -2840,7 +2840,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr data-model="workflows" data-status="PASSED">
                 <td><strong style="color: #7dd3fc;">TC-LOG-004</strong></td>
                 <td><span style="color: #e2e8f0; font-weight: 600;">Audit Trail</span></td>
-                <td>Status filter tabs (All, Success, Failed, Skipped) filter log entries</td>
+                <td>Filter History By Outcome: Clicking Failed, Success, or Skipped tabs instantly filters the audit table.</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     GET /api/infotech/logs?status=failed returns only failed audit entries
@@ -2857,7 +2857,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr data-model="workflows" data-status="PASSED">
                 <td><strong style="color: #7dd3fc;">TC-LOG-005</strong></td>
                 <td><span style="color: #e2e8f0; font-weight: 600;">Audit Trail</span></td>
-                <td>Search by Barcode / Reference (PRD-0008, IN2610-00034)</td>
+                <td>Search Sync Logs by Barcode: Typing an invoice or product code instantly finds its entire sync history.</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     GET /api/infotech/logs?search=... matches barcodes, reasons, and payloads
@@ -2867,7 +2867,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr data-model="workflows" data-status="PASSED">
                 <td><strong style="color: #7dd3fc;">TC-LOG-006</strong></td>
                 <td><span style="color: #e2e8f0; font-weight: 600;">Audit Trail</span></td>
-                <td>Pagination controls (per_page, page navigation) operate correctly</td>
+                <td>Log Table Pagination: Ensures smooth navigation between pages (10, 30, or 50 records per page).</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Verified per_page=10, per_page=30, per_page=50 dynamic query limits
@@ -2877,7 +2877,7 @@ Route::middleware(['auth:api'])->group(function () {
             <tr data-model="workflows" data-status="PASSED">
                 <td><strong style="color: #7dd3fc;">TC-LOG-007</strong></td>
                 <td><span style="color: #e2e8f0; font-weight: 600;">Audit Trail</span></td>
-                <td>Sync log modal opens on table row click and displays formatted JSON</td>
+                <td>Formatted Data Popup: Displays readable, formatted request and response details when inspecting any record.</td>
                 <td><span class="badge badge-passed">PASSED</span></td>
                 <td>
                     Raw payload modal renders with syntax styling on row selection

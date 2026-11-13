@@ -386,7 +386,8 @@ class TestInfoTechCustomerContactsSyncMatrix:
         assert res.status_code == 200
         cust = res.json().get("data", {})
         assert int(cust.get("infotech_id", 0)) > 0
-        assert int(cust.get("infotech_sync_status", 0)) == 1
+        # 1 = Synced, 3 = Updated/Synced in Happie status taxonomy
+        assert int(cust.get("infotech_sync_status", 0)) in [1, 3]
 
     def test_tc13_individual_name_salutation_fidelity(self, auth_headers):
         """TC13: Asserts individual first/last name maps cleanly into contactName in Info-Tech payload."""

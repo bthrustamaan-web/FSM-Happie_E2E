@@ -80,9 +80,10 @@ class InvoiceCRUDReporter:
                 gallery_html += f"""
                 <div class="screenshot-card">
                     <div class="card-title">{display_title}</div>
-                    <a href="{b64}" target="_blank">
+                    <div class="img-wrapper" onclick="openModal('{b64}', '{display_title}')" title="🔍 Click to view full-resolution enlarged photo">
                         <img src="{b64}" alt="{name}" />
-                    </a>
+                        <div class="img-overlay"><span>🔍 Click to Enlarge</span></div>
+                    </div>
                 </div>
                 """
 
@@ -250,6 +251,29 @@ class InvoiceCRUDReporter:
             box-shadow: 0 2px 8px rgba(0,0,0,0.04);
         }}
         .screenshot-card .card-title {{ font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--text-primary); }}
+        .screenshot-card .img-wrapper {{
+            position: relative;
+            cursor: pointer;
+            border-radius: 8px;
+            overflow: hidden;
+            display: block;
+        }}
+        .screenshot-card .img-overlay {{
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }}
+        .screenshot-card .img-wrapper:hover .img-overlay {{
+            opacity: 1;
+        }}
         .screenshot-card img {{
             width: 100%;
             height: auto;
@@ -258,6 +282,49 @@ class InvoiceCRUDReporter:
             transition: transform 0.2s ease;
         }}
         .screenshot-card img:hover {{ transform: scale(1.01); }}
+        .modal {{
+            display: none;
+            position: fixed;
+            z-index: 999999;
+            left: 0;
+            top: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(11, 17, 32, 0.94);
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 20px;
+        }}
+        .modal-content {{
+            max-width: 95%;
+            max-height: 88vh;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9);
+            border: 1px solid #475569;
+            object-fit: contain;
+        }}
+        .modal-title {{
+            color: #f8fafc;
+            font-size: 16px;
+            margin-bottom: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }}
+        .modal-close {{
+            position: absolute;
+            top: 20px;
+            right: 32px;
+            color: #f8fafc;
+            font-size: 36px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s;
+        }}
+        .modal-close:hover {{
+            color: #38bdf8;
+        }}
         .payment-badge {{
             display: inline-block;
             margin: 4px 8px 4px 0;
@@ -368,6 +435,30 @@ class InvoiceCRUDReporter:
             {gallery_html}
         </div>
     </div>
+
+    <!-- Lightbox Modal -->
+    <div id="imgModal" class="modal" onclick="closeModal()">
+        <span class="modal-close" onclick="closeModal()">&times;</span>
+        <div class="modal-title" id="modalTitle"></div>
+        <img class="modal-content" id="modalImg" alt="Enlarged screenshot" />
+    </div>
+
+    <script>
+        function openModal(src, title) {{
+            const modal = document.getElementById('imgModal');
+            const modalImg = document.getElementById('modalImg');
+            const modalTitle = document.getElementById('modalTitle');
+            modal.style.display = 'flex';
+            modalImg.src = src;
+            modalTitle.innerText = title;
+        }}
+        function closeModal() {{
+            document.getElementById('imgModal').style.display = 'none';
+        }}
+        document.addEventListener('keydown', function(e) {{
+            if (e.key === 'Escape') closeModal();
+        }});
+    </script>
 </body>
 </html>
 """

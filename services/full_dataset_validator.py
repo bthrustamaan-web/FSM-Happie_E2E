@@ -47,9 +47,20 @@ class FullDatasetValidator:
 
             while True:
                 url = f"https://stg-happie.businessthrust.com/api/customer?current_page={current_page}&per_page={per_page}&entity=0&filter_date_type=appointment&status=all"
-                res = context.request.get(url, headers={"Authorization": auth_token})
-                if res.status != 200:
-                    print(f"[FullValidator] Warning: API returned status {res.status} on page {current_page}")
+                res = None
+                for attempt in range(3):
+                    try:
+                        res = context.request.get(url, headers={"Authorization": auth_token}, timeout=60000)
+                        if res.status == 200:
+                            break
+                        time.sleep(2)
+                    except Exception as req_err:
+                        print(f"[FullValidator] Retry {attempt+1}/3 on page {current_page} due to: {req_err}")
+                        time.sleep(2)
+
+                if res is None or res.status != 200:
+                    status_code = res.status if res else "No response"
+                    print(f"[FullValidator] Warning: API returned status {status_code} on page {current_page}")
                     break
 
                 body = res.json()
