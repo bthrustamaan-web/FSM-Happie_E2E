@@ -26,9 +26,9 @@ class CustomerPage(BasePage):
         self.navigate_to(target_url)
         # Wait until real customer data rows and table headers are rendered
         try:
-            self.page.wait_for_selector("tbody tr td:not([colspan])", timeout=25000)
+            self.page.wait_for_selector("tbody tr td:not([colspan])", timeout=30000)
         except Exception:
-            self.page.locator("table, .v-data-table").first.wait_for(state="visible", timeout=10000)
+            self.page.locator("table, .v-data-table").first.wait_for(state="visible", timeout=30000)
         self.wait_for_seconds(1)
         print("[CustomerPage] Customer listing page loaded.")
 

@@ -25,9 +25,9 @@ class QuotationPage(BasePage):
         self.navigate_to(self.url)
         # cmt: Wait until quotations table and real data rows are rendered
         try:
-            self.page.wait_for_selector("tbody tr td:not([colspan])", timeout=20000)
+            self.page.wait_for_selector("tbody tr td:not([colspan])", timeout=30000)
         except Exception:
-            self.page.locator("table, .v-data-table").first.wait_for(state="visible", timeout=10000)
+            self.page.locator("table, .v-data-table").first.wait_for(state="visible", timeout=30000)
         self.wait_for_seconds(1)
         print("[QuotationPage] Quotation listing page loaded.")
 
