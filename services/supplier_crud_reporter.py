@@ -377,20 +377,20 @@ class SupplierCRUDReporter:
     </div>
 
     <script>
-        function openModal(src, title) {
+        function openModal(src, title) {{
             const modal = document.getElementById('imgModal');
             const modalImg = document.getElementById('modalImg');
             const modalTitle = document.getElementById('modalTitle');
             modal.style.display = 'flex';
             modalImg.src = src;
             modalTitle.innerText = title;
-        }
-        function closeModal() {
+        }}
+        function closeModal() {{
             document.getElementById('imgModal').style.display = 'none';
-        }
-        document.addEventListener('keydown', function(e) {
+        }}
+        document.addEventListener('keydown', function(e) {{
             if (e.key === 'Escape') closeModal();
-        });
+        }});
     </script>
 </body>
 </html>
