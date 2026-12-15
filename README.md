@@ -2,16 +2,18 @@
 
 An enterprise-grade test automation, full-dataset validation, and cloud integration assurance framework built with **Python**, **Playwright**, **Pandas**, and **Pytest**, designed for **Happie FSM** and **Info-Tech Accounting Cloud**.
 
-> 📘 **Functional Module Guide**: See [docs/MODULES_DOCUMENTATION.md](docs/MODULES_DOCUMENTATION.md) for user-facing explanations and a workflow diagram for every business, payment, export, integration, calculation, and security module. The [PDF edition](docs/MODULES_DOCUMENTATION.pdf) is generated from the same guide.
+> 📘 **Complete Functional Handover Guide (No-Code)**: See [docs/HAPPIE_FSM_COMPLETE_FUNCTIONAL_DOCUMENTATION.pdf](docs/HAPPIE_FSM_COMPLETE_FUNCTIONAL_DOCUMENTATION.pdf) (25-page end-to-end business walkthrough covering 23 modules with SVG flow diagrams & live UI screenshots) or open [docs/download_functional_documentation.html](docs/download_functional_documentation.html) in a browser for a 1-click PDF download. For the QA technical guide, see [docs/MODULES_DOCUMENTATION.md](docs/MODULES_DOCUMENTATION.md).
 
 This platform provides end-to-end quality assurance across the entire enterprise ERP stack:
-1. **Interactive Two-Tier Master QA Cockpit**: Unified visual navigation with dynamic model sub-navbars and proof screenshots.
-2. **14 Core FSM CRUD Business Modules**: Full lifecycle validation (Create, Read, Update, Delete, Status Transitions, and Relational Cascades) with step-by-step UI screenshots.
-3. **Master Export Validation Suite**: Column-by-column schema and row-by-row accuracy verification across all 4 export engines (115 total columns, 6,200+ records).
-4. **Info-Tech Accounting Cloud Integration**: 505 deep synchronization scenarios spanning 8 scoped architectural models with live side-by-side evidence proofs.
-5. **Invoice Calculation Matrix ($30 Tax Adjustment)**: 67 exhaustive mathematical test cases auditing subtotal, GST 9% penny precision, developer's synthetic $30 0% tax adjustment ("ZR"), and status mutations.
-6. **Enterprise Security Penetration Audits**: 21 OWASP penetration tests verifying SQLi, Polyglot XSS, IDOR/BOLA multi-tenant isolation, JWT token TTL, and financial audit immutability.
-7. **Defect Playbook & Fix Verification**: Reproductions, audit logs, and verified production code fixes for BUG-INFOTECH-001 through BUG-INFOTECH-007.
+1. **Interactive Two-Tier Master QA Cockpit**: Unified visual navigation with dynamic model sub-navbars, lightbox enlarged screenshot previews across every report, and an embedded `.webm` Video Proof theater.
+2. **13 Core FSM CRUD Business Modules (138 Tests)**: Full lifecycle validation (Create, Read, Update, Delete, Status Transitions, and Relational Cascades) with step-by-step UI screenshots and recorded execution videos.
+3. **Master Export Validation Suite (137 Columns)**: Column-by-column schema and row-by-row accuracy verification across Customer (40 cols), Quotation (37 cols), Invoice (45 cols), and Payment (15 cols) Excel exports.
+4. **Full-System API HTTP 200 Verification (`190` Endpoints)**: Automated read-only health & JSON contract audit across 8 API domains (Auth, Settings, CRM, Sales, Catalog, Calendar, Operations, and Info-Tech).
+5. **Info-Tech Accounting Cloud Integration**: 505 deep synchronization scenarios spanning 8 scoped architectural models with live side-by-side evidence proofs.
+6. **Invoice Calculation Matrix ($30 Tax Adjustment)**: 67 exhaustive mathematical test cases auditing subtotal, GST 9% penny precision, developer's synthetic $30 0% tax adjustment ("ZR"), and status mutations.
+7. **Enterprise Security Penetration Audits**: OWASP penetration tests verifying SQLi, Polyglot XSS, IDOR/BOLA multi-tenant isolation, JWT token TTL, and financial audit immutability.
+8. **Live Playwright Video Proof (`146+` Recordings)**: Automatic `1280×720` `.webm` screen recordings captured per browser test with module filters (`CRUD`, `Exports`, `Info-Tech`) and fullscreen playback.
+9. **Defect Playbook & Fix Verification**: Reproductions, audit logs, and verified production code fixes for BUG-INFOTECH-001 through BUG-INFOTECH-007.
 
 ---
 
@@ -21,15 +23,17 @@ The framework is unified under a zero-latency, high-performance **Two-Tier Visua
 
 ```
 LEVEL 1: FUNCTIONAL TESTING NAVBAR (Sticky Top)
-[ 🛠️ CRUD Testing ] [ 📊 Export Testing ] [ ⚡ Info-Tech Integration ] [ 🧮 Invoice Calculations ] [ 🛡️ Security Penetration ] [ 🐛 Defect Playbook ]
+[ 🛠️ CRUD Testing ] [ 📊 Export Testing ] [ 🌐 API Tests (200) ] [ ⚡ Info-Tech Integration ] [ 🧮 Invoice Calculations ] [ 🛡️ Security Penetration ] [ 🐛 Defect Playbook ] [ 🎬 Video Proof ]
         │
         ▼ (Dynamic Context-Aware Switch)
-LEVEL 2: DYNAMIC MODEL SUB-NAVBAR (With Step-by-Step UI Screenshots)
+LEVEL 2: DYNAMIC MODEL SUB-NAVBAR (With Lightbox Screenshots & Video Proofs)
 ├── CRUD Testing ────────► [ 👥 Customers ] [ 🧾 Invoices ] [ 📑 Quotations ] [ 📦 Products ] [ 🔧 Services ]
 │                          [ ⚙️ Spare Parts ] [ 🏢 Customer Assets ] [ 🚜 Company Assets ] [ 👷 Technicians ]
 │                          [ 🎯 Projects ] [ 📍 Sites ] [ 🚚 Suppliers ] [ 📅 Leaves ]
-├── Export Testing ──────► [ 📊 Master Overview ] [ 👥 Customers (18 Cols) ] [ 📑 Quotations (37 Cols) ]
+├── Export Testing ──────► [ 📊 Master Overview ] [ 👥 Customers (40 Cols) ] [ 📑 Quotations (37 Cols) ]
 │                          [ 🧾 Invoices (45 Cols) ] [ 💳 Payments (15 Cols) ]
+├── API Tests (200) ─────► [ ✅ All 190 Cases ] [ 🔐 Auth & Users ] [ ⚙️ Settings ] [ 👥 CRM ] [ 🧾 Sales ]
+│                          [ 📦 Catalog & Assets ] [ 📅 Calendar & Visits ] [ 👷 Operations ] [ ⚡ Info-Tech ]
 ├── Info-Tech Sync ──────► [ 📋 All Scenarios (505) ] [ 🧾 Invoices Sync (177) ] [ 💳 Payments Sync (98) ]
 │                          [ 🛡️ Security Contracts (47) ] [ 👥 Customers Sync (45) ] [ 📦 Products & Items (50) ]
 │                          [ 🤖 Workflows (81) ] [ 🐛 Defect Playbook (7) ]
@@ -37,8 +41,8 @@ LEVEL 2: DYNAMIC MODEL SUB-NAVBAR (With Step-by-Step UI Screenshots)
 │                          [ 🔄 Status Mutations ] [ ➕ Multi-Line Summation ]
 ├── Security Audits ─────► [ 🛡️ Master PenTest (21) ] [ 💉 SQLi & Polyglot XSS ] [ 🔑 IDOR/BOLA Prevention ]
 │                          [ ⏱️ Token TTL & Auth ] [ 📜 Audit Immutability ]
-└── Defect Playbook ─────► [ 🐛 All 7 Defects ] [ 🔴 BUG-001 ] [ 🔴 BUG-002 ] [ 🔴 BUG-003 ]
-                           [ 🔴 BUG-004 ] [ 🔴 BUG-005 ] [ 🔴 BUG-006 ] [ 🔴 BUG-007 ]
+├── Defect Playbook ─────► [ 🐛 All 7 Defects ] [ 🔴 BUG-001 ] ... [ 🔴 BUG-007 ]
+└── Video Proof ─────────► [ 🎬 All Execution Videos ] [ 🛠️ CRUD Videos ] [ 📊 Export Videos ] [ ⚡ Info-Tech UI Videos ]
 ```
 
 ---
@@ -223,7 +227,7 @@ infotech/
 ### 2. Installation
 ```powershell
 # Clone the repository
-git clone https://github.com/bthrustamaan-web/FSM-Export.git
+git clone https://github.com/bthrustamaan-web/FSM-Happie_E2E.git
 cd infotech
 
 # Install Python dependencies
@@ -312,23 +316,29 @@ python -m pytest tests/infotech/test_infotech_security.py -v -s
 python run_invoice_calculation_tests.py
 ```
 
-#### F. Generate & Launch Master Enterprise Report
-Consolidates all CRUD, Export, Info-Tech, Calculation, and Security test results into a unified executive cockpit:
+#### F. Run Full-System API HTTP 200 Verification Suite (190 Endpoints)
 ```powershell
-# Generate master report
+# Audit all 190 read-only FSM & Info-Tech endpoints and generate api_health_200_report.html
+python run_api_health_tests.py
+```
+
+#### G. Generate & Launch Master Enterprise Report (With Video Proof)
+Consolidates API Health, CRUD, Export, Info-Tech, Calculation, Security, and recorded `.webm` Video Proof galleries into a unified executive cockpit:
+```powershell
+# Generate master report (auto-rebuilds video_proof_report.html from recorded .webm files)
 python run_master_report.py
 
 # Generate and immediately open in default browser
 python run_master_report.py --open
 ```
 
-#### G. Single All-in-One Command (Chain Everything & Launch Cockpit)
-Run the complete enterprise test suite sequentially and open the Master Cockpit:
+#### H. Single All-in-One Command (Chain Everything, Record Videos & Launch Cockpit)
+Run every suite sequentially (capturing `.webm` execution videos automatically into `reports/videos/`) and open the Master Cockpit:
 ```powershell
-python run_all_crud.py; python run_all_exports.py --include-infotech; python run_master_report.py --open
+python run_api_health_tests.py; python run_all_crud.py; python run_all_exports.py; python run_infotech_tests.py; python run_invoice_calculation_tests.py; python services/generate_security_report.py; python run_master_report.py --open
 ```
 
-#### H. Run Individual Module CRUD Suites Directly with Pytest
+#### I. Run Individual Module CRUD Suites Directly with Pytest
 ```powershell
 pytest tests/customer/test_customer_crud.py -v -s
 pytest tests/quotation/test_quotation_crud.py -v -s
@@ -353,11 +363,13 @@ All generated reports are self-contained HTML files located in the `reports/` fo
 
 | Report Name | Description | Key Metric |
 | :--- | :--- | :--- |
-| **`master_enterprise_report.html`** | Two-Tier Interactive QA Cockpit | Unified View across all suites |
-| **`infotech_report.html`** | Info-Tech Accounting Cloud Integration & Items Compare | 505 Scenarios (99.2% Pass) |
+| **`master_enterprise_report.html`** | Two-Tier Interactive QA Cockpit | Unified View across all suites + Video Proof |
+| **`video_proof_report.html`** | Playwright Screen Recording Theater (`.webm` @ 1280×720) | 146 Recorded Execution Videos (`CRUD`, `Exports`, `Info-Tech`) |
+| **`api_health_200_report.html`** | Full-System API HTTP 200 Verification Dashboard | 190 / 190 Endpoints Passed (100%) |
+| **`infotech_report.html`** | Info-Tech Accounting Cloud Integration & Items Compare | 505 Scenarios (425 Pytest + 80 Matrix) |
 | **`invoice_calculation_report.html`** | Invoice Calculation & $30 Adjustment Matrix | 67 Tests (100% Pass) |
 | **`infotech_security_audit_report.html`**| Enterprise Penetration & OWASP Security Audit | 21 Audits (100% Passed) |
-| **`all_exports_master_report.html`** | Export Quality & Column Schema Dashboard | 4 Suites, 115 Columns |
+| **`all_exports_master_report.html`** | Export Quality & Column Schema Dashboard | 4 Suites, 137 Columns (100% Fidelity) |
 | **`customer_crud_report.html`** | Customer Profile & Multi-Site CRUD Lifecycle | 14 Scenarios with UI Screenshots |
 | **`invoice_crud_report.html`** | Sales Invoices & Credit Notes CRUD Lifecycle | 22 Scenarios with UI Screenshots |
 | **`quotation_crud_report.html`** | Commercial Quotations & Revision Workflow | 18 Scenarios with UI Screenshots |
