@@ -83,29 +83,50 @@ def generate_master_export_dashboard() -> Path:
         }
     ]
 
-    # Dynamically pull metrics from json reports if available
+    build_ts = int(time.time())
+    # Dynamically pull live metrics from json reports if available
     total_audited_columns = 0
     total_audited_rows = 0
     for m in modules_data:
         json_path = REPORTS_DIR / f"{m['id']}_export_validation_report.json"
+        m["sys_records"] = m["raw_records"]
         if json_path.exists():
             try:
                 with open(json_path, "r", encoding="utf-8") as jf:
                     jdata = json.load(jf)
                     fidelity = jdata.get("data_fidelity_validation", {})
-                    tot_rec = fidelity.get("total_exported_rows") or fidelity.get("total_export_records") or fidelity.get("total_rows") or fidelity.get("total_system_records")
-                    if tot_rec:
-                        m["records"] = f"{tot_rec:,}"
+                    sys_cnt = fidelity.get("total_system_records")
+                    tot_rec = fidelity.get("total_exported_rows") or fidelity.get("total_export_records") or fidelity.get("total_rows") or sys_cnt
+                    if sys_cnt is not None:
+                        m["sys_records"] = int(sys_cnt)
+                    if tot_rec is not None:
+                        m["records"] = f"{int(tot_rec):,}"
                         m["raw_records"] = int(tot_rec)
                     col_health = jdata.get("column_health", {})
-                    if col_health:
+                    schema_cols = jdata.get("schema_validation", {}).get("columns", [])
+                    if schema_cols:
+                        m["columns"] = len(schema_cols)
+                        m["column_list"] = ", ".join(schema_cols[:12]) + ("..." if len(schema_cols) > 12 else "")
+                    elif col_health:
                         m["columns"] = len(col_health)
+                        cols = list(col_health.keys())
+                        m["column_list"] = ", ".join(cols[:12]) + ("..." if len(cols) > 12 else "")
                     score = jdata.get("confidence_score", 100.0)
                     m["badge"] = f"{score:.1f}% Fidelity"
+                    if m["id"] == "customer":
+                        m["description"] = f"Full database validation across {m['columns']} system columns and {m['sys_records']:,} live CRM customers."
+                    elif m["id"] == "quotation":
+                        m["description"] = f"Exhaustive date range filtering ('This Year'), across {m['columns']} columns and {m['sys_records']:,} live quotations ({m['records']} Excel rows)."
+                    elif m["id"] == "invoice":
+                        m["description"] = f"Comprehensive {m['columns']}-column billing export across {m['sys_records']:,} live invoices ({m['records']} Excel line-item rows)."
+                    elif m["id"] == "payment":
+                        m["description"] = f"Complete {m['columns']}-column reconciliation ledger across {m['sys_records']:,} live payment receipts."
             except Exception:
                 pass
         total_audited_columns += m["columns"]
         total_audited_rows += m["raw_records"]
+
+    mod_by_id = {m["id"]: m for m in modules_data}
 
     html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -378,16 +399,16 @@ def generate_master_export_dashboard() -> Path:
                 <span>📊</span> Master Overview
             </button>
             <button class="tab-btn" onclick="switchTab('customer', this)">
-                <span>👥</span> Customer Export (18 Cols)
+                <span>👥</span> Customer Export ({mod_by_id['customer']['columns']} Cols)
             </button>
             <button class="tab-btn" onclick="switchTab('quotation', this)">
-                <span>📑</span> Quotation Export (37 Cols)
+                <span>📑</span> Quotation Export ({mod_by_id['quotation']['columns']} Cols)
             </button>
             <button class="tab-btn" onclick="switchTab('invoice', this)">
-                <span>🧾</span> Invoice Export (45 Cols)
+                <span>🧾</span> Invoice Export ({mod_by_id['invoice']['columns']} Cols)
             </button>
             <button class="tab-btn" onclick="switchTab('payment', this)">
-                <span>💳</span> Payment Export (15 Cols)
+                <span>💳</span> Payment Export ({mod_by_id['payment']['columns']} Cols)
             </button>
         </div>
 
@@ -446,23 +467,23 @@ def generate_master_export_dashboard() -> Path:
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
                 <div style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px;">
                     <h3 style="color: #fff; font-size: 15px; margin-bottom: 6px;">👥 CRM Customer Export</h3>
-                    <p style="color: var(--text-secondary); font-size: 12.5px; margin-bottom: 12px;">Validates all 18 customer columns across entire 6,000+ record Singapore CRM database.</p>
-                    <a href="customer_export_report.html" target="_blank" class="btn-view" style="width: 100%; justify-content: center;">Open Standalone Report ↗</a>
+                    <p style="color: var(--text-secondary); font-size: 12.5px; margin-bottom: 12px;">Validates all {mod_by_id['customer']['columns']} customer columns across {mod_by_id['customer']['sys_records']:,} live CRM records.</p>
+                    <a href="customer_export_report.html?v={build_ts}" target="_blank" class="btn-view" style="width: 100%; justify-content: center;">Open Standalone Report ↗</a>
                 </div>
                 <div style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px;">
                     <h3 style="color: #fff; font-size: 15px; margin-bottom: 6px;">📑 Sales Quotation Export</h3>
-                    <p style="color: var(--text-secondary); font-size: 12.5px; margin-bottom: 12px;">Asserts all 37 quotation columns, Singapore 9% GST, and all status states.</p>
-                    <a href="quotation_export_report.html" target="_blank" class="btn-view" style="width: 100%; justify-content: center;">Open Standalone Report ↗</a>
+                    <p style="color: var(--text-secondary); font-size: 12.5px; margin-bottom: 12px;">Asserts all {mod_by_id['quotation']['columns']} quotation columns across {mod_by_id['quotation']['sys_records']:,} quotations ({mod_by_id['quotation']['records']} Excel rows).</p>
+                    <a href="quotation_export_report.html?v={build_ts}" target="_blank" class="btn-view" style="width: 100%; justify-content: center;">Open Standalone Report ↗</a>
                 </div>
                 <div style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px;">
                     <h3 style="color: #fff; font-size: 15px; margin-bottom: 6px;">🧾 Sales Invoice Export</h3>
-                    <p style="color: var(--text-secondary); font-size: 12.5px; margin-bottom: 12px;">Validates 45 columns of commercial invoice records and multi-line item calculations.</p>
-                    <a href="invoice_export_report.html" target="_blank" class="btn-view" style="width: 100%; justify-content: center;">Open Standalone Report ↗</a>
+                    <p style="color: var(--text-secondary); font-size: 12.5px; margin-bottom: 12px;">Validates {mod_by_id['invoice']['columns']} invoice columns across {mod_by_id['invoice']['sys_records']:,} live invoices ({mod_by_id['invoice']['records']} Excel rows).</p>
+                    <a href="invoice_export_report.html?v={build_ts}" target="_blank" class="btn-view" style="width: 100%; justify-content: center;">Open Standalone Report ↗</a>
                 </div>
                 <div style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px;">
                     <h3 style="color: #fff; font-size: 15px; margin-bottom: 6px;">💳 Payment Export</h3>
-                    <p style="color: var(--text-secondary); font-size: 12.5px; margin-bottom: 12px;">Reconciles all 15 payment receipt columns, payment modes, and date filtering.</p>
-                    <a href="payment_export_report.html" target="_blank" class="btn-view" style="width: 100%; justify-content: center;">Open Standalone Report ↗</a>
+                    <p style="color: var(--text-secondary); font-size: 12.5px; margin-bottom: 12px;">Reconciles all {mod_by_id['payment']['columns']} payment columns across {mod_by_id['payment']['sys_records']:,} live receipts.</p>
+                    <a href="payment_export_report.html?v={build_ts}" target="_blank" class="btn-view" style="width: 100%; justify-content: center;">Open Standalone Report ↗</a>
                 </div>
             </div>
         </div>
@@ -472,14 +493,14 @@ def generate_master_export_dashboard() -> Path:
             <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-surface); border: 1px solid var(--border); border-bottom: none; border-radius: 12px 12px 0 0; padding: 12px 20px;">
                 <div>
                     <strong style="color: #fff; font-size: 15px;">👥 CRM Customer Export</strong>
-                    <span style="color: var(--text-secondary); font-size: 13px; margin-left: 10px;">18 Columns • 6,230 Verified Records</span>
+                    <span style="color: var(--text-secondary); font-size: 13px; margin-left: 10px;">{mod_by_id['customer']['columns']} Columns • {mod_by_id['customer']['records']} Verified Rows</span>
                 </div>
-                <a href="customer_export_report.html" target="_blank" class="btn-view" style="font-size: 12px; padding: 6px 14px;">
+                <a href="customer_export_report.html?v={build_ts}" target="_blank" class="btn-view" style="font-size: 12px; padding: 6px 14px;">
                     Open Standalone Full-Screen ↗
                 </a>
             </div>
             <div class="iframe-container" style="border-radius: 0 0 12px 12px;">
-                <iframe src="customer_export_report.html" title="Customer Export Report"></iframe>
+                <iframe src="customer_export_report.html?v={build_ts}" title="Customer Export Report"></iframe>
             </div>
         </div>
 
@@ -488,14 +509,14 @@ def generate_master_export_dashboard() -> Path:
             <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-surface); border: 1px solid var(--border); border-bottom: none; border-radius: 12px 12px 0 0; padding: 12px 20px;">
                 <div>
                     <strong style="color: #fff; font-size: 15px;">📑 Sales Quotation Export</strong>
-                    <span style="color: var(--text-secondary); font-size: 13px; margin-left: 10px;">37 Columns • 1,388 Verified Records</span>
+                    <span style="color: var(--text-secondary); font-size: 13px; margin-left: 10px;">{mod_by_id['quotation']['columns']} Columns • {mod_by_id['quotation']['sys_records']:,} Quotations ({mod_by_id['quotation']['records']} Excel Rows)</span>
                 </div>
-                <a href="quotation_export_report.html" target="_blank" class="btn-view" style="font-size: 12px; padding: 6px 14px;">
+                <a href="quotation_export_report.html?v={build_ts}" target="_blank" class="btn-view" style="font-size: 12px; padding: 6px 14px;">
                     Open Standalone Full-Screen ↗
                 </a>
             </div>
             <div class="iframe-container" style="border-radius: 0 0 12px 12px;">
-                <iframe src="quotation_export_report.html" title="Quotation Export Report"></iframe>
+                <iframe src="quotation_export_report.html?v={build_ts}" title="Quotation Export Report"></iframe>
             </div>
         </div>
 
@@ -504,14 +525,14 @@ def generate_master_export_dashboard() -> Path:
             <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-surface); border: 1px solid var(--border); border-bottom: none; border-radius: 12px 12px 0 0; padding: 12px 20px;">
                 <div>
                     <strong style="color: #fff; font-size: 15px;">🧾 Sales Invoice Export</strong>
-                    <span style="color: var(--text-secondary); font-size: 13px; margin-left: 10px;">45 Columns • 872 Verified Records</span>
+                    <span style="color: var(--text-secondary); font-size: 13px; margin-left: 10px;">{mod_by_id['invoice']['columns']} Columns • {mod_by_id['invoice']['sys_records']:,} Invoices ({mod_by_id['invoice']['records']} Excel Rows)</span>
                 </div>
-                <a href="invoice_export_report.html" target="_blank" class="btn-view" style="font-size: 12px; padding: 6px 14px;">
+                <a href="invoice_export_report.html?v={build_ts}" target="_blank" class="btn-view" style="font-size: 12px; padding: 6px 14px;">
                     Open Standalone Full-Screen ↗
                 </a>
             </div>
             <div class="iframe-container" style="border-radius: 0 0 12px 12px;">
-                <iframe src="invoice_export_report.html" title="Invoice Export Report"></iframe>
+                <iframe src="invoice_export_report.html?v={build_ts}" title="Invoice Export Report"></iframe>
             </div>
         </div>
 
@@ -520,14 +541,14 @@ def generate_master_export_dashboard() -> Path:
             <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-surface); border: 1px solid var(--border); border-bottom: none; border-radius: 12px 12px 0 0; padding: 12px 20px;">
                 <div>
                     <strong style="color: #fff; font-size: 15px;">💳 Payment Export</strong>
-                    <span style="color: var(--text-secondary); font-size: 13px; margin-left: 10px;">15 Columns • 191 Verified Records</span>
+                    <span style="color: var(--text-secondary); font-size: 13px; margin-left: 10px;">{mod_by_id['payment']['columns']} Columns • {mod_by_id['payment']['records']} Verified Rows</span>
                 </div>
-                <a href="payment_export_report.html" target="_blank" class="btn-view" style="font-size: 12px; padding: 6px 14px;">
+                <a href="payment_export_report.html?v={build_ts}" target="_blank" class="btn-view" style="font-size: 12px; padding: 6px 14px;">
                     Open Standalone Full-Screen ↗
                 </a>
             </div>
             <div class="iframe-container" style="border-radius: 0 0 12px 12px;">
-                <iframe src="payment_export_report.html" title="Payment Export Report"></iframe>
+                <iframe src="payment_export_report.html?v={build_ts}" title="Payment Export Report"></iframe>
             </div>
         </div>
 

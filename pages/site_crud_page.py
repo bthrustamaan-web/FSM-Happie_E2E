@@ -265,8 +265,8 @@ class SiteCRUDPage(BasePage):
         print("[SiteCRUDPage] Clicking Update Site Location button...")
         upd_btn.click()
 
-        # Wait for redirect back to Sites listing
-        self.page.wait_for_url(lambda u: "property" in u, timeout=25000)
+        # Wait for redirect back to Sites listing (away from /update)
+        self.page.wait_for_url(lambda u: "property" in u and "update" not in u, timeout=25000)
         self.wait_for_seconds(2)
         self.take_screenshot("site_updated_success_redirect")
         print("[SiteCRUDPage] Successfully submitted Site Location update.")

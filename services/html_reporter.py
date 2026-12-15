@@ -715,7 +715,7 @@ class HTMLReporter:
                     <span>🏠</span> Master All-Exports Dashboard
                 </a>
                 <a href="customer_export_report.html" class="nav-item {'active' if module_name.lower() == 'customer' else ''}">
-                    <span>👥</span> Customer Export (18 Cols)
+                    <span>👥</span> Customer Export (40 Cols)
                 </a>
                 <a href="quotation_export_report.html" class="nav-item {'active' if module_name.lower() == 'quotation' else ''}">
                     <span>📑</span> Quotation Export (37 Cols)

@@ -120,7 +120,7 @@ class InfoTechPage(BasePage):
                         with open("auth_state.json") as f:
                             auth = json.load(f)
                         token = urllib.parse.unquote([c['value'] for c in auth['cookies'] if c['name'] == 'access_token'][0])
-                        r = requests.post(f"{settings.BASE_URL}/api/infotech/sync/invoice/{invoice_id}", headers={"Authorization": f"Bearer {token}", "Accept": "application/json"}, timeout=10)
+                        r = requests.post(f"{settings.BASE_URL}/api/infotech/sync/invoice/{invoice_id}", headers={"Authorization": f"Bearer {token}", "Accept": "application/json"}, timeout=25)
                         response_status["status"] = r.status_code
                         response_status["url"] = r.url
                     except Exception:

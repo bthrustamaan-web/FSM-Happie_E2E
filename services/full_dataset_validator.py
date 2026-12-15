@@ -6,8 +6,10 @@ authenticated customer API and validates every single column and row against the
 """
 
 import json
+import time
+from datetime import datetime
 from pathlib import Path
-from typing import List, Dict, Any, Tuple
+from typing import List, Dict, Any, Tuple, Optional
 import pandas as pd
 from playwright.sync_api import sync_playwright
 
@@ -129,6 +131,29 @@ class FullDatasetValidator:
                 browser.close()
 
         print(f"[FullValidator] Successfully fetched {len(all_customers)} system records.")
+        # Enrich detail fields (UEN, Old Customer Code, Phone 2, Fax, Website, Remark, Tags) when missing from list payload
+        if page is not None and auth_token and all_customers:
+            sample = all_customers[0]
+            if "uen" not in sample or "cust_vend_ref_no" not in sample or "company_number2" not in sample:
+                print("[FullValidator] Enriching full customer detail fields for 40-column validation...")
+                for idx, cust in enumerate(all_customers):
+                    cid = cust.get("id")
+                    if not cid:
+                        continue
+                    try:
+                        d_res = page.context.request.get(
+                            f"https://stg-happie.businessthrust.com/api/customer/{cid}",
+                            headers={"Authorization": auth_token},
+                            timeout=20000
+                        )
+                        if d_res.status == 200:
+                            detail = d_res.json().get("data", {})
+                            if isinstance(detail, dict):
+                                for dk in ["cust_vend_ref_no", "uen", "company_number2", "company_fax", "website", "customer_remark", "tags", "payment_terms", "sale_persons", "default_person", "single_property", "added_at", "added_by"]:
+                                    if dk in detail and (cust.get(dk) in (None, "", [])):
+                                        cust[dk] = detail[dk]
+                    except Exception:
+                        pass
         return all_customers
 
     @staticmethod
@@ -159,26 +184,37 @@ class FullDatasetValidator:
         if not s_val and not e_val:
             return True, s_val, e_val
 
-        if field_name == "Type":
+        if field_name in ("Type", "Customer Type"):
             return s_val.lower() == e_val.lower(), s_val, e_val
 
         if field_name == "Total Visit":
-            if (s_val == "0" or s_val == "") and e_val.lower() == "no visit":
-                return True, s_val, e_val
-            return s_val == e_val, s_val, e_val
-
-        if field_name == "Total Property":
-            if (s_val == "0" or s_val == "") and e_val.lower() == "no property":
+            if (s_val == "0" or s_val == "") and e_val.lower() in ("no visit", "0", ""):
                 return True, s_val, e_val
             try:
                 return int(float(s_val or 0)) == int(float(e_val or 0)), s_val, e_val
             except Exception:
                 return s_val == e_val, s_val, e_val
 
-        if field_name in ["Company Phone", "Contact Person Phone"]:
+        if field_name == "Total Property":
+            if (s_val == "0" or s_val == "") and e_val.lower() in ("no property", "0", ""):
+                return True, s_val, e_val
+            try:
+                return int(float(s_val or 0)) == int(float(e_val or 0)), s_val, e_val
+            except Exception:
+                return s_val == e_val, s_val, e_val
+
+        if field_name in ("Postal Code", "Unit No."):
+            s_num = s_val[:-2] if s_val.endswith(".0") else s_val
+            e_num = e_val[:-2] if e_val.endswith(".0") else e_val
+            return s_num.lower() == e_num.lower(), s_val, e_val
+
+        if field_name in ["Company Phone", "Contact Person Phone", "Company Phone Number 1", "Company Phone Number 2", "Company Fax", "Primary Contact Mobile 1", "Primary Contact Mobile 2"]:
             p_s = s_val.replace(" ", "").replace("-", "").replace("+", "")
             p_e = e_val.replace(" ", "").replace("-", "").replace("+", "")
             return p_s.lower() == p_e.lower(), s_val, e_val
+
+        if field_name in ("Created", "Created By", "Primary Contact Salutation"):
+            return s_val.lower() == e_val.lower(), s_val, e_val
 
         if field_name in ["Company Email", "Contact Person Email"]:
             return s_val.lower() == e_val.lower(), s_val, e_val
@@ -206,7 +242,7 @@ class FullDatasetValidator:
         for _, row in df.iterrows():
             barcode = str(row.get("Customer #", "")).strip()
             code = str(row.get("New Customer Code", "")).strip()
-            name = str(row.get("Customer Display Name", "")).strip().lower()
+            name = str(row.get("Customer Display Name") or row.get("Display Name") or "").strip().lower()
 
             if barcode and barcode != "nan":
                 excel_by_barcode[barcode] = row
@@ -233,27 +269,75 @@ class FullDatasetValidator:
 
             def_person = sys_rec.get("default_person") or {}
             sing_prop = sys_rec.get("single_property") or {}
+            added_by = sys_rec.get("added_by") or {}
+            cust_type_str = "Company" if str(sys_rec.get("company_type", "")).lower() == "company" else "Individual"
+            created_raw = str(sys_rec.get("added_at") or "").strip()
+            created_dmy = ""
+            if created_raw:
+                try:
+                    created_dmy = datetime.strptime(created_raw.split(" ")[0], "%Y-%m-%d").strftime("%d-%m-%Y")
+                except Exception:
+                    created_dmy = created_raw
+            tags_raw = sys_rec.get("tags") or []
+            tags_str = ", ".join(str(t.get("tag") or t) if isinstance(t, dict) else str(t) for t in tags_raw) if isinstance(tags_raw, list) else str(tags_raw or "")
+            raw_sal = str(def_person.get("title") or "").strip() if def_person else ""
+            if raw_sal == "" and str(sys_rec.get("company_type", "")).lower() == "company":
+                sal_exp = "none"
+            else:
+                sal_exp = raw_sal or "none"
 
-            # Map all system fields to match the Excel column headers
+            # Map all system fields to match both legacy 18-col and new 40-col Excel headers
             sys_mapped = {
                 "Status": status_text,
                 "Customer #": sys_barcode,
-                "Type": "Company" if str(sys_rec.get("company_type", "")).lower() == "company" else "Individual",
+                "Old Customer Code": sys_rec.get("cust_vend_ref_no", "") or "",
+                "Type": cust_type_str,
+                "Customer Type": cust_type_str,
                 "Customer Display Name": display_name,
+                "Display Name": display_name,
                 "Customer Company Name": company_name,
+                "Company Name": company_name,
                 "Company Email": sys_rec.get("company_email", "") or "",
                 "Company Phone": sys_rec.get("company_number", "") or "",
+                "Company Phone Number 1": sys_rec.get("company_number", "") or "",
+                "Company Phone Number 2": sys_rec.get("company_number2", "") or "",
+                "Company Fax": sys_rec.get("company_fax", "") or "",
+                "Website": sys_rec.get("website", "") or "",
+                "UEN": sys_rec.get("uen", "") or "",
+                "Payment Terms": sys_rec.get("payment_terms", "") or "",
                 "Category": sys_rec.get("category", "") or "",
+                "Assign To": "",
+                "Customer Remark": sys_rec.get("customer_remark", "") or "",
+                "Tags": tags_str,
                 "Contact Person Name": def_person.get("full_name", "") if def_person else "",
                 "Contact Person Display Name": def_person.get("display_name", "") if def_person else "",
                 "Contact Person Email": def_person.get("primary_email", "") if def_person else "",
                 "Contact Person Phone": def_person.get("primary_phone", "") if def_person else "",
+                "Primary Contact Salutation": sal_exp,
+                "Primary Contact First Name": def_person.get("first_name", "") if def_person else "",
+                "Primary Contact Last Name": def_person.get("last_name", "") if def_person else "",
+                "Primary Contact Display Name": def_person.get("display_name", "") if def_person else "",
+                "Primary Contact Mobile 1": def_person.get("primary_phone", "") if def_person else "",
+                "Primary Contact Mobile 2": def_person.get("primary_phone2", "") if def_person else "",
+                "Primary Contact Email": def_person.get("primary_email", "") if def_person else "",
+                "Primary Contact Position": def_person.get("position", "") if def_person else "",
                 "New Customer Code": sys_code,
                 "Site Name": sing_prop.get("property_name", "") if sing_prop else "",
+                "Site Location Name": sing_prop.get("property_name", "") if sing_prop else "",
                 "Company Address": sing_prop.get("property_address", "") if sing_prop else "",
+                "Address Country": sing_prop.get("country", "") if sing_prop else "",
+                "Address Contact Person": def_person.get("display_name", "") if def_person else "",
+                "Postal Code": str(sing_prop.get("zip_code", "") or "") if sing_prop else "",
+                "Unit No.": str(sing_prop.get("unit_no", "") or "") if sing_prop else "",
+                "Address Line 1": sing_prop.get("street_1", "") if sing_prop else "",
+                "Address Line 2": sing_prop.get("street_2", "") if sing_prop else "",
+                "Zone Territory": sing_prop.get("zone_territory", "") or "" if sing_prop else "",
+                "Address Remarks": sing_prop.get("remarks", "") if sing_prop else "",
                 "Entity": sys_rec.get("entity", "") or "",
                 "Total Property": str(sys_rec.get("property_count", 0)),
-                "Total Visit": str(sys_rec.get("visit_count", 0))
+                "Total Visit": str(sys_rec.get("visit_count", 0)),
+                "Created": created_dmy,
+                "Created By": added_by.get("display_name", "") if isinstance(added_by, dict) else ""
             }
 
             # Lookup in Excel: primary key Customer # (barcode), secondary customer_code, tertiary display_name

@@ -2,6 +2,8 @@
 
 An enterprise-grade test automation, full-dataset validation, and cloud integration assurance framework built with **Python**, **Playwright**, **Pandas**, and **Pytest**, designed for **Happie FSM** and **Info-Tech Accounting Cloud**.
 
+> 📘 **Functional Module Guide**: See [docs/MODULES_DOCUMENTATION.md](docs/MODULES_DOCUMENTATION.md) for user-facing explanations and a workflow diagram for every business, payment, export, integration, calculation, and security module. The [PDF edition](docs/MODULES_DOCUMENTATION.pdf) is generated from the same guide.
+
 This platform provides end-to-end quality assurance across the entire enterprise ERP stack:
 1. **Interactive Two-Tier Master QA Cockpit**: Unified visual navigation with dynamic model sub-navbars and proof screenshots.
 2. **14 Core FSM CRUD Business Modules**: Full lifecycle validation (Create, Read, Update, Delete, Status Transitions, and Relational Cascades) with step-by-step UI screenshots.

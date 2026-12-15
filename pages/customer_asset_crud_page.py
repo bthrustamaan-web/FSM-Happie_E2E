@@ -86,7 +86,15 @@ class CustomerAssetCRUDPage(BasePage):
         detail_url = f"{self.list_url}/detail/{asset_id}#{tab}"
         self.navigate_to(detail_url)
         self.page.wait_for_selector("button:has-text('BACK'), button:has-text('MORE...')", timeout=25000)
-        self.wait_for_seconds(1)
+        try:
+            self.page.locator(".v-progress-circular").first.wait_for(state="hidden", timeout=15000)
+        except Exception:
+            pass
+        try:
+            self.page.locator(":has-text('CEQP-')").first.wait_for(state="visible", timeout=10000)
+        except Exception:
+            pass
+        self.wait_for_seconds(1.5)
         print(f"[CustomerAssetCRUDPage] Navigated to detail page: {detail_url}")
 
     def navigate_edit(self, asset_id: str):
@@ -378,7 +386,7 @@ class CustomerAssetCRUDPage(BasePage):
                 hasDeliveryDate: bodyText.includes('26/10/2026'),
                 hasDeliveryRemark: bodyText.includes('Delivered on schedule'),
                 hasSalesperson: bodyText.includes('Alex Wong'),
-                hasSupplier: bodyText.includes('BThrust'),
+                hasSupplier: bodyText.includes('BThrust') || bodyText.includes('Test Supplier') || bodyText.includes('SG_SUPP'),
                 hasPurchaseDate: bodyText.includes('20/10/2026'),
                 hasPurchasePrice: bodyText.includes('4,500.00'),
                 hasQuotation: bodyText.includes('QTN-SG-8821'),

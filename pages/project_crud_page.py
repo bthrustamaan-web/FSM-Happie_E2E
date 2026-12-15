@@ -43,7 +43,7 @@ class ProjectCRUDPage(BasePage):
         """Navigates directly to project create page with pre-bound customer and property."""
         url = f"{self.create_url}?customer={customer_id}&property={property_id}"
         self.navigate_to(url)
-        self.page.wait_for_selector("input, textarea", timeout=20000)
+        self.page.wait_for_selector(".v-text-field:has-text('Project Name') input, input[placeholder*='Project Name' i]", timeout=30000)
         self.wait_for_seconds(1.5)
         self.take_screenshot("project_create_direct_loaded")
         print(f"[ProjectCRUDPage] Navigated directly to create: {url}")
@@ -117,6 +117,62 @@ class ProjectCRUDPage(BasePage):
         print(f"[ProjectCRUDPage] Successfully routed via modal to: {self.page.url}")
         return True
 
+    def _fill_by_label(self, label_regex: str, val: str, tag: str = "input", required: bool = False) -> bool:
+        """Resolves a Vuetify input/textarea ID from its visible <label> or placeholder and fills it."""
+        import re as _re
+        inp_id = self.page.evaluate(
+            """([pat, tag]) => {
+                const re = new RegExp(pat, 'i');
+                const ensureId = (el) => {
+                    if (!el || el.offsetParent === null) return null;
+                    if (!el.id) el.id = 'qa_proj_' + Math.random().toString(36).slice(2, 9);
+                    return el.id;
+                };
+                const labels = Array.from(document.querySelectorAll('label'));
+                for (const lb of labels) {
+                    const txt = (lb.innerText || lb.textContent || '').trim();
+                    if (re.test(txt) && lb.offsetParent !== null) {
+                        const f = lb.getAttribute('for');
+                        if (f) {
+                            const fel = document.getElementById(f);
+                            const id = ensureId(fel);
+                            if (id) return id;
+                        }
+                        const wrap = lb.closest('.v-input') || lb.parentElement;
+                        const el = wrap ? wrap.querySelector(tag) : null;
+                        const id = ensureId(el);
+                        if (id) return id;
+                    }
+                }
+                const inputs = Array.from(document.querySelectorAll(tag));
+                for (const el of inputs) {
+                    const ph = (el.getAttribute('placeholder') || '').trim();
+                    if (ph && re.test(ph)) {
+                        const id = ensureId(el);
+                        if (id) return id;
+                    }
+                }
+                return null;
+            }""",
+            [label_regex, tag],
+        )
+        if inp_id:
+            loc = self.page.locator(f"#{inp_id}")
+            loc.wait_for(state="visible", timeout=15000)
+            loc.click(force=True)
+            loc.fill(str(val))
+            loc.press("Tab")
+            return True
+        if required:
+            plain = _re.sub(r"[\^\$\*\\]+", " ", label_regex).strip()
+            fallback = self.page.locator(f"{tag}[placeholder*='{plain}' i], .v-input:has-text('{plain}') {tag}").first
+            fallback.wait_for(state="visible", timeout=15000)
+            fallback.click(force=True)
+            fallback.fill(str(val))
+            fallback.press("Tab")
+            return True
+        return False
+
     # -------------------------------------------------------------------------
     # 2. CREATE Project
     # -------------------------------------------------------------------------
@@ -127,74 +183,42 @@ class ProjectCRUDPage(BasePage):
         """
         print(f"[ProjectCRUDPage] Filling project particulars: {project_data.get('name')}")
         self.page.wait_for_selector("input, textarea", timeout=15000)
+        try:
+            self.page.locator(".v-progress-circular").first.wait_for(state="hidden", timeout=15000)
+        except Exception:
+            pass
         self.wait_for_seconds(1)
 
-        name = project_data.get("name", "Engineering Project")
-        desc = project_data.get("description", "Commercial project scope description.")[:180]
+        name = (project_data.get("name") or "Engineering Project")[:48]
+        desc = (project_data.get("description") or "Commercial project scope description.")[:180]
         ref_no = project_data.get("reference_no", "")
         value = str(project_data.get("project_value", "15000"))
         budget = str(project_data.get("project_budget", "10000"))
         po_no = project_data.get("po_number", "")
 
-        # Execute safe JS-based form population
-        self.page.evaluate("""({name, desc, ref_no, value, budget, po_no}) => {
-            const inputs = Array.from(document.querySelectorAll('input'));
-            
-            function setField(labelMatch, val) {
-                const inp = inputs.find(i => {
-                    const parent = i.closest('.v-text-field') || i.parentElement;
-                    return parent && parent.innerText.toLowerCase().includes(labelMatch.toLowerCase());
-                });
-                if (inp) {
-                    inp.focus();
-                    inp.value = val;
-                    inp.dispatchEvent(new Event('input', { bubbles: true }));
-                    inp.dispatchEvent(new Event('change', { bubbles: true }));
-                }
-            }
-            
-            // Set Name
-            setField('Project Name', name);
-            
-            // Set Reference
-            if (ref_no) setField('Reference', ref_no);
-            
-            // Set Value
-            if (value) setField('Project Value', value);
-            
-            // Set Budget
-            if (budget) setField('Project Budget', budget);
-            
-            // Set PO Number
-            if (po_no) setField('Customer Purchase Order', po_no);
-            
-            // Set Description
-            const textareas = Array.from(document.querySelectorAll('textarea'));
-            const descArea = textareas.find(t => {
-                const parent = t.closest('.v-input') || t.parentElement;
-                return parent && parent.innerText.toLowerCase().includes('description');
-            }) || textareas[0];
-            if (descArea) {
-                descArea.focus();
-                descArea.value = desc;
-                descArea.dispatchEvent(new Event('input', { bubbles: true }));
-                descArea.dispatchEvent(new Event('change', { bubbles: true }));
-            }
-        }""", {
-            "name": name,
-            "desc": desc,
-            "ref_no": ref_no,
-            "value": value,
-            "budget": budget,
-            "po_no": po_no
-        })
+        self._fill_by_label(r"^Project Name", name, "input", required=True)
+        if ref_no:
+            self._fill_by_label(r"Reference\s*#", ref_no, "input")
+        if value:
+            self._fill_by_label(r"Project Value", value, "input")
+        if budget:
+            self._fill_by_label(r"Project Budget", budget, "input")
+        if po_no:
+            self._fill_by_label(r"Customer Purchase Order", po_no, "input")
+
+        if not self._fill_by_label(r"^Description", desc, "textarea"):
+            desc_inp = self.page.locator("textarea[placeholder*='Description' i], .v-textarea:has-text('Description') textarea, textarea").first
+            if desc_inp.count() > 0:
+                desc_inp.fill(desc)
+                desc_inp.press("Tab")
 
         self.wait_for_seconds(1)
         self.take_screenshot("project_form_filled")
 
         # Click SAVE button and intercept API creation
-        save_btn = self.page.locator("button.cyan:has-text('SAVE'), button.custom-btn-color:has-text('Save'), button:has-text('SAVE')").locator("visible=true").first
-        save_btn.wait_for(state="visible", timeout=10000)
+        save_btn = self.page.locator("button.cyan:has-text('SAVE'), button.custom-btn-color:has-text('Save'), button:has-text('SAVE')").first
+        save_btn.wait_for(state="visible", timeout=15000)
+        expect(save_btn).to_be_enabled(timeout=15000)
 
         with self.page.expect_response(
             lambda r: "/api/projects" in r.url and r.request.method in ["POST", "PUT"],
@@ -340,50 +364,23 @@ class ProjectCRUDPage(BasePage):
         self.wait_for_seconds(1.5)
         self.take_screenshot("project_update_form_opened")
 
-        new_name = updates.get("name")
+        new_name = (updates.get("name") or "")[:48]
         new_ref = updates.get("reference_no")
         new_budget = str(updates.get("project_budget", ""))
         new_desc = (updates.get("description") or "")[:180]
 
-        self.page.evaluate("""({new_name, new_ref, new_budget, new_desc}) => {
-            const inputs = Array.from(document.querySelectorAll('input'));
-            
-            function setField(labelMatch, val) {
-                const inp = inputs.find(i => {
-                    const parent = i.closest('.v-text-field') || i.parentElement;
-                    return parent && parent.innerText.toLowerCase().includes(labelMatch.toLowerCase());
-                });
-                if (inp) {
-                    inp.focus();
-                    inp.value = val;
-                    inp.dispatchEvent(new Event('input', { bubbles: true }));
-                    inp.dispatchEvent(new Event('change', { bubbles: true }));
-                }
-            }
-            
-            if (new_name) setField('Project Name', new_name);
-            if (new_ref) setField('Reference', new_ref);
-            if (new_budget) setField('Project Budget', new_budget);
-            
-            if (new_desc) {
-                const textareas = Array.from(document.querySelectorAll('textarea'));
-                const descArea = textareas.find(t => {
-                    const parent = t.closest('.v-input') || t.parentElement;
-                    return parent && parent.innerText.toLowerCase().includes('description');
-                }) || textareas[0];
-                if (descArea) {
-                    descArea.focus();
-                    descArea.value = new_desc;
-                    descArea.dispatchEvent(new Event('input', { bubbles: true }));
-                    descArea.dispatchEvent(new Event('change', { bubbles: true }));
-                }
-            }
-        }""", {
-            "new_name": new_name,
-            "new_ref": new_ref,
-            "new_budget": new_budget,
-            "new_desc": new_desc
-        })
+        if new_name:
+            self._fill_by_label(r"^Project Name", new_name, "input", required=True)
+        if new_ref:
+            self._fill_by_label(r"Reference\s*#", new_ref, "input")
+        if new_budget:
+            self._fill_by_label(r"Project Budget", new_budget, "input")
+        if new_desc:
+            if not self._fill_by_label(r"^Description", new_desc, "textarea"):
+                desc_inp = self.page.locator("textarea[placeholder*='Description' i], .v-textarea:has-text('Description') textarea, textarea").first
+                if desc_inp.count() > 0:
+                    desc_inp.fill(new_desc)
+                    desc_inp.press("Tab")
 
         self.wait_for_seconds(1)
         self.take_screenshot("project_update_form_filled")

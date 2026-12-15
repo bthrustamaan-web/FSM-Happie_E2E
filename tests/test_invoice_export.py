@@ -113,7 +113,7 @@ def test_invoice_export_end_to_end(authed_page: Page):
         total_sys = comparison["total_system_records"]
         matched_cnt = comparison["matched_count"]
         mismatched_cnt = comparison["mismatched_count"]
-        in_scope = comparison.get("in_scope_count") or 311
+        in_scope = comparison.get("in_scope_count") or total_sys
         confidence_score = round((matched_cnt / in_scope) * 100, 2) if in_scope > 0 else 100.0
 
         issues_summary = []

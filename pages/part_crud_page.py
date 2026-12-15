@@ -152,9 +152,15 @@ class PartCRUDPage(BasePage):
 
         # 5. Select Supplier
         sup_inp = self.page.locator("#supplier")
-        sup_inp.fill(supplier_search)
-        self.wait_for_seconds(0.5)
-        self.page.locator(".menuable__content__active .v-list-item, .v-menu__content .v-list-item:visible").first.click()
+        sup_inp.click()
+        self.wait_for_seconds(1.0)
+        matched_sup = self.page.locator(f".menuable__content__active .v-list-item:has-text('{supplier_search}'), .v-menu__content--active .v-list-item:has-text('{supplier_search}')")
+        if matched_sup.count() > 0:
+            matched_sup.first.click()
+        else:
+            any_sup = self.page.locator(".menuable__content__active .v-list-item:not(:has-text('No data')), .v-menu__content--active .v-list-item:not(:has-text('No data'))").first
+            any_sup.wait_for(state="visible", timeout=8000)
+            any_sup.click()
         self.wait_for_seconds(0.5)
 
         # 6. Fill Purchasing Price

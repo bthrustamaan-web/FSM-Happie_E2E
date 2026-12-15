@@ -353,15 +353,21 @@ class SupplierCRUDPage(BasePage):
         self.search_supplier(display_name)
 
         # Select row checkbox
-        row_cb = self.page.locator("tbody tr").first.locator(".v-simple-checkbox, input[type='checkbox'], td:first-child").first
+        row = self.page.locator("tbody tr").first
+        row_cb = row.locator(".v-simple-checkbox, input[type='checkbox']").first
         row_cb.wait_for(state="visible", timeout=10000)
-        row_cb.click()
+        row_cb.click(force=True)
         self.wait_for_seconds(1)
+        bulk_btn = self.page.locator("button:has-text('BULK ACTION')").first
+        if bulk_btn.count() == 0 or not bulk_btn.is_visible():
+            alt_cb = row.locator("input[type='checkbox']").first
+            if alt_cb.count() > 0:
+                alt_cb.click(force=True)
+                self.wait_for_seconds(1)
         self.take_screenshot("supplier_bulk_row_selected")
 
         # Click BULK ACTION
-        bulk_btn = self.page.locator("button:has-text('BULK ACTION')").first
-        bulk_btn.wait_for(state="visible", timeout=8000)
+        bulk_btn.wait_for(state="visible", timeout=10000)
         bulk_btn.click()
         self.wait_for_seconds(0.8)
 

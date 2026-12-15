@@ -273,6 +273,11 @@ class ProductCRUDPage(BasePage):
         expect(tab).to_be_visible(timeout=10000)
         tab.click()
         self.wait_for_seconds(1.5)
+        if "INVENTORY" in tab_name.upper():
+            try:
+                self.page.locator(".v-window-item--active tbody tr td:not([colspan])").first.wait_for(state="visible", timeout=8000)
+            except Exception:
+                self.wait_for_seconds(2.0)
         print(f"[ProductCRUDPage] Switched to tab: {tab_name}")
 
     # -------------------------------------------------------------------------

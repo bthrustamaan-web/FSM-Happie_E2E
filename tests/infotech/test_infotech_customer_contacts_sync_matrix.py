@@ -201,21 +201,28 @@ def _build_individual_payload(uid: str) -> dict:
     }
 
 
-def _get_customer_payload(auth_headers: dict, cid: int = None) -> dict:
-    """Retrieves the full CreateUpdateContacts payload for the given customer or latest customer sync."""
-    res = requests.get(f"{settings.BASE_URL}/api/infotech/logs?per_page=30", headers=auth_headers)
-    rows = res.json().get("rows", [])
+def _get_customer_log_row(auth_headers: dict, cid: int = None) -> dict:
+    """Retrieves the latest CreateUpdateContacts log row for the given customer ID."""
+    res = requests.get(f"{settings.BASE_URL}/api/infotech/logs?per_page=50", headers=auth_headers)
+    body = res.json() if res.status_code == 200 else {}
+    rows = body.get("rows") or (body.get("data", {}).get("rows", []) if isinstance(body.get("data"), dict) else [])
     if cid:
         for r in rows:
             if r.get("module") == "customer" and r.get("request_url") == "CreateUpdateContacts" and str(r.get("entity_id")) == str(cid):
-                p = json.loads(r["request_payload"]) if isinstance(r["request_payload"], str) else r["request_payload"]
-                if p and isinstance(p, dict) and p.get("contactName"):
-                    return p
+                return r
     for r in rows:
         if r.get("module") == "customer" and r.get("request_url") == "CreateUpdateContacts":
-            p = json.loads(r["request_payload"]) if isinstance(r["request_payload"], str) else r["request_payload"]
-            if p and isinstance(p, dict) and p.get("contactName"):
-                return p
+            return r
+    return {}
+
+
+def _get_customer_payload(auth_headers: dict, cid: int = None) -> dict:
+    """Retrieves the full CreateUpdateContacts payload for the given customer or latest customer sync."""
+    row = _get_customer_log_row(auth_headers, cid)
+    if row and row.get("request_payload"):
+        p = json.loads(row["request_payload"]) if isinstance(row["request_payload"], str) else row["request_payload"]
+        if p and isinstance(p, dict) and p.get("contactName"):
+            return p
     return {}
 
 
@@ -474,30 +481,26 @@ class TestInfoTechCustomerContactsSyncMatrix:
     def test_tc22_field_parity_contact_name_company_name(self, auth_headers):
         """TC22: Schema Matrix - contactName & companyName mapping."""
         cid = TestInfoTechCustomerContactsSyncMatrix.company_customer_id
-        log_res = requests.get(f"{settings.BASE_URL}/api/infotech/logs?search={cid}&per_page=1", headers=auth_headers)
-        payload = json.loads(log_res.json()["rows"][0]["request_payload"])
+        payload = _get_customer_payload(auth_headers, cid)
         assert "contactName" in payload and len(payload["contactName"]) > 0
         assert "companyName" in payload and len(payload["companyName"]) > 0
 
     def test_tc23_field_parity_contact_code_account_number(self, auth_headers):
         """TC23: Schema Matrix - contactCode & accountNumber mapping."""
         cid = TestInfoTechCustomerContactsSyncMatrix.company_customer_id
-        log_res = requests.get(f"{settings.BASE_URL}/api/infotech/logs?search={cid}&per_page=1", headers=auth_headers)
-        payload = json.loads(log_res.json()["rows"][0]["request_payload"])
+        payload = _get_customer_payload(auth_headers, cid)
         assert payload.get("contactCode") == payload.get("accountNumber")
 
     def test_tc24_field_parity_email_primary_email(self, auth_headers):
         """TC24: Schema Matrix - email field parity."""
         cid = TestInfoTechCustomerContactsSyncMatrix.company_customer_id
-        log_res = requests.get(f"{settings.BASE_URL}/api/infotech/logs?search={cid}&per_page=1", headers=auth_headers)
-        payload = json.loads(log_res.json()["rows"][0]["request_payload"])
+        payload = _get_customer_payload(auth_headers, cid)
         assert "@" in payload.get("email", "")
 
     def test_tc25_field_parity_phone_mobile_direct_dial(self, auth_headers):
         """TC25: Schema Matrix - phone, mobile, directDial parity."""
         cid = TestInfoTechCustomerContactsSyncMatrix.company_customer_id
-        log_res = requests.get(f"{settings.BASE_URL}/api/infotech/logs?search={cid}&per_page=1", headers=auth_headers)
-        payload = json.loads(log_res.json()["rows"][0]["request_payload"])
+        payload = _get_customer_payload(auth_headers, cid)
         assert payload.get("phone") and len(payload.get("phone")) >= 8
         assert payload.get("mobile") == payload.get("phone")
         assert payload.get("directDial") == payload.get("phone")
@@ -505,37 +508,32 @@ class TestInfoTechCustomerContactsSyncMatrix:
     def test_tc26_field_parity_uen_business_reg_number(self, auth_headers):
         """TC26: Schema Matrix - busRegNumber (UEN) parity."""
         cid = TestInfoTechCustomerContactsSyncMatrix.company_customer_id
-        log_res = requests.get(f"{settings.BASE_URL}/api/infotech/logs?search={cid}&per_page=1", headers=auth_headers)
-        payload = json.loads(log_res.json()["rows"][0]["request_payload"])
+        payload = _get_customer_payload(auth_headers, cid)
         assert payload.get("busRegNumber") and len(payload.get("busRegNumber")) >= 9
 
     def test_tc27_field_parity_website(self, auth_headers):
         """TC27: Schema Matrix - website URL parity."""
         cid = TestInfoTechCustomerContactsSyncMatrix.company_customer_id
-        log_res = requests.get(f"{settings.BASE_URL}/api/infotech/logs?search={cid}&per_page=1", headers=auth_headers)
-        payload = json.loads(log_res.json()["rows"][0]["request_payload"])
+        payload = _get_customer_payload(auth_headers, cid)
         assert "http" in payload.get("website", "")
 
     def test_tc28_field_parity_billing_postal_address(self, auth_headers):
         """TC28: Schema Matrix - Billing postalAddress, city, state, postalCountry (196)."""
         cid = TestInfoTechCustomerContactsSyncMatrix.company_customer_id
-        log_res = requests.get(f"{settings.BASE_URL}/api/infotech/logs?search={cid}&per_page=1", headers=auth_headers)
-        payload = json.loads(log_res.json()["rows"][0]["request_payload"])
+        payload = _get_customer_payload(auth_headers, cid)
         assert payload.get("postalCountry") == 196
         assert payload.get("postalCity") == "Singapore"
 
     def test_tc29_field_parity_shipping_street_address(self, auth_headers):
         """TC29: Schema Matrix - Shipping streetAddress, streetZipCode, streetCountry (196)."""
         cid = TestInfoTechCustomerContactsSyncMatrix.company_customer_id
-        log_res = requests.get(f"{settings.BASE_URL}/api/infotech/logs?search={cid}&per_page=1", headers=auth_headers)
-        payload = json.loads(log_res.json()["rows"][0]["request_payload"])
+        payload = _get_customer_payload(auth_headers, cid)
         assert payload.get("streetCountry") == 196
 
     def test_tc30_gap_analysis_defaulted_unwritten_fields(self, auth_headers):
         """TC30: Gap Analysis - Asserts unwritten fields in FSM are defaulted by middleware (contactGroupID: 1, country: 196)."""
         cid = TestInfoTechCustomerContactsSyncMatrix.company_customer_id
-        log_res = requests.get(f"{settings.BASE_URL}/api/infotech/logs?search={cid}&per_page=1", headers=auth_headers)
-        payload = json.loads(log_res.json()["rows"][0]["request_payload"])
+        payload = _get_customer_payload(auth_headers, cid)
         assert payload.get("postalCountry") == 196, "GAP: postalCountry must default to 196"
         assert payload.get("streetCountry") == 196, "GAP: streetCountry must default to 196"
         assert payload.get("contactGroupID") == 1, "GAP: contactGroupID must default to 1 (Customers)"
@@ -598,8 +596,7 @@ class TestInfoTechCustomerContactsSyncMatrix:
     def test_tc37_primary_contact_person_default_flag(self, auth_headers):
         """TC37: Verifies default=true flag on primary contact person in Info-Tech payload."""
         cid = TestInfoTechCustomerContactsSyncMatrix.company_customer_id
-        log_res = requests.get(f"{settings.BASE_URL}/api/infotech/logs?search={cid}&per_page=1", headers=auth_headers)
-        payload = json.loads(log_res.json()["rows"][0]["request_payload"])
+        payload = _get_customer_payload(auth_headers, cid)
         assert payload["personDetailTable"][0]["default"] in [True, 1]
 
     def test_tc38_prerequisite_customer_cascade_before_invoice(self, auth_headers):
@@ -612,11 +609,8 @@ class TestInfoTechCustomerContactsSyncMatrix:
     def test_tc39_sync_audit_log_verification(self, auth_headers):
         """TC39: Sync Audit Log verification asserting module=customer, action=push, status=success."""
         cid = TestInfoTechCustomerContactsSyncMatrix.company_customer_id
-        log_res = requests.get(f"{settings.BASE_URL}/api/infotech/logs?search={cid}&per_page=1", headers=auth_headers)
-        assert log_res.status_code == 200
-        rows = log_res.json().get("rows", [])
-        assert len(rows) > 0
-        log = rows[0]
+        log = _get_customer_log_row(auth_headers, cid)
+        assert log, f"Expected customer sync audit log for entity_id={cid}"
         assert log.get("module") == "customer"
         assert log.get("status") == "success"
         assert log.get("request_url") == "CreateUpdateContacts"
@@ -626,8 +620,7 @@ class TestInfoTechCustomerContactsSyncMatrix:
         cid = TestInfoTechCustomerContactsSyncMatrix.company_customer_id
         res = requests.get(f"{settings.BASE_URL}/api/customer/{cid}", headers=auth_headers)
         cust = res.json().get("data", {})
-        log_res = requests.get(f"{settings.BASE_URL}/api/infotech/logs?search={cid}&per_page=1", headers=auth_headers)
-        payload = json.loads(log_res.json()["rows"][0]["request_payload"])
+        payload = _get_customer_payload(auth_headers, cid)
         assert payload["contactName"] == cust["display_name"]
         assert payload["email"] == cust["company_email"]
         assert int(cust["infotech_id"]) > 0

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Invoice payment status behavior</title>
+  <desc id="desc">An invoice remains awaiting payment until a receipt is applied. Comparing received value with the due amount produces partial, paid, or overpayment states. Credits and write-offs are separate non-cash changes.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#47627d"/></marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#1b2b3e}.title{font-size:27px;font-weight:700;fill:#12345a}.head{font-size:20px;font-weight:700}.body{font-size:17px}.note{font-size:16px;fill:#43546a}
+    </style>
+  </defs>
+  <rect width="1200" height="720" fill="#fff"/>
+  <text x="600" y="42" text-anchor="middle" class="title">How invoice payment status is determined</text>
+  <rect x="390" y="72" width="420" height="90" rx="16" fill="#edf4ff" stroke="#3b76b6" stroke-width="2.5"/>
+  <text x="600" y="108" text-anchor="middle" class="head">Invoice issued with amount due</text>
+  <text x="600" y="138" text-anchor="middle" class="body">No receipt yet → Unpaid / Awaiting Payment</text>
+  <path d="M600 164 V205" stroke="#47627d" stroke-width="3" marker-end="url(#arrow)"/>
+  <polygon points="600,218 795,300 600,382 405,300" fill="#f6f8fb" stroke="#7b8da3" stroke-width="2.5"/>
+  <text x="600" y="285" text-anchor="middle" class="head"><tspan x="600">Apply receipt(s) and</tspan><tspan x="600" dy="27">compare with amount due</tspan></text>
+  <path d="M465 354 L235 432" stroke="#47627d" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+  <path d="M600 383 V428" stroke="#47627d" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+  <path d="M735 354 L965 432" stroke="#47627d" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+  <rect x="45" y="440" width="350" height="120" rx="16" fill="#fff5e9" stroke="#c57b2d" stroke-width="2.5"/>
+  <text x="220" y="478" text-anchor="middle" class="head">Partially Paid</text>
+  <text x="220" y="509" text-anchor="middle" class="body"><tspan x="220">Receipts are below amount due;</tspan><tspan x="220" dy="23">a positive balance remains.</tspan></text>
+  <rect x="425" y="440" width="350" height="120" rx="16" fill="#eaf6ef" stroke="#34845d" stroke-width="2.5"/>
+  <text x="600" y="478" text-anchor="middle" class="head">Paid</text>
+  <text x="600" y="509" text-anchor="middle" class="body"><tspan x="600">Receipts settle the amount due;</tspan><tspan x="600" dy="23">remaining balance is zero.</tspan></text>
+  <rect x="805" y="440" width="350" height="120" rx="16" fill="#f2efff" stroke="#7861b1" stroke-width="2.5"/>
+  <text x="980" y="478" text-anchor="middle" class="head">Overpayment</text>
+  <text x="980" y="509" text-anchor="middle" class="body"><tspan x="980">Receipt exceeds amount due;</tspan><tspan x="980" dy="23">surplus remains identifiable.</tspan></text>
+  <rect x="70" y="600" width="1060" height="82" rx="12" fill="#f4f6f8" stroke="#65758a" stroke-width="2"/>
+  <text x="95" y="632" class="note"><tspan font-weight="700">Separate non-cash outcomes:</tspan><tspan> credit note reduces collectible balance; bad debt writes it off;</tspan><tspan x="95" dy="25">cancel/void withdraws the invoice. These are not payment receipts. Paid invoices cannot be cancelled in the tested rules.</tspan></text>
+</svg>

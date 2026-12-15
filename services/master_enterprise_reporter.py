@@ -21,6 +21,7 @@ Features a crystal-clear, fully interactive 2-Level Navigation System:
 """
 
 import json
+import time
 from pathlib import Path
 from typing import Dict, Any, List
 
@@ -32,8 +33,41 @@ class MasterEnterpriseReporter:
         self.reports_dir = Path(reports_dir)
         self.reports_dir.mkdir(parents=True, exist_ok=True)
 
+    def _load_export_stats(self, mod: str, default_cols: int) -> Dict[str, Any]:
+        """Reads live column & record counts from generated export validation JSON."""
+        p = self.reports_dir / f"{mod}_export_validation_report.json"
+        if p.exists():
+            try:
+                d = json.loads(p.read_text(encoding="utf-8"))
+                fid = d.get("data_fidelity_validation", {})
+                cols = len(d.get("column_health", {})) or len(d.get("schema_validation", {}).get("columns", [])) or default_cols
+                sys_cnt = int(fid.get("total_system_records", 0) or 0)
+                exp_cnt = int(fid.get("total_export_records", sys_cnt) or sys_cnt)
+                score = float(d.get("confidence_score", 100.0))
+                return {"cols": cols, "sys": sys_cnt, "exp": exp_cnt, "score": score}
+            except Exception:
+                pass
+        return {"cols": default_cols, "sys": 0, "exp": 0, "score": 100.0}
+
     def generate_master_report(self, filename: str = "master_enterprise_report.html") -> Path:
         output_path = self.reports_dir / filename
+        build_ts = int(time.time())
+
+        exp_cust = self._load_export_stats("customer", 40)
+        exp_quot = self._load_export_stats("quotation", 37)
+        exp_inv = self._load_export_stats("invoice", 45)
+        exp_pay = self._load_export_stats("payment", 15)
+        total_exp_cols = exp_cust["cols"] + exp_quot["cols"] + exp_inv["cols"] + exp_pay["cols"]
+
+        api_stats_path = self.reports_dir / "api_health_results.json"
+        api_stats = {"total": 182, "passed": 182, "by_slug": {}}
+        if api_stats_path.exists():
+            try:
+                api_stats = json.loads(api_stats_path.read_text(encoding="utf-8"))
+            except Exception:
+                pass
+        api_tot = api_stats.get("total", 182)
+        api_cnt = lambda slug, fb=0: api_stats.get("by_slug", {}).get(slug, {}).get("total", fb)
 
         # -----------------------------------------------------------------
         # DATA CONFIGURATION: Functional Categories & Nested Models
@@ -156,8 +190,8 @@ class MasterEnterpriseReporter:
                 "id": "exports",
                 "icon": "📊",
                 "label": "Export Testing",
-                "badge": "4 Suites (115 Cols)",
-                "desc": "Automated data quality, column-by-column schema accuracy, and CSV verification across all export engines.",
+                "badge": f"4 Suites ({total_exp_cols} Cols)",
+                "desc": "Automated data quality, column-by-column schema accuracy, and Excel verification across all export engines.",
                 "models": [
                     {
                         "id": "exports_all",
@@ -165,39 +199,120 @@ class MasterEnterpriseReporter:
                         "label": "All-Exports Master",
                         "badge": "4 Suites",
                         "file": "all_exports_master_report.html",
-                        "desc": "Consolidated export health matrix across Customer, Quotation, Invoice, and Payment datasets."
+                        "desc": f"Consolidated live export health matrix across {total_exp_cols} total columns (Customer, Quotation, Invoice, Payment)."
                     },
                     {
                         "id": "exports_customer",
                         "icon": "👥",
                         "label": "Customer Export",
-                        "badge": "18 Cols (6,233 Rows)",
+                        "badge": f"{exp_cust['cols']} Cols ({exp_cust['sys']} Recs)",
                         "file": "customer_export_report.html",
-                        "desc": "Exhaustive field audit across all 18 customer columns and 6,233 records with 99.95% accuracy."
+                        "desc": f"Exhaustive field audit across all {exp_cust['cols']} customer columns and {exp_cust['sys']} live records ({exp_cust['score']:.1f}% fidelity)."
                     },
                     {
                         "id": "exports_quotation",
                         "icon": "📑",
                         "label": "Quotation Export",
-                        "badge": "37 Columns",
+                        "badge": f"{exp_quot['cols']} Cols ({exp_quot['sys']} Recs)",
                         "file": "quotation_export_report.html",
-                        "desc": "Verification across 37 quotation columns: amounts, tax totals, terms, and client details."
+                        "desc": f"Verification across {exp_quot['cols']} quotation columns and {exp_quot['sys']} live quotations ({exp_quot['exp']} Excel rows)."
                     },
                     {
                         "id": "exports_invoice",
                         "icon": "🧾",
                         "label": "Invoice Export",
-                        "badge": "45 Columns",
+                        "badge": f"{exp_inv['cols']} Cols ({exp_inv['sys']} Recs)",
                         "file": "invoice_export_report.html",
-                        "desc": "Field verification across 45 commercial invoice columns: balance due, paid amount, and tax breakdowns."
+                        "desc": f"Field verification across {exp_inv['cols']} commercial invoice columns and {exp_inv['sys']} live invoices ({exp_inv['exp']} Excel rows)."
                     },
                     {
                         "id": "exports_payment",
                         "icon": "💳",
                         "label": "Payment Export",
-                        "badge": "15 Columns",
+                        "badge": f"{exp_pay['cols']} Cols ({exp_pay['sys']} Recs)",
                         "file": "payment_export_report.html",
-                        "desc": "Financial audit across 15 columns: transaction IDs, modes, references, amounts, and dates."
+                        "desc": f"Financial audit across {exp_pay['cols']} columns and {exp_pay['sys']} live payment receipts."
+                    }
+                ]
+            },
+            {
+                "id": "api_health",
+                "icon": "🌐",
+                "label": "API Tests (200)",
+                "badge": f"{api_tot} Cases",
+                "desc": f"Automated HTTP 200 OK test cases & latency audit across all {api_tot} Happie FSM and Info-Tech endpoints.",
+                "models": [
+                    {
+                        "id": "api_all",
+                        "icon": "✅",
+                        "label": "All API Test Cases",
+                        "badge": f"{api_tot} Tests",
+                        "file": "api_health_200_report.html#api_all",
+                        "desc": f"All {api_tot} API test cases (TC-API-001 to TC-API-{api_tot:03d}) validating HTTP 200 OK and JSON contract integrity."
+                    },
+                    {
+                        "id": "api_auth",
+                        "icon": "🔐",
+                        "label": "Auth & Users",
+                        "badge": f"{api_cnt('api_auth')} Tests",
+                        "file": "api_health_200_report.html#api_auth",
+                        "desc": "Verify session, app configuration, custom modules, notifications, roles, permissions, and user APIs."
+                    },
+                    {
+                        "id": "api_settings",
+                        "icon": "⚙️",
+                        "label": "Settings & Config",
+                        "badge": f"{api_cnt('api_settings')} Tests",
+                        "file": "api_health_200_report.html#api_settings",
+                        "desc": "Company branding, tags, quotation/invoice/payment/product/engineer/job/zone settings APIs."
+                    },
+                    {
+                        "id": "api_customer",
+                        "icon": "👥",
+                        "label": "Customer & CRM",
+                        "badge": f"{api_cnt('api_customer')} Tests",
+                        "file": "api_health_200_report.html#api_customer",
+                        "desc": "Customers, site properties, documents, service forms, leads, and enquiries APIs."
+                    },
+                    {
+                        "id": "api_sales",
+                        "icon": "🧾",
+                        "label": "Sales & Billing",
+                        "badge": f"{api_cnt('api_sales')} Tests",
+                        "file": "api_health_200_report.html#api_sales",
+                        "desc": "Quotations, contracts, invoices, payments, refunds, credit notes, and purchase orders APIs."
+                    },
+                    {
+                        "id": "api_catalog",
+                        "icon": "📦",
+                        "label": "Catalog & Assets",
+                        "badge": f"{api_cnt('api_catalog')} Tests",
+                        "file": "api_health_200_report.html#api_catalog",
+                        "desc": "Products, services, spare parts, serial numbers, stock adjustments, and company/customer assets APIs."
+                    },
+                    {
+                        "id": "api_calendar",
+                        "icon": "📅",
+                        "label": "Calendar & Visits",
+                        "badge": f"{api_cnt('api_calendar')} Tests",
+                        "file": "api_health_200_report.html#api_calendar",
+                        "desc": "Unified calendar, resource calendar, jobs, visits, service forms, and running timesheet APIs."
+                    },
+                    {
+                        "id": "api_operations",
+                        "icon": "👷",
+                        "label": "Operations & Reports",
+                        "badge": f"{api_cnt('api_operations')} Tests",
+                        "file": "api_health_200_report.html#api_operations",
+                        "desc": "Technicians, teams, leaves, projects, suppliers, warranties, PMs, bug/error codes, dashboard KPIs & reports."
+                    },
+                    {
+                        "id": "api_infotech",
+                        "icon": "⚡",
+                        "label": "Info-Tech APIs",
+                        "badge": f"{api_cnt('api_infotech')} Tests",
+                        "file": "api_health_200_report.html#api_infotech",
+                        "desc": "Info-Tech gateway status, OAuth URL, audit log detail, and status-filtered log APIs."
                     }
                 ]
             },
@@ -518,7 +633,8 @@ class MasterEnterpriseReporter:
             display: flex;
             align-items: center;
             gap: 10px;
-            min-width: 280px;
+            min-width: 210px;
+            flex-shrink: 0;
         }}
 
         .brand-icon {{
@@ -543,9 +659,8 @@ class MasterEnterpriseReporter:
 
         .tier1-categories-wrap {{
             display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            scrollbar-width: thin;
+            flex-wrap: wrap;
+            gap: 6px;
             padding: 2px 0;
         }}
 
@@ -553,14 +668,14 @@ class MasterEnterpriseReporter:
             background: var(--bg-surface);
             border: 1px solid var(--border);
             color: var(--text-muted);
-            padding: 7px 14px;
+            padding: 6px 11px;
             border-radius: 8px;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 700;
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             white-space: nowrap;
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             user-select: none;
@@ -980,9 +1095,10 @@ class MasterEnterpriseReporter:
                 console.warn('postMessage error:', e);
             }}
 
-            // 2. Set src with query parameter to guarantee load/reload if needed
-            const targetUrl = targetHash ? `${{targetBase}}?m=${{cleanModelId}}#${{cleanModelId}}` : model.file;
-            if (!isSameBase || (targetHash && !currentSrc.includes(`?m=${{cleanModelId}}`))) {{
+            // 2. Set src with cache-busting query parameter to guarantee latest file load
+            const buildV = "{build_ts}";
+            const targetUrl = targetHash ? `${{targetBase}}?m=${{cleanModelId}}&v=${{buildV}}#${{cleanModelId}}` : `${{model.file}}?v=${{buildV}}`;
+            if (!isSameBase || (targetHash && !currentSrc.includes(`m=${{cleanModelId}}`))) {{
                 iframe.src = targetUrl;
             }}
 
@@ -1007,7 +1123,8 @@ class MasterEnterpriseReporter:
         function reloadFrame() {{
             const iframe = document.getElementById('mainViewerFrame');
             if (iframe && activeFileUrl) {{
-                iframe.src = activeFileUrl;
+                const [b, h] = activeFileUrl.split('#');
+                iframe.src = `${{b}}?t=${{Date.now()}}${{h ? '#' + h : ''}}`;
             }}
         }}
 

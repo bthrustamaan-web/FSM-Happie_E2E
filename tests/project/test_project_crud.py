@@ -62,6 +62,28 @@ class TestProjectLifecycle:
         start_time = time.time()
         print("\n[TC01] Validating Customer & Site Location Anchor...")
 
+        # Dynamically fetch first active customer + property from live staging API
+        import json, requests, urllib.parse
+        from config.settings import settings, AUTH_STATE_PATH
+        with open(AUTH_STATE_PATH, "r", encoding="utf-8") as af:
+            auth_data = json.load(af)
+        tok = next((urllib.parse.unquote(c["value"]) for c in auth_data.get("cookies", []) if c["name"] == "access_token"), "")
+        hdrs = {"Authorization": f"Bearer {tok}", "Accept": "application/json"}
+        c_res = requests.get(f"{settings.BASE_URL}/api/customer?status=active&per_page=10", headers=hdrs, timeout=15)
+        c_rows = c_res.json().get("data", {}).get("rows", []) if c_res.status_code == 200 else []
+        for cr in c_rows:
+            cid = cr.get("id")
+            p_res = requests.get(f"{settings.BASE_URL}/api/property?customer={cid}&status=all&per_page=5", headers=hdrs, timeout=15)
+            p_rows = p_res.json().get("data", {}).get("rows", []) if p_res.status_code == 200 else []
+            if p_rows:
+                self.context_data["customer"] = {
+                    "id": cid,
+                    "property_id": p_rows[0].get("id"),
+                    "barcode": cr.get("barcode", ""),
+                    "display_name": cr.get("display_name") or cr.get("company_name") or ""
+                }
+                break
+
         cust_id = self.context_data["customer"]["id"]
         prop_id = self.context_data["customer"]["property_id"]
 
