@@ -49,17 +49,18 @@ class QuotationCRUDReporter:
         status_border = "#a7f3d0" if pass_rate == 100.0 else "#fecaca"
 
         # Screenshots HTML
+        import html as _html
         screenshots_html = ""
         for label, img_path in screenshots.items():
             b64 = cls._image_to_base64(img_path)
             if b64:
+                safe_label = _html.escape(str(label), quote=True)
                 screenshots_html += f"""
                 <div class="screenshot-card">
-                    <h4>{label}</h4>
-                    <div class="img-wrapper">
-                        <a href="{b64}" target="_blank" title="Click to view full image">
-                            <img src="{b64}" alt="{label}" loading="lazy"/>
-                        </a>
+                    <h4>{safe_label}</h4>
+                    <div class="img-wrapper" data-title="{safe_label}" onclick="openImgModal(this)" title="Click to preview enlarged image">
+                        <img src="{b64}" alt="{safe_label}" loading="lazy"/>
+                        <div class="img-overlay"><span>🔍 Click to Enlarge</span></div>
                     </div>
                 </div>
                 """
@@ -282,6 +283,27 @@ class QuotationCRUDReporter:
         .screenshot-card .img-wrapper {{
             padding: 8px;
             text-align: center;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+        }}
+        .screenshot-card .img-overlay {{
+            position: absolute;
+            inset: 8px;
+            background: rgba(15, 23, 42, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 4px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            pointer-events: none;
+        }}
+        .screenshot-card .img-wrapper:hover .img-overlay {{
+            opacity: 1;
         }}
         .screenshot-card img {{
             max-width: 100%;
@@ -289,10 +311,49 @@ class QuotationCRUDReporter:
             border-radius: 4px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.1);
             transition: transform 0.2s;
+            display: block;
+            margin: 0 auto;
         }}
         .screenshot-card img:hover {{
             transform: scale(1.02);
         }}
+        .img-modal {{
+            display: none;
+            position: fixed;
+            z-index: 999999;
+            inset: 0;
+            background: rgba(11, 17, 32, 0.94);
+            backdrop-filter: blur(6px);
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 20px;
+        }}
+        .img-modal-content {{
+            max-width: 95%;
+            max-height: 86vh;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9);
+            border: 1px solid #475569;
+            object-fit: contain;
+        }}
+        .img-modal-title {{
+            color: #f8fafc;
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }}
+        .img-modal-close {{
+            position: absolute;
+            top: 16px;
+            right: 28px;
+            color: #f8fafc;
+            font-size: 36px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }}
+        .img-modal-close:hover {{ color: #38bdf8; }}
         .footer {{
             text-align: center;
             font-size: 13px;
@@ -380,6 +441,27 @@ class QuotationCRUDReporter:
             <p>Antigravity Autonomous Test Suite • Genic Teams Quotation Automation Framework</p>
         </div>
     </div>
+    <div id="imgModal" class="img-modal" onclick="if (event.target === this) closeImgModal()">
+        <span class="img-modal-close" onclick="closeImgModal()">&times;</span>
+        <div class="img-modal-title" id="imgModalTitle"></div>
+        <img class="img-modal-content" id="imgModalImg" alt="Enlarged screenshot" />
+    </div>
+    <script>
+        function openImgModal(el) {{
+            const img = el.querySelector('img');
+            if (!img) return;
+            document.getElementById('imgModalImg').src = img.src;
+            document.getElementById('imgModalTitle').textContent = el.dataset.title || img.alt || 'Screenshot Preview';
+            document.getElementById('imgModal').style.display = 'flex';
+        }}
+        function closeImgModal() {{
+            document.getElementById('imgModal').style.display = 'none';
+            document.getElementById('imgModalImg').src = '';
+        }}
+        document.addEventListener('keydown', function(e) {{
+            if (e.key === 'Escape') closeImgModal();
+        }});
+    </script>
 </body>
 </html>
 """

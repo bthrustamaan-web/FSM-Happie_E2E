@@ -69,6 +69,14 @@ class MasterEnterpriseReporter:
         api_tot = api_stats.get("total", 182)
         api_cnt = lambda slug, fb=0: api_stats.get("by_slug", {}).get(slug, {}).get("total", fb)
 
+        vid_counts = {"total": 0, "passed": 0, "failed": 0, "crud": 0, "exports": 0, "infotech": 0}
+        try:
+            from services.video_reporter import VideoReporter
+            vid_counts = VideoReporter(self.reports_dir).get_summary_counts()
+        except Exception:
+            pass
+        vid_tot = vid_counts.get("total", 0)
+
         # -----------------------------------------------------------------
         # DATA CONFIGURATION: Functional Categories & Nested Models
         # -----------------------------------------------------------------
@@ -557,6 +565,47 @@ class MasterEnterpriseReporter:
                         "badge": "Fixed",
                         "file": "infotech_report.html#defects",
                         "desc": "FSM balance restored but Info-Tech invoice remaining in Paid state upon payment deletion."
+                    }
+                ]
+            },
+            {
+                "id": "videos",
+                "icon": "🎬",
+                "label": "Video Proof",
+                "badge": f"{vid_tot} Videos",
+                "desc": f"Recorded Playwright Chromium screen captures (.webm @ 1280x720) proving live end-to-end execution ({vid_tot} recordings).",
+                "models": [
+                    {
+                        "id": "vid_all",
+                        "icon": "🎬",
+                        "label": "All Execution Videos",
+                        "badge": f"{vid_tot} Videos",
+                        "file": "video_proof_report.html#all",
+                        "desc": f"All {vid_tot} recorded Playwright browser execution videos across CRUD, Exports, and Info-Tech UI tests."
+                    },
+                    {
+                        "id": "vid_crud",
+                        "icon": "🛠️",
+                        "label": "CRUD Videos",
+                        "badge": f"{vid_counts.get('crud', 0)} Videos",
+                        "file": "video_proof_report.html#crud",
+                        "desc": "Live browser recordings of CRUD lifecycle operations across business modules."
+                    },
+                    {
+                        "id": "vid_exports",
+                        "icon": "📊",
+                        "label": "Export Videos",
+                        "badge": f"{vid_counts.get('exports', 0)} Videos",
+                        "file": "video_proof_report.html#exports",
+                        "desc": "Live browser recordings of Customer, Quotation, Invoice, and Payment Excel exports."
+                    },
+                    {
+                        "id": "vid_infotech",
+                        "icon": "⚡",
+                        "label": "Info-Tech UI Videos",
+                        "badge": f"{vid_counts.get('infotech', 0)} Videos",
+                        "file": "video_proof_report.html#infotech",
+                        "desc": "Live browser recordings of Settings, OAuth, Sync Logs, and Invoice Sync triggers."
                     }
                 ]
             }

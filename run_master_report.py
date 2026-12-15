@@ -12,9 +12,11 @@ import shutil
 import webbrowser
 from pathlib import Path
 from services.master_enterprise_reporter import MasterEnterpriseReporter
+from services.video_reporter import VideoReporter
 
 def main():
     reports_dir = Path("reports")
+    VideoReporter(reports_dir).generate_video_report("video_proof_report.html")
     reporter = MasterEnterpriseReporter(reports_dir)
     report_file = reporter.generate_master_report("master_enterprise_report.html")
 

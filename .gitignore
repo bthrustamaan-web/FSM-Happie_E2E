@@ -34,6 +34,7 @@ explore_asset.py
 # Reports & Screenshots (ignore generated outputs, keep directory structure)
 reports/*.html
 reports/*.json
+reports/videos/
 !reports/.gitkeep
 !reports/infotech_master_report_latest.html
 !reports/infotech_security_audit_report.html

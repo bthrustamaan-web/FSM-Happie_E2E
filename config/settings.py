@@ -14,11 +14,12 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DOWNLOADS_DIR = PROJECT_ROOT / "downloads"
 SCREENSHOTS_DIR = PROJECT_ROOT / "screenshots"
 REPORTS_DIR = PROJECT_ROOT / "reports"
+VIDEOS_DIR = REPORTS_DIR / "videos"
 AUTH_STATE_PATH = PROJECT_ROOT / "auth_state.json"
 INFOTECH_AUTH_STATE_PATH = PROJECT_ROOT / "infotech_auth_state.json"
 
 # Ensure essential runtime directories exist
-for directory in [DOWNLOADS_DIR, SCREENSHOTS_DIR, REPORTS_DIR]:
+for directory in [DOWNLOADS_DIR, SCREENSHOTS_DIR, REPORTS_DIR, VIDEOS_DIR]:
     directory.mkdir(parents=True, exist_ok=True)
 
 # Load environment variables from .env file
